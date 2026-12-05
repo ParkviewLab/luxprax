@@ -170,6 +170,9 @@ function isMainWindow(win) {
  */
 function showWindow(category = null) {
   const win = BrowserWindow.getAllWindows().find(isMainWindow) ?? createWindow()
+  // Selected from the menu bar or a notification, Luxprax is not the active
+  // application on macOS, and its window comes forward only if it becomes so.
+  if (process.platform === 'darwin') app.focus({ steal: true })
   focusWindow(win)
   if (!category) return
   const send = () => win.webContents.send('open-category', category)
