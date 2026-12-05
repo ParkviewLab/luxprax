@@ -237,6 +237,68 @@ describe('writing changes only the lines it must', () => {
     expect(removeLine(note, 2, { date: '2026-12-04', by: 'Gary' })).toBe('## Spotlighted\n\n\n## Removed\n\n- 2026-12-04 · a · removed by Gary\n')
   })
 
+  describe('an entry that owns indented lines', () => {
+    const note = [
+      '## Spotlighted',
+      '',
+      '- [[A]] · added 2026-12-01 by Gary · why: first',
+      '  continues on a line of its own',
+      '  - a nested item',
+      '',
+      '    and its paragraph',
+      '- [[B]] · added 2026-12-02 by Gary · why: second',
+      '  - nested under the last entry',
+      '',
+      '## Removed',
+      '',
+      '- 2026-11-28 · [[Old]] · removed by Gary',
+      '',
+    ].join('\n')
+
+    it('does not count a nested item or a continuation as an entry', () => {
+      const { entries } = readNoteText(note)
+      expect(entries.map((e) => [e.index, e.end])).toEqual([[2, 7], [7, 9]])
+      expect(entries.map((e) => e.title)).toEqual(['A', 'B'])
+    })
+
+    it('moves the whole block when the entry is removed, and leaves nothing of it behind', () => {
+      const after = removeLine(note, 2, { date: '2026-12-04', by: 'Gary' })
+      expect(after).toBe([
+        '## Spotlighted',
+        '',
+        '- [[B]] · added 2026-12-02 by Gary · why: second',
+        '  - nested under the last entry',
+        '',
+        '## Removed',
+        '',
+        '- 2026-12-04 · [[A]] · added 2026-12-01 by Gary · why: first · removed by Gary',
+        '  continues on a line of its own',
+        '  - a nested item',
+        '',
+        '    and its paragraph',
+        '- 2026-11-28 · [[Old]] · removed by Gary',
+        '',
+      ].join('\n'))
+      expect(readNoteText(after).entries.map((e) => e.title)).toEqual(['B'])
+    })
+
+    it('adds after the last entry\'s block and never inside it', () => {
+      const after = addLine(note, '- [[C]]')
+      const lines = after.split('\n')
+      expect(lines.slice(7, 11)).toEqual(['- [[B]] · added 2026-12-02 by Gary · why: second', '  - nested under the last entry', '- [[C]]', ''])
+    })
+
+    it('adds after a last entry whose indented lines are continuation only', () => {
+      const lone = '## Spotlighted\n\n- a\n  more of a\n\n## Removed\n'
+      expect(addLine(lone, '- b')).toBe('## Spotlighted\n\n- a\n  more of a\n- b\n\n## Removed\n')
+    })
+
+    it('still reads an item indented by less than the entry\'s text as the next entry', () => {
+      const flat = '## Spotlighted\n\n- a\n - b\n   - c\n\n## Removed\n'
+      expect(readNoteText(flat).entries.map((e) => e.text)).toEqual(['a', 'b'])
+    })
+  })
+
   it('keeps the note\'s line endings', () => {
     const crlf = '## Spotlighted\r\n\r\n- a\r\n\r\n## Removed\r\n'
     expect(addLine(crlf, '- b')).toBe('## Spotlighted\r\n\r\n- a\r\n- b\r\n\r\n## Removed\r\n')

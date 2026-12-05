@@ -10,7 +10,9 @@
 // by their headings: "Removed", and "Spotlighted" at the same level before it
 // (the note's title may also read "Spotlighted"). A section runs to the next
 // heading of the same or a shallower level. Each top-level list item of a
-// section is one entry, in the form
+// section is one entry, which owns the indented lines that follow it
+// (continuation lines and nested items; a nested item is not an entry), in the
+// form
 //
 //   - <link> · project: <name> · added <YYYY-MM-DD> by <who> · why: <words>
 //
@@ -46,8 +48,9 @@
 //     or with none: shown as written, under its project, opening its link.
 //
 // Writing changes only the lines it must: an addition inserts one line after
-// the section's last entry; a removal deletes one line and inserts one at the
-// head of "Removed". Line endings and the final newline are kept as found.
+// the section's last entry, and its indented lines; a removal moves the entry,
+// with its indented lines, to the head of "Removed". Line endings and the
+// final newline are kept as found.
 
 import { join, relative, isAbsolute, sep } from 'node:path'
 import { createHash } from 'node:crypto'
@@ -125,13 +128,47 @@ export function sections(lines, bodyStart = 0) {
 
 const ITEM = /^( {0,3}[-*+][ \t]+)(.*?)[ \t]*$/
 
-/** The top-level list items of a section: their line, prefix and text. */
+/** The width of a line's leading whitespace, a tab counting as four. */
+function indentOf(line) {
+  let w = 0
+  for (const c of line) {
+    if (c === ' ') w++
+    else if (c === '\t') w += 4
+    else break
+  }
+  return w
+}
+
+/**
+ * Where the entry that begins on line `i` ends (exclusive): after the last of
+ * the lines that follow it indented more than its marker, a blank line being
+ * carried over only where such a line follows it. An item that is indented
+ * less than the entry's text begins is the next entry and not nested in it.
+ */
+function blockEnd(lines, i, end, prefix) {
+  const indent = indentOf(prefix)
+  const content = prefix.length
+  let last = i
+  for (let j = i + 1; j < end; j++) {
+    if (lines[j].trim() === '') continue
+    const w = indentOf(lines[j])
+    if (w <= indent || (ITEM.test(lines[j]) && w < content)) break
+    last = j
+  }
+  return last + 1
+}
+
+/** The top-level list items of a section: their line, prefix, text and the line after their block. */
 function items(lines, section) {
   const out = []
   if (!section) return out
   for (let i = section.start; i < section.end; i++) {
     const m = ITEM.exec(lines[i])
-    if (m && m[2]) out.push({ index: i, prefix: m[1], text: m[2] })
+    if (m && m[2]) {
+      const end = blockEnd(lines, i, section.end, m[1])
+      out.push({ index: i, end, prefix: m[1], text: m[2] })
+      i = end - 1
+    }
   }
   return out
 }
@@ -252,7 +289,7 @@ export function readNoteText(text) {
   const { lines } = splitLines(text)
   const note = parseNote(text)
   const secs = sections(lines, note.bodyLine - 1)
-  const entries = items(lines, secs.spotlighted).map((it) => ({ index: it.index, line: lines[it.index], text: it.text, ...parseEntry(it.text) }))
+  const entries = items(lines, secs.spotlighted).map((it) => ({ index: it.index, end: it.end, line: lines[it.index], text: it.text, ...parseEntry(it.text) }))
   return { entries, hasSpotlighted: !!secs.spotlighted, hasRemoved: !!secs.removed }
 }
 
@@ -462,12 +499,12 @@ export function entryLine({ link, project, date, by, why }) {
 }
 
 /**
- * Where the first line of a section with no items goes: after its heading,
+ * Where the first line (with any lines of its own) of a section with no items goes: after its heading,
  * with a blank line between them and before any heading that follows.
  */
-function insertIntoEmpty(lines, section, line) {
+function insertIntoEmpty(lines, section, block) {
   let at = section.start
-  const add = [line]
+  const add = [...block]
   if (at < lines.length && lines[at].trim() === '') at++
   else add.unshift('')
   if (at < lines.length && lines[at].trim() !== '') add.push('')
@@ -476,20 +513,21 @@ function insertIntoEmpty(lines, section, line) {
 
 export class NoteFormError extends Error {}
 
-/** The note's text with one line added at the end of "Spotlighted". */
+/** The note's text with one line added after the last entry of "Spotlighted", and its indented lines. */
 export function addLine(text, line) {
   const parts = splitLines(text)
   const secs = sections(parts.lines, parseNote(text).bodyLine - 1)
   if (!secs.spotlighted) throw new NoteFormError('The note has no "Spotlighted" section, so nothing was added.')
   const its = items(parts.lines, secs.spotlighted)
-  if (its.length) parts.lines.splice(its[its.length - 1].index + 1, 0, line)
-  else insertIntoEmpty(parts.lines, secs.spotlighted, line)
+  if (its.length) parts.lines.splice(its[its.length - 1].end, 0, line)
+  else insertIntoEmpty(parts.lines, secs.spotlighted, [line])
   return joinLines(parts)
 }
 
 /**
- * The note's text with the entry on line `index` moved to the head of
- * "Removed", the date before it and who removed it after.
+ * The note's text with the entry on line `index`, and the indented lines it
+ * owns, moved to the head of "Removed", the date before it and who removed it
+ * after (on the entry's first line).
  * @param {string} text
  * @param {number} index  0-based line of the entry, as readNoteText gave it
  * @param {{date: string, by: string}} o
@@ -501,10 +539,11 @@ export function removeLine(text, index, { date, by }) {
   const entry = items(parts.lines, secs.spotlighted).find((it) => it.index === index)
   if (!entry) throw new NoteFormError('That entry is not in the "Spotlighted" section.')
   const moved = `${entry.prefix}${date}${SEP}${entry.text}${SEP}removed by ${oneLine(by)}`
-  parts.lines.splice(index, 1)
+  const block = [moved, ...parts.lines.slice(index + 1, entry.end)]
+  parts.lines.splice(index, entry.end - index)
   const after = sections(parts.lines, parseNote(joinLines(parts)).bodyLine - 1).removed
   const first = items(parts.lines, after)[0]
-  if (first) parts.lines.splice(first.index, 0, moved)
-  else insertIntoEmpty(parts.lines, after, moved)
+  if (first) parts.lines.splice(first.index, 0, ...block)
+  else insertIntoEmpty(parts.lines, after, block)
   return joinLines(parts)
 }
