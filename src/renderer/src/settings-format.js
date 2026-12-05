@@ -35,7 +35,6 @@ export function parseMinutes(text) {
 export const MACHINE = [
   { key: 'repositoryFolders', label: 'Folders that contain repositories', kind: 'folders' },
   { key: 'library', label: "The Library's folder", kind: 'folder' },
-  { key: 'plansFolder', label: 'The plans folder', kind: 'folder' },
   { key: 'runbooksRepository', label: 'Repository holding the runbooks', kind: 'text' },
   { key: 'githubAccounts', label: 'GitHub accounts read through gh', kind: 'accounts' },
   { key: 'dashboardAddress', label: "The Engineering Dashboard's address", kind: 'text' },

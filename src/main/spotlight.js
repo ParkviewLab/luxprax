@@ -27,8 +27,7 @@
 //
 //   a matter in the Library      [[<path in the Library, without .md>|<title>]]
 //                                (a book by its description note)
-//   a file in a repository or    [<heading, or a runbook item's first sentence,
-//   in the plans folder           or the plan's title>](<~/<path>#<heading>>)
+//   a file in a repository       [<heading, or a runbook item's first sentence>](<~/<path>#<heading>>)
 //   anything with an address     [<label>](<address>): GitHub's page for a
 //                                pull request, an issue or unreleased merges;
 //                                claude:// for a run of a scheduled task
@@ -346,8 +345,9 @@ function matterKeys(matter, { library, home }) {
 /** The categories that could hold a matter named by a link of this form, or null for a form Luxprax does not know. */
 function homesOf(link) {
   if (!link) return null
-  if (link.type === 'wiki') return ['tangents', 'plans', 'nearTermPlans', 'proposals', 'scheduledRuns']
-  if (link.type === 'file') return /\.md$/i.test(link.target) ? ['inflight', 'runbooks', 'plans'] : null
+  if (link.type === 'wiki') return ['tangents', 'nearTermPlans', 'proposals', 'scheduledRuns']
+  // Luxprax writes a file link with a heading, for an in-flight idea or a runbook's item; any other file, a plan in the plans folder (no longer read) among them, is shown as written.
+  if (link.type === 'file') return /\.md$/i.test(link.target) && link.heading ? ['inflight', 'runbooks'] : null
   const u = link.target
   if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+\/?$/i.test(u)) return ['pullRequests']
   if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/issues\/\d+\/?$/i.test(u)) return ['issues']

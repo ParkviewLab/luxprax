@@ -74,7 +74,7 @@ const idea = {
   facts: { project: 'example-app' },
 }
 
-/** A reading of the ten places holding these matters; `notCurrent` names categories marked so. */
+/** A reading of the nine places holding these matters; `notCurrent` names categories marked so. */
 function reading(matters, { notCurrent = [] } = {}) {
   return {
     rows: CATEGORIES.map((c) => ({
@@ -171,12 +171,15 @@ describe('an entry against the reading', () => {
     expect(out[5]).toMatchObject({ state: 'asWritten', title: 'Remember the session notes', project: null, link: null })
   })
 
-  it('still matches an entry written for a book when the book was counted under plans', () => {
+  it('matches an entry written for a book whilst the books were counted under Plans', () => {
     const written = parseEntry('[[Near-term Plans/Alpha plan/00 - Alpha plan|Alpha plan]] · project: luxprax · added 2026-12-01 by Gary · why: soon')
-    const now = matchEntries([written], reading([nearTermPlan]), ctx)[0]
-    expect(now).toMatchObject({ state: 'outstanding', matter: { category: 'nearTermPlans', id: nearTermPlan.id } })
-    const then = matchEntries([written], reading([{ ...nearTermPlan, category: 'plans' }]), ctx)[0]
-    expect(then).toMatchObject({ state: 'outstanding', matter: { category: 'plans', id: nearTermPlan.id } })
+    expect(matchEntries([written], reading([nearTermPlan]), ctx)[0]).toMatchObject({ state: 'outstanding', matter: { category: 'nearTermPlans', id: nearTermPlan.id } })
+  })
+
+  it('shows an entry for a file in the plans folder as written, which is no longer read', () => {
+    const [e] = matchEntries([parseEntry('[A plan](<~/dev/plans/2026-11-29-x.md>) · why: soon')], reading([tangent]), ctx)
+    expect(e.state).toBe('asWritten')
+    expect(e.link).toMatchObject({ type: 'file', target: '~/dev/plans/2026-11-29-x.md' })
   })
 
   it('does not call a book gone where the Near-term Plans row was not read in full', () => {

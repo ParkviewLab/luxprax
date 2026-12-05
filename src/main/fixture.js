@@ -49,12 +49,8 @@ function matters(today) {
     inflight: [
       { category: 'inflight', id: '/fixture/repo/docs/in-flight_ideas.md#An example idea', what: 'An example idea', where: { kind: 'file', path: '/fixture/repo/docs/in-flight_ideas.md', heading: 'An example idea' }, why: null, due: null, lastSaid: null, facts: { repository: 'example-repo' } },
     ],
-    plans: [
-      { category: 'plans', id: '/fixture/plans/2026-11-01-example.md', what: 'Example plan, overdue', where: file('/fixture/plans/2026-11-01-example.md'), why: 'waiting for a release', due: at(-2), lastSaid: null, facts: { status: 'in progress', written: at(-34) } },
-      { category: 'plans', id: '/fixture/plans/2026-11-20-another.md', what: 'Another example plan', where: file('/fixture/plans/2026-11-20-another.md'), why: null, due: null, lastSaid: null, facts: { status: 'ready', written: at(-15) } },
-    ],
     nearTermPlans: [
-      book('Example near-term plan, in hand', 'proposal', at(20), 'An invented book of the Near-term Plans collection.'),
+      book('Example near-term plan, in hand', 'proposal', at(-2), 'An invented book of the Near-term Plans collection.'),
       book('Another example near-term plan', 'ruled', null, 'A second invented book, with no date.'),
     ],
     proposals: [
@@ -88,7 +84,7 @@ export function fixtureReading(now) {
     if (c.id === 'issues') {
       return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading: null, due: null, outstanding: null, notCurrent: true, error: 'invented failure (fixture)' }
     }
-    const reading = { matters: all[c.id] ?? [], ...(c.id === 'plans' ? { unclassified: 3 } : {}), ...github[c.id] }
+    const reading = { matters: all[c.id] ?? [], ...github[c.id] }
     const due = c.canBeDue ? reading.matters.filter((m) => isDue(m, today)).length : null
     return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading, due, outstanding: reading.matters.length, notCurrent: false, error: null }
   })

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The window (design section 4): the bar, Everything with its ten rows, and
+// The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
 // the readings come from the main process through the preload. A matter's
 // title opens it in its right place, by the main process. A tangent, a
@@ -48,7 +48,7 @@ function el(tag, className, text) {
   return node
 }
 
-/** The rows to draw: the reading's, or the ten categories not yet read. */
+/** The rows to draw: the reading's, or the nine categories not yet read. */
 function rows() {
   if (view.reading) return view.reading.rows
   return CATEGORIES.map((c) => ({ ...c, reading: null, due: null, outstanding: null, notCurrent: false, error: null }))

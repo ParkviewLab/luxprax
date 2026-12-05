@@ -10,9 +10,10 @@ const FIX = fileURLToPath(new URL('../fixtures/files/', import.meta.url))
 const settings = { library: `${FIX}library` }
 
 describe('the near-term plans reader', () => {
-  it('is the category after Plans, and can be due', () => {
+  it('is the third category, in the place Plans had, and can be due', () => {
     const ids = CATEGORIES.map((c) => c.id)
-    expect(ids[ids.indexOf('plans') + 1]).toBe('nearTermPlans')
+    expect(ids.indexOf('nearTermPlans')).toBe(2)
+    expect(ids).not.toContain('plans')
     expect(CATEGORIES.find((c) => c.id === 'nearTermPlans')).toEqual({ id: 'nearTermPlans', label: 'Near-term Plans', canBeDue: true })
   })
   it('counts the books whose status is proposal, ruled or deferred, and only those that are plans', async () => {
@@ -40,8 +41,8 @@ describe('the near-term plans reader', () => {
     expect(book.fingerprint).toMatch(/^[0-9a-f]{64}$/)
     expect(isDue(book, '2026-12-05')).toBe(true)
   })
-  it('needs no plans folder', async () => {
-    const r = await read({ library: `${FIX}library` }, {})
+  it('reads nothing but the Library', async () => {
+    const r = await read({ library: `${FIX}library`, plansFolder: `${FIX}nowhere` }, {})
     expect(r.matters).toHaveLength(1)
     expect(r.unclassified).toBeUndefined()
   })

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// npm run counts: the ten rows for this machine's real places, read-only.
+// npm run counts: the nine rows for this machine's real places, read-only.
 
 import { readAll, realDeps } from '../src/main/readers/index.js'
 import { defaultSettings } from '../src/main/settings.js'
@@ -11,7 +11,7 @@ const { rows, totalDue } = await readAll(defaultSettings({ env: deps.env, home: 
 const pad = (s, n) => String(s).padEnd(n)
 console.log(pad('', 28) + pad('due', 6) + 'outstanding')
 for (const r of rows) {
-  const extra = [r.reading?.unclassified ? `+${r.reading.unclassified} unclassified` : '', r.notCurrent ? 'not current' : '', r.reading?.approximate ? 'approximate' : '', r.error ? `(${r.error})` : ''].filter(Boolean).join(' ')
+  const extra = [r.notCurrent ? 'not current' : '', r.reading?.approximate ? 'approximate' : '', r.error ? `(${r.error})` : ''].filter(Boolean).join(' ')
   console.log(pad(r.label, 28) + pad(r.due ?? '-', 6) + pad(r.outstanding ?? '?', 6) + extra)
 }
 console.log(`\ntotal due: ${totalDue}`)

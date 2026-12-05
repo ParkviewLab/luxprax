@@ -19,13 +19,13 @@ import { readExpecting, replaceExpecting } from './guarded.js'
 
 /**
  * The note in which a matter's properties are written: the file itself of a
- * tangent or of a plan in the plans folder, or the description note of a book
- * (a near-term plan, a proposal or an idea); null for any other kind.
+ * tangent, or the description note of a book (a near-term plan, a proposal or
+ * an idea); null for any other kind.
  */
 export function noteOf(matter) {
   const kind = matter?.where?.kind
   const home = matter?.category
-  if ((home === 'tangents' || home === 'plans') && kind === 'file') return matter.where.path ?? null
+  if (home === 'tangents' && kind === 'file') return matter.where.path ?? null
   if ((home === 'nearTermPlans' || home === 'proposals') && kind === 'book') return matter.facts?.note ?? null
   return null
 }

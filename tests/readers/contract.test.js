@@ -7,13 +7,14 @@ import { parseNote, asDate } from '../../src/main/readers/frontmatter.js'
 import { CATEGORIES } from '../../src/main/readers/matter.js'
 
 describe('readAll', () => {
-  it('gives ten rows even when every reader fails', async () => {
+  it('gives nine rows even when every reader fails', async () => {
     const deps = { now: () => new Date('2026-12-05T12:00:00'), home: '/nowhere', env: {}, gh: async () => { throw new Error('no gh') }, fetch: async () => { throw new Error('no net') } }
     const { rows, totalDue } = await readAll({}, deps)
     expect(rows.map((r) => r.id)).toEqual(CATEGORIES.map((c) => c.id))
     expect(totalDue).toBe(0)
-    expect(rows).toHaveLength(10)
-    expect(CATEGORIES.map((c) => c.label).slice(2, 4)).toEqual(['Plans', 'Near-term Plans'])
+    expect(rows).toHaveLength(9)
+    expect(CATEGORIES.map((c) => c.label)[2]).toBe('Near-term Plans')
+    expect(CATEGORIES.some((c) => c.id === 'plans')).toBe(false)
   })
 })
 

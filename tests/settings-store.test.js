@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultSettings, loadSettings } from '../src/main/settings.js'
-import { createSettingsStore } from '../src/main/settings-store.js'
+import { createSettingsStore, READ_SETTINGS } from '../src/main/settings-store.js'
+import { MACHINE } from '../src/renderer/src/settings-format.js'
 import { DESKTOP_FILE, desktopEntry, setStartAtLogin, startCommand } from '../src/main/login-item.js'
 
 let dir
@@ -31,7 +32,6 @@ describe('the settings, changed from the window', () => {
     const changes = {
       repositoryFolders: ['/home/someone/dev/github/ParkviewLab'],
       library: '/home/someone/Library',
-      plansFolder: '/home/someone/plans',
       runbooksRepository: 'Runbooks',
       githubAccounts: ['someone'],
       notifyFallingDue: true,
@@ -47,6 +47,17 @@ describe('the settings, changed from the window', () => {
     // A restart: the store and the main process's loading, afresh from the file.
     expect(createSettingsStore(file, defaults()).get()).toEqual({ ...defaults(), ...changes })
     expect(loadSettings(file, defaults())).toEqual({ ...defaults(), ...changes })
+  })
+
+  it('ignores a plans folder kept by an earlier version, and no longer offers it', () => {
+    mkdirSync(join(dir, 'userData'))
+    writeFileSync(file, JSON.stringify({ plansFolder: '/home/someone/plans', stayAbove: true }))
+    const store = createSettingsStore(file, defaults())
+    expect(store.get().stayAbove).toBe(true)
+    expect(() => store.set('plansFolder', '/elsewhere')).toThrow(/no setting/)
+    expect(defaults()).not.toHaveProperty('plansFolder')
+    expect(MACHINE.map((m) => m.key)).not.toContain('plansFolder')
+    expect(READ_SETTINGS.has('plansFolder')).toBe(false)
   })
 
   it('writes only what was changed, so that an unchanged setting follows its first value', () => {

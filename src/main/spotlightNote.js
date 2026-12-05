@@ -54,7 +54,7 @@ function readText(path) {
 /**
  * What the Spotlighted column shows.
  * @param {string} path      the note
- * @param {Object|null} reading  the latest reading of the ten places
+ * @param {Object|null} reading  the latest reading of the nine places
  * @param {{library: string, home: string}} ctx
  * @returns {{exists: boolean, version: string|null, count: number, groups: Object[], conflicts: string[], problems: string[]}}
  */

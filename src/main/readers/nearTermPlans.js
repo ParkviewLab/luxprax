@@ -12,9 +12,9 @@
 // 6). `lastSaid` is null: Luxprax gives no answer to a matter.
 //
 // Until 5 December 2026 these books were read, with the plans folder's files,
-// as the one category `plans` (plans.js); a book's matter then had that
-// category, and the category is no part of how the Spotlighted note names a
-// book (spotlight.js), so entries written then still match.
+// as the one category `plans`; a book's matter then had that category, and the
+// category is no part of how the Spotlighted note names a book (spotlight.js),
+// so entries written then still match. The plans folder is no longer read.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// When the ten places are read (design sections 3 and 4): at start, when the
+// When the nine places are read (design sections 3 and 4): at start, when the
 // window is brought forward, and every fifteen minutes. The last good reading
 // of each category is carried from one read to the next, so that a category
 // that fails keeps what it last showed, marked not current. Kept free of
@@ -19,7 +19,7 @@ export const FOCUS_GAP_MS = 2 * 60 * 1000
 /**
  * @param {Object} o
  * @param {(last: Object) => Promise<{rows: Object[], totalDue: number, last: Object}>} o.read
- *        one read of the ten places, given the last good readings (readAll, bound)
+ *        one read of the nine places, given the last good readings (readAll, bound)
  * @param {(result: {rows: Object[], totalDue: number}) => void} o.onReading
  * @param {(err: unknown) => void} [o.onError]
  * @param {number} [o.intervalMs]
