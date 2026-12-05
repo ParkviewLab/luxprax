@@ -437,6 +437,9 @@ describe('opening an entry and naming the person', () => {
     expect(placeOfLink(headLink('[a](file:///etc/passwd)').link, ctx).message).toMatch(/only web and Claude/)
     expect(placeOfLink(headLink('[a](</Applications/Some.app>)').link, ctx).message).toMatch(/only Markdown notes/)
     expect(placeOfLink(headLink('[[Tangents/Gone]]').link, ctx)).toEqual({ matter: { category: 'tangents', where: { kind: 'file', path: `${library}/Tangents/Gone.md` } } })
+    expect(placeOfLink(headLink('[[../../elsewhere/x]]').link, ctx).message).toMatch(/only notes in the Library/)
+    expect(placeOfLink(headLink('[[Tangents/../../x]]').link, ctx).message).toMatch(/only notes in the Library/)
+    expect(placeOfLink(headLink('[[Tangents/..hidden/x]]').link, ctx)).toEqual({ matter: { category: 'tangents', where: { kind: 'file', path: `${library}/Tangents/..hidden/x.md` } } })
     expect(placeOfLink(headLink('[Check it.](<~/r/runbook.md#Open items>)').link, ctx).matter).toEqual({
       category: 'runbooks', where: { kind: 'file', path: `${home}/r/runbook.md`, heading: 'Open items', find: 'Check it.' },
     })

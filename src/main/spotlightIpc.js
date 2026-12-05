@@ -10,7 +10,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, isAbsolute, sep } from 'node:path'
 import { userInfo } from 'node:os'
 import { notePath, expandPath } from './spotlight.js'
 import { spotlightState, addEntry, removeEntry, entryAt, CHANGED } from './spotlightNote.js'
@@ -72,6 +72,9 @@ export function placeOfLink(link, { library, home }) {
     const rel = `${link.target}.md`
     path = link.target.includes('/') ? join(library, rel) : findInLibrary(library, rel)
     if (!path) return { message: `Not found in the Library: ${link.target}` }
+    // A target such as ../../elsewhere/x names a file outside the Library.
+    const within = relative(library, path)
+    if (within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within)) return { message: `Luxprax opens only notes in the Library: ${link.target}` }
   } else {
     // Only a note is opened from a file link: the note travels between
     // machines and may be edited by hand, and a program or script named in it
