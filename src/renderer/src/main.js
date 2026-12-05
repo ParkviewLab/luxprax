@@ -6,8 +6,8 @@
 // the readings come from the main process through the preload. A matter's
 // title opens it in its right place, by the main process; a tangent, a
 // proposal or a plan carries the four answers (answers.js), which the main
-// process writes. Spotlighting and the settings come in 0.2.0, the check in
-// 0.4.0.
+// process writes. The settings (settings.js) take the place of the two
+// columns whilst open. Spotlighting comes in 0.2.0, the check in 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -24,6 +24,7 @@ import {
   whereText,
 } from './format.js'
 import { answerControls, noticeLine } from './answers.js'
+import { createSettingsView } from './settings.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -32,6 +33,7 @@ const view = {
   reading: null, // { rows, totalDue, today, home } from the main process
   opened: null, // the id of the opened category, or null for Spotlighted
   showRest: false, // the opened row's matters not due or undated are shown
+  settings: false, // the settings are shown in place of the two columns
 }
 
 /** An element with its classes and its text; text is never parsed as HTML. */
@@ -226,9 +228,29 @@ function open(id) {
   render()
 }
 
-// The two controls of the bar are drawn and do nothing until their releases;
-// their titles say which.
-for (const control of document.querySelectorAll('.bar .control')) {
+const settingsView = createSettingsView({ api, container: $('settings'), home: () => view.reading?.home ?? null })
+
+/** Shows the settings in place of the two columns, or the columns again. */
+function showSettings(on) {
+  view.settings = on
+  $('settings-control').setAttribute('aria-pressed', String(on))
+  document.querySelector('.columns').hidden = on
+  $('settings').hidden = !on
+  if (on) settingsView.show()
+  else placePointer()
+}
+
+$('settings-control').addEventListener('click', () => showSettings(!view.settings))
+
+// A notification selected: the window with that category's row opened.
+api.onOpenCategory((category) => {
+  if (view.settings) showSettings(false)
+  open(category)
+})
+
+// The control of the bar not yet built is drawn and does nothing until its
+// release; its title says which.
+for (const control of document.querySelectorAll('.bar .control[aria-disabled="true"]')) {
   control.addEventListener('click', (e) => e.preventDefault())
 }
 

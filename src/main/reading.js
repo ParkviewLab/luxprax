@@ -63,6 +63,14 @@ export function createReadings({ read, onReading, onError = () => {}, intervalMs
       if (lastStarted != null && now() - lastStarted < focusGapMs) return Promise.resolve(latest)
       return readNow()
     },
+    /**
+     * Reads afresh, as after a setting that alters what is read has changed:
+     * a read already running is followed by another, not joined.
+     */
+    readAgain() {
+      if (!running) return readNow()
+      return running.then(() => readNow())
+    },
     /** The latest reading, or null before the first has finished. */
     latest: () => latest,
     start() {

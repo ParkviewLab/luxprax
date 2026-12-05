@@ -3,7 +3,8 @@
 //
 // The window's only way to the main process: the readings, the asking for a
 // matter to be opened, and the asking for an answer to be written, each named
-// by the matter's category and id, never by a path.
+// by the matter's category and id, never by a path; and the settings, which
+// are written when changed.
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../../package.json'
 
@@ -17,6 +18,16 @@ contextBridge.exposeInMainWorld('luxprax', {
   openMatter: (category, id) => ipcRenderer.invoke('matter:open', category, id),
   /** Writes an answer back to a matter's note, if it is as the window showed it (plan step 8). */
   answerMatter: (category, id, fingerprint, given) => ipcRenderer.invoke('matter:answer', category, id, fingerprint, given),
+  /** The settings in force. */
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  /** Changes one setting: {settings} after it, or {settings, error} where it was refused. */
+  setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value),
+  /** A folder chosen with the system's dialog, or null. */
+  chooseFolder: (current) => ipcRenderer.invoke('settings:chooseFolder', current),
+  /** Calls back with a category to open (a notification selected). */
+  onOpenCategory: (callback) => {
+    ipcRenderer.on('open-category', (_event, category) => callback(category))
+  },
   /** Calls back with each new reading. */
   onReading: (callback) => {
     ipcRenderer.on('reading', (_event, reading) => callback(reading))
