@@ -24,7 +24,12 @@ describe('the plans reader', () => {
   })
   it('names a status outside the rule, and still counts the plan', async () => {
     const { problems } = await read(settings, {})
-    expect(problems).toEqual(['2026-11-04-in-progress.md gives the status "in progress", which is not one of the rule\'s'])
+    expect(problems).toContain('2026-11-04-in-progress.md gives the status "in progress", which is not one of the rule\'s')
+  })
+  it('names a book whose status is outside the Library\'s vocabulary, and does not count it', async () => {
+    const { matters, problems } = await read(settings, {})
+    expect(problems).toContain('Near-term Plans/Odd plan gives the status "in hand", which is not one of the Library\'s')
+    expect(matters.map((m) => m.what)).not.toContain('Odd plan')
   })
   it('gives a plan file its five facts, its due date and its steps', async () => {
     const { matters } = await read(settings, {})

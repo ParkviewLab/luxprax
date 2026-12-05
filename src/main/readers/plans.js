@@ -25,7 +25,8 @@
 //    is one book, one matter. The collection's own note
 //    `00 - Near-term Plans.md` is not a book. Outstanding whilst `status` is
 //    `proposal`, `ruled` or `deferred`, the rule of requirement 18; no
-//    Library term for a plan in progress is relied on.
+//    Library term for a plan in progress is relied on. A status outside the
+//    Library's vocabulary is named in `problems` and not counted.
 //
 // Due by `due` in the head of either (requirements 5 and 6). `lastSaid` is
 // null: no answer has yet been written back to a plan (that is release 0.2.0).
@@ -38,6 +39,8 @@ import { lines, headings, plain, firstParagraph } from './files-markdown.js'
 export const FILE_STATUSES = ['awaiting go-ahead', 'in execution', 'waiting', 'unknown', 'complete', 'withdrawn']
 const FILE_CLOSED = ['complete', 'withdrawn']
 export const BOOK_OUTSTANDING = ['proposal', 'ruled', 'deferred']
+// The Library's terms of status (Library Catalog/The vocabulary.md).
+const BOOK_STATUSES = [...BOOK_OUTSTANDING, 'built', 'completed', 'withdrawn']
 const COLLECTION = 'Near-term Plans'
 
 function str(v) {
@@ -143,6 +146,7 @@ function readBooks(library, problems) {
     if (note.error) problems.push(`${COLLECTION}/${book}: its description note's head could not be read`)
     if (str(note.data.form) !== 'Plan') continue
     const status = str(note.data.status)
+    if (!BOOK_STATUSES.includes(status)) problems.push(`${COLLECTION}/${book} gives the status "${status ?? ''}", which is not one of the Library's`)
     if (!BOOK_OUTSTANDING.includes(status)) continue
     const ls = lines(note.body, note.bodyLine)
     const title = headings(ls).find((h) => h.level === 1)
