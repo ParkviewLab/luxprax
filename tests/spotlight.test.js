@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync, statSync, lstatSync, readdirSync, symlinkSync, renameSync } from 'node:fs'
 import { CATEGORIES } from '../src/main/readers/matter.js'
 import {
   notePath,
@@ -24,7 +24,8 @@ import {
   removeLine,
   versionOf,
 } from '../src/main/spotlight.js'
-import { spotlightState, addEntry, removeEntry, entryAt } from '../src/main/spotlightNote.js'
+import { spotlightState, addEntry, removeEntry, entryAt, CHANGED_NOT_OPENED } from '../src/main/spotlightNote.js'
+import { NOT_UTF8 } from '../src/main/writers/guarded.js'
 import { personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
 
 const fixture = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
@@ -236,6 +237,68 @@ describe('writing changes only the lines it must', () => {
     expect(removeLine(note, 2, { date: '2026-12-04', by: 'Gary' })).toBe('## Spotlighted\n\n\n## Removed\n\n- 2026-12-04 · a · removed by Gary\n')
   })
 
+  describe('an entry that owns indented lines', () => {
+    const note = [
+      '## Spotlighted',
+      '',
+      '- [[A]] · added 2026-12-01 by Gary · why: first',
+      '  continues on a line of its own',
+      '  - a nested item',
+      '',
+      '    and its paragraph',
+      '- [[B]] · added 2026-12-02 by Gary · why: second',
+      '  - nested under the last entry',
+      '',
+      '## Removed',
+      '',
+      '- 2026-11-28 · [[Old]] · removed by Gary',
+      '',
+    ].join('\n')
+
+    it('does not count a nested item or a continuation as an entry', () => {
+      const { entries } = readNoteText(note)
+      expect(entries.map((e) => [e.index, e.end])).toEqual([[2, 7], [7, 9]])
+      expect(entries.map((e) => e.title)).toEqual(['A', 'B'])
+    })
+
+    it('moves the whole block when the entry is removed, and leaves nothing of it behind', () => {
+      const after = removeLine(note, 2, { date: '2026-12-04', by: 'Gary' })
+      expect(after).toBe([
+        '## Spotlighted',
+        '',
+        '- [[B]] · added 2026-12-02 by Gary · why: second',
+        '  - nested under the last entry',
+        '',
+        '## Removed',
+        '',
+        '- 2026-12-04 · [[A]] · added 2026-12-01 by Gary · why: first · removed by Gary',
+        '  continues on a line of its own',
+        '  - a nested item',
+        '',
+        '    and its paragraph',
+        '- 2026-11-28 · [[Old]] · removed by Gary',
+        '',
+      ].join('\n'))
+      expect(readNoteText(after).entries.map((e) => e.title)).toEqual(['B'])
+    })
+
+    it('adds after the last entry\'s block and never inside it', () => {
+      const after = addLine(note, '- [[C]]')
+      const lines = after.split('\n')
+      expect(lines.slice(7, 11)).toEqual(['- [[B]] · added 2026-12-02 by Gary · why: second', '  - nested under the last entry', '- [[C]]', ''])
+    })
+
+    it('adds after a last entry whose indented lines are continuation only', () => {
+      const lone = '## Spotlighted\n\n- a\n  more of a\n\n## Removed\n'
+      expect(addLine(lone, '- b')).toBe('## Spotlighted\n\n- a\n  more of a\n- b\n\n## Removed\n')
+    })
+
+    it('still reads an item indented by less than the entry\'s text as the next entry', () => {
+      const flat = '## Spotlighted\n\n- a\n - b\n   - c\n\n## Removed\n'
+      expect(readNoteText(flat).entries.map((e) => e.text)).toEqual(['a', 'b'])
+    })
+  })
+
   it('keeps the note\'s line endings', () => {
     const crlf = '## Spotlighted\r\n\r\n- a\r\n\r\n## Removed\r\n'
     expect(addLine(crlf, '- b')).toBe('## Spotlighted\r\n\r\n- a\r\n- b\r\n\r\n## Removed\r\n')
@@ -310,6 +373,45 @@ describe('the note as a file', () => {
     expect(readFileSync(path, 'utf-8')).toContain('## Removed\n\n- 2026-12-04 · [[A tangent since handled]]')
   })
 
+  it('replaces the note whole through a hidden file, leaving none behind', () => {
+    const { version, groups } = spotlightState(path, reading([]), fctx())
+    const before = statSync(path).ino
+    expect(removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version }).ok).toBe(true)
+    expect(statSync(path).ino).not.toBe(before)
+    expect(readdirSync(join(dir, 'Luxprax'))).toEqual(['Spotlighted.md'])
+  })
+
+  it('leaves no hidden file when the note changes at the last moment', () => {
+    const { version } = spotlightState(path, reading([]), fctx())
+    writeFileSync(path, text() + 'a line\n')
+    expect(addEntry(path, { matter: issue, project: null, why: 'w', by: 'Gary', date: '2026-12-04', version, ctx: fctx() }).ok).toBe(false)
+    expect(readdirSync(join(dir, 'Luxprax'))).toEqual(['Spotlighted.md'])
+  })
+
+  it('refuses to write a note whose bytes are not plain UTF-8, and leaves it as it was', () => {
+    const bytes = Buffer.concat([Buffer.from(text().replace('Remember the session notes', 'Remember the session ')), Buffer.from([0xff]), Buffer.from('notes')])
+    writeFileSync(path, bytes)
+    const { version, groups } = spotlightState(path, reading([]), fctx())
+    const added = addEntry(path, { matter: issue, project: null, why: 'w', by: 'Gary', date: '2026-12-04', version, ctx: fctx() })
+    expect(added).toEqual({ ok: false, message: NOT_UTF8 })
+    const removed = removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version })
+    expect(removed).toEqual({ ok: false, message: NOT_UTF8 })
+    expect(readFileSync(path).equals(bytes)).toBe(true)
+  })
+
+  it('refuses to write a note that is a symbolic link, leaving link and target as they were', () => {
+    const target = join(dir, 'Luxprax', 'elsewhere.md')
+    renameSync(path, target)
+    symlinkSync(target, path)
+    const { version, groups } = spotlightState(path, reading([]), fctx())
+    const r = removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version })
+    expect(r.ok).toBe(false)
+    expect(r.message).toMatch(/symbolic link/)
+    expect(lstatSync(path).isSymbolicLink()).toBe(true)
+    expect(readFileSync(target, 'utf-8')).toBe(text())
+    expect(readdirSync(join(dir, 'Luxprax')).sort()).toEqual(['Spotlighted.md', 'elsewhere.md'])
+  })
+
   it('says so when Syncthing leaves a conflict copy, and writes to neither', () => {
     const copy = 'Spotlighted.sync-conflict-20261204-101010-ABCDEFG.md'
     copyFileSync(fixture, join(dir, 'Luxprax', copy))
@@ -324,7 +426,7 @@ describe('the note as a file', () => {
   })
 
   it('finds an entry by its line, for opening', () => {
-    const e = entryAt(path, readNoteText(text()).entries[2].index, reading([issue]), fctx())
+    const e = entryAt(path, readNoteText(text()).entries[2].index, reading([issue]), fctx(), versionOf(text()))
     expect(e).toMatchObject({ state: 'outstanding', matter: { category: 'issues', id: issue.id } })
   })
 })
@@ -335,6 +437,9 @@ describe('opening an entry and naming the person', () => {
     expect(placeOfLink(headLink('[a](file:///etc/passwd)').link, ctx).message).toMatch(/only web and Claude/)
     expect(placeOfLink(headLink('[a](</Applications/Some.app>)').link, ctx).message).toMatch(/only Markdown notes/)
     expect(placeOfLink(headLink('[[Tangents/Gone]]').link, ctx)).toEqual({ matter: { category: 'tangents', where: { kind: 'file', path: `${library}/Tangents/Gone.md` } } })
+    expect(placeOfLink(headLink('[[../../elsewhere/x]]').link, ctx).message).toMatch(/only notes in the Library/)
+    expect(placeOfLink(headLink('[[Tangents/../../x]]').link, ctx).message).toMatch(/only notes in the Library/)
+    expect(placeOfLink(headLink('[[Tangents/..hidden/x]]').link, ctx)).toEqual({ matter: { category: 'tangents', where: { kind: 'file', path: `${library}/Tangents/..hidden/x.md` } } })
     expect(placeOfLink(headLink('[Check it.](<~/r/runbook.md#Open items>)').link, ctx).matter).toEqual({
       category: 'runbooks', where: { kind: 'file', path: `${home}/r/runbook.md`, heading: 'Open items', find: 'Check it.' },
     })
@@ -376,7 +481,13 @@ describe('the window\'s way to the note', () => {
       const twice = await call('spotlight:add', 'issues', issue.id, 'example-app', 'w', first.version)
       expect(twice.message).toMatch(/already spotlighted/)
       const i14 = first.groups.flatMap((g) => g.entries).find((e) => e.matter?.id === issue.id)
-      expect(await call('spotlight:open', i14.index)).toEqual({ opened: true, message: `issues ${issue.id}` })
+      expect(await call('spotlight:open', i14.index, first.version)).toEqual({ opened: true, message: `issues ${issue.id}` })
+      // The note changes on disk, as by Syncthing: an open for the version shown is refused.
+      const refreshed = readFileSync(notePath(dir), 'utf-8')
+      writeFileSync(notePath(dir), refreshed.replace(/^- \[\[Tangents\/Discovered Tangents\/A cache.*\n/m, ''))
+      const stale = await call('spotlight:open', i14.index, first.version)
+      expect(stale).toEqual({ opened: false, message: CHANGED_NOT_OPENED })
+      writeFileSync(notePath(dir), refreshed)
       expect((await call('spotlight:remove', i14.index, first.version)).ok).toBe(true)
       const second = await call('spotlight:get')
       expect(second.count).toBe(6)

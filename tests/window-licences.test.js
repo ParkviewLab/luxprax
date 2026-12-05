@@ -40,6 +40,8 @@ describe('licencesPage', () => {
   it('names Electron, yaml and Michroma among the key components', () => {
     expect(page).toContain('MIT · bundles Chromium and Node.js')
     expect(page).toContain('ISC · v2.9.1')
+    expect(page).toContain('Frontmatter of notes<')
+    expect(page).not.toContain('and plans')
     expect(page).toContain('OFL-1.1 · © 2011 The Michroma Project Authors')
     expect(page).toContain(`href="${href('LICENSES/OFL-1.1.txt')}"`)
   })

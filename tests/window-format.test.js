@@ -20,7 +20,7 @@ import {
 import { fixtureReading } from '../src/main/fixture.js'
 
 const row = (o) => ({ id: 'x', label: 'X', canBeDue: true, reading: { matters: [] }, due: 0, outstanding: 0, notCurrent: false, error: null, ...o })
-const matter = (o) => ({ category: 'x', id: o.what, what: 'm', where: null, why: null, due: null, lastSaid: null, facts: {}, ...o })
+const matter = (o) => ({ category: 'x', id: o.what, what: 'm', where: null, why: null, due: null, facts: {}, ...o })
 
 describe('a row of Everything', () => {
   it('shows a dash where the category cannot be due', () => {

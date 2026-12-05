@@ -23,6 +23,10 @@ function fakeElectron({ fail = null, status = 200, hang = false } = {}) {
       this.contentsEvents = contentsEvents
       const self = this
       this.webContents = {
+        session: {
+          setPermissionRequestHandler: (fn) => (self.permissionRequest = fn),
+          setPermissionCheckHandler: (fn) => (self.permissionCheck = fn),
+        },
         on: (name, fn) => (contentsEvents[name] = fn),
         setWindowOpenHandler: (fn) => (self.openHandler = fn),
         getURL: () => self.url,
@@ -206,5 +210,31 @@ describe('the Dashboard’s window', () => {
     w.contentsEvents['will-navigate']({ preventDefault: () => (prevented = true) }, 'http://trixie.local:35850/other')
     expect(prevented).toBe(false)
     expect(f.external).toEqual(['https://github.com/ParkviewLab/luxprax', 'https://github.com/ParkviewLab'])
+  })
+  it('refuses every permission request, in a session of its own', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.open(at('ParkviewLab/luxprax'))
+    const [w] = f.windows
+    expect(w.options.webPreferences.partition).toMatch(/^persist:/)
+    for (const permission of ['media', 'geolocation', 'notifications', 'clipboard-read']) {
+      let granted = null
+      w.permissionRequest({}, permission, (ok) => (granted = ok))
+      expect(granted).toBe(false)
+      expect(w.permissionCheck({}, permission)).toBe(false)
+    }
+  })
+  it('stops a redirect to another origin, and follows one within its own', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.open(at('ParkviewLab/luxprax'))
+    const [w] = f.windows
+    let prevented = false
+    w.contentsEvents['will-redirect']({ preventDefault: () => (prevented = true), url: 'https://elsewhere.example/login' })
+    expect(prevented).toBe(true)
+    prevented = false
+    w.contentsEvents['will-redirect']({ preventDefault: () => (prevented = true), url: 'http://trixie.local:35850/other' })
+    expect(prevented).toBe(false)
+    expect(f.external).toEqual([])
   })
 })

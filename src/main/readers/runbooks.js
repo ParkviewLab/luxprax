@@ -14,7 +14,7 @@
 // One matter is one top-level item of that section's lists, with its
 // continuation lines and nested items as part of it. Outstanding whilst the
 // item is present. Cannot be due (requirement 6): `due` is always null.
-// Luxprax writes nothing here (requirement 7), so `lastSaid` is null. An
+// Luxprax writes nothing here (requirement 7). An
 // item is its own record and has no field for why it waits, so `why` is
 // null: `what` is the item's first sentence and the fact `detail` the rest,
 // as written. A date with which an item opens (`2026-12-03: …`) is given as
@@ -99,7 +99,6 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         where: { kind: 'file', path, line: item.line, heading: item.heading, find: sentence(findText(item.text)) || null },
         why: null,
         due: null,
-        lastSaid: null,
         facts: { project: repo.name, repository: `${repo.account}/${repo.name}`, runbook: file, noted: noted ? noted[1] : null, detail: detail || null, line: item.line },
       })
     }

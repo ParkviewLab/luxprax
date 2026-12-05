@@ -12,12 +12,18 @@
 // - Every write reads the note again first and is refused if its text is not
 //   the text the window was shown (its version); nothing is then written, and
 //   the window reads it again.
+// - The note is written to a hidden file beside it and renamed over it, so
+//   that it is at every moment wholly as it was or wholly as it is to be (as
+//   writers/guarded.js does for a matter's note, which is asynchronous and
+//   compares another fingerprint, so is not used here); a note whose bytes are
+//   not plain UTF-8 is never written, since that would alter other lines.
 // - A conflict copy left by Syncthing beside the note is named in the
 //   Spotlighted column, and whilst one is there nothing is written, since
 //   writing to either copy would be choosing between them.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { readFileSync, readdirSync, writeFileSync, lstatSync, renameSync, rmSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { NOT_UTF8, SYMLINK } from './writers/guarded.js'
 import {
   readNoteText,
   matchEntries,
@@ -41,14 +47,26 @@ export function conflictCopies(path) {
   }
 }
 
-/** The note's text, or null where it does not exist; another failure is thrown. */
-function readText(path) {
+/**
+ * The note's text and whether it is plain UTF-8, so that writing it back
+ * would change nothing but what is meant; null where it does not exist;
+ * another failure is thrown.
+ */
+function readBytes(path) {
+  let bytes
   try {
-    return readFileSync(path, 'utf-8')
+    bytes = readFileSync(path)
   } catch (e) {
     if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return null
     throw e
   }
+  const text = bytes.toString('utf-8')
+  return { text, plain: Buffer.from(text, 'utf-8').equals(bytes) }
+}
+
+/** The note's text, or null where it does not exist; another failure is thrown. */
+function readText(path) {
+  return readBytes(path)?.text ?? null
 }
 
 /**
@@ -95,21 +113,43 @@ function forWindow(e) {
  * Reads the note for a write, and refuses where it may not be written.
  * @returns {{text: string}|{ok: false, message: string}}
  */
+export const CHANGED = 'The note has changed since it was read, so nothing was written. It has been read again.'
+/** The same, for an entry asked to be opened. */
+export const CHANGED_NOT_OPENED = 'The note has changed since it was read, so nothing was opened. It has been read again.'
+
 function forWriting(path, version) {
   if (conflictCopies(path).length) return refused('Syncthing has left a conflict copy of the note, so nothing was written. Keep one copy, then try again.')
-  const text = readText(path)
-  if (text == null) return refused(`There is no Spotlighted note at ${path}, so nothing was written.`)
-  if (versionOf(text) !== version) return refused('The note has changed since it was read, so nothing was written. It has been read again.')
-  return { text }
+  const read = readBytes(path)
+  if (read == null) return refused(`There is no Spotlighted note at ${path}, so nothing was written.`)
+  if (!read.plain) return refused(NOT_UTF8)
+  if (versionOf(read.text) !== version) return refused(CHANGED)
+  return { text: read.text }
 }
 
 const refused = (message) => ({ ok: false, message })
 
-function write(path, change) {
+/**
+ * Replaces the note with a new text, through a hidden file beside it, if the
+ * note is still the text `was` (read once more at the last moment, so that
+ * the window for a change to slip in unseen is the rename alone).
+ */
+function write(path, was, change) {
+  let temp = null
   try {
-    writeFileSync(path, change)
+    const own = lstatSync(path)
+    if (own.isSymbolicLink()) return refused(SYMLINK)
+    const { mode } = own
+    temp = join(dirname(path), `.${basename(path)}.luxprax-${process.pid}-${Date.now()}`)
+    writeFileSync(temp, change, { mode, flag: 'wx' })
+    const now = readBytes(path)
+    if (now == null || !now.plain || now.text !== was) {
+      rmSync(temp, { force: true })
+      return refused(CHANGED)
+    }
+    renameSync(temp, path)
     return { ok: true, message: null }
   } catch (e) {
+    if (temp) rmSync(temp, { force: true })
     return refused(`The note could not be written (${e.code ?? e.message}).`)
   }
 }
@@ -136,7 +176,7 @@ export function addEntry(path, { matter, project, why, by, date, version, ctx })
   const already = readNoteText(read.text).entries.find((e) => sameMatter(e, matter, ctx))
   if (already) return refused(`It is already spotlighted: ${already.title}.`)
   try {
-    return write(path, addLine(read.text, entryLine({ link, project, date, by, why })))
+    return write(path, read.text, addLine(read.text, entryLine({ link, project, date, by, why })))
   } catch (e) {
     if (e instanceof NoteFormError) return refused(e.message)
     throw e
@@ -152,7 +192,7 @@ export function removeEntry(path, { index, by, date, version }) {
   const read = forWriting(path, version)
   if (read.ok === false) return read
   try {
-    return write(path, removeLine(read.text, index, { date, by }))
+    return write(path, read.text, removeLine(read.text, index, { date, by }))
   } catch (e) {
     if (e instanceof NoteFormError) return refused(e.message)
     throw e
@@ -161,11 +201,14 @@ export function removeEntry(path, { index, by, date, version }) {
 
 /**
  * The entry on a line of the note as it now reads, matched against the
- * reading, for opening it; null where the note or the line is gone.
+ * reading, for opening it; null where the note or the line is gone, and
+ * `{changed: true}` where the note is no longer the version the window was
+ * shown, since the line may then be another entry.
  */
-export function entryAt(path, index, reading, ctx) {
+export function entryAt(path, index, reading, ctx, version) {
   const text = readText(path)
   if (text == null) return null
+  if (versionOf(text) !== version) return { changed: true }
   const entry = readNoteText(text).entries.find((e) => e.index === index)
   return entry ? matchEntries([entry], reading, ctx)[0] : null
 }

@@ -10,10 +10,10 @@
 
 import { execFileSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, isAbsolute, sep } from 'node:path'
 import { userInfo } from 'node:os'
 import { notePath, expandPath } from './spotlight.js'
-import { spotlightState, addEntry, removeEntry, entryAt } from './spotlightNote.js'
+import { spotlightState, addEntry, removeEntry, entryAt, CHANGED_NOT_OPENED } from './spotlightNote.js'
 import { localDate } from './readers/matter.js'
 
 /**
@@ -72,6 +72,9 @@ export function placeOfLink(link, { library, home }) {
     const rel = `${link.target}.md`
     path = link.target.includes('/') ? join(library, rel) : findInLibrary(library, rel)
     if (!path) return { message: `Not found in the Library: ${link.target}` }
+    // A target such as ../../elsewhere/x names a file outside the Library.
+    const within = relative(library, path)
+    if (within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within)) return { message: `Luxprax opens only notes in the Library: ${link.target}` }
   } else {
     // Only a note is opened from a file link: the note travels between
     // machines and may be edited by hand, and a program or script named in it
@@ -121,8 +124,9 @@ export function registerSpotlight({ ipcMain, settings, latest, home, openById, o
   ipcMain.handle('spotlight:remove', (_event, index, version) =>
     removeEntry(path(), { index: Number(index), by: who(), date: today(), version: String(version) }))
 
-  ipcMain.handle('spotlight:open', async (_event, index) => {
-    const entry = entryAt(path(), Number(index), latest(), ctx())
+  ipcMain.handle('spotlight:open', async (_event, index, version) => {
+    const entry = entryAt(path(), Number(index), latest(), ctx(), String(version))
+    if (entry?.changed) return { opened: false, message: CHANGED_NOT_OPENED }
     if (!entry) return { opened: false, message: 'This entry is no longer in the note.' }
     if (entry.state === 'outstanding') return openById(entry.matter.category, entry.matter.id)
     const place = placeOfLink(entry.link, ctx())

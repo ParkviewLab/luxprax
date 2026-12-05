@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('luxprax', {
     get: () => ipcRenderer.invoke('spotlight:get'),
     add: (category, id, project, why, version) => ipcRenderer.invoke('spotlight:add', category, id, project, why, version),
     remove: (index, version) => ipcRenderer.invoke('spotlight:remove', index, version),
-    open: (index) => ipcRenderer.invoke('spotlight:open', index),
+    open: (index, version) => ipcRenderer.invoke('spotlight:open', index, version),
   },
   /** Writes a due date to a matter's note, if it is as the window showed it. */
   setDue: (category, id, fingerprint, due) => ipcRenderer.invoke('matter:due', category, id, fingerprint, due),

@@ -22,8 +22,13 @@ beforeEach(async () => {
   await cp(join(fixtures, 'vault'), join(root, 'vault'), { recursive: true })
   const reading = await nearTermPlans.read({ library: join(root, 'vault') }, {})
   matter = reading.matters[0]
-  let reads = 0
-  readings = { latest: () => ({ rows: [{ id: 'nearTermPlans', reading }] }), readNow: () => { reads++ }, reads: () => reads }
+  const calls = { readNow: 0, readAgain: 0 }
+  readings = {
+    latest: () => ({ rows: [{ id: 'nearTermPlans', reading }] }),
+    readNow: () => { calls.readNow++ },
+    readAgain: () => { calls.readAgain++ },
+    calls,
+  }
 })
 
 afterEach(async () => {
@@ -35,7 +40,8 @@ describe('setDueById', () => {
     const r = await setDueById(readings, 'nearTermPlans', matter.id, matter.fingerprint, '2027-01-15')
     expect(r).toEqual({ written: true, message: 'Due 2027-01-15.' })
     expect(await readFile(matter.facts.note)).toEqual(await readFile(join(fixtures, 'expected', 'book-plan-due.md')))
-    expect(readings.reads()).toBe(1)
+    // A fresh read follows the write; a read already running is not joined.
+    expect(readings.calls).toEqual({ readNow: 0, readAgain: 1 })
   })
 
   it('refuses a matter no longer in the reading, a row that is not there, and a fingerprint other than the reading’s', async () => {

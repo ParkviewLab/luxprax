@@ -24,9 +24,8 @@
 // requirement 19's limit accepts until the file is tidied.
 //
 // Outstanding whilst the heading is present. Cannot be due (requirement 6):
-// `due` is always null. Luxprax writes nothing here (requirement 7), so
-// `lastSaid` is always null; no field in the files records why an idea waits,
-// so `why` is null.
+// `due` is always null. Luxprax writes nothing here (requirement 7). No
+// field in the files records why an idea waits, so `why` is null.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -95,7 +94,6 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
           where: { kind: 'file', path, line: e.line, heading: e.text },
           why: null,
           due: null,
-          lastSaid: null,
           facts: { project: repo.name, repository: `${repo.account}/${repo.name}`, file: `docs/${name}`, section: e.section, line: e.line },
         })
       }

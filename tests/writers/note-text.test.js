@@ -26,6 +26,23 @@ describe('setProperties', () => {
     expect(() => setProperties('---\nstatus: >\n  open\n---\n', [['status', '"done"']])).toThrow(/more than one line/)
   })
 
+  it('replaces a property left empty, where no indented line or list item follows it', () => {
+    expect(setProperties('---\ndue:\nstatus: open\n---\nBody\n', [['due', '2027-01-15']])).toBe('---\ndue: 2027-01-15\nstatus: open\n---\nBody\n')
+    expect(setProperties('---\nstatus: open\ndue: \n---\nBody\n', [['due', '2027-01-15']])).toBe('---\nstatus: open\ndue: 2027-01-15\n---\nBody\n')
+  })
+
+  it('still refuses an empty property that a list or an indented block follows', () => {
+    expect(() => setProperties('---\ndue:\n  - a\n---\n', [['due', '2027-01-15']])).toThrow(/more than one line/)
+    expect(() => setProperties('---\ndue:\n- a\nstatus: x\n---\n', [['due', '2027-01-15']])).toThrow(/more than one line/)
+  })
+
+  it('refuses a line with a comment, which replacing it would drop, but not a # inside a quoted value', () => {
+    expect(() => setProperties('---\ndue: 2026-01-01 # keep\n---\n', [['due', '2027-01-15']])).toThrow(/comment/)
+    expect(() => setProperties('---\ndue: # keep\n---\n', [['due', '2027-01-15']])).toThrow(/comment/)
+    expect(setProperties('---\ntitle: "a # b"\n---\n', [['title', '"c"']])).toBe('---\ntitle: "c"\n---\n')
+    expect(setProperties('---\nid: a#b\n---\n', [['id', '"c"']])).toBe('---\nid: "c"\n---\n')
+  })
+
   it('refuses a value that is not a date where a date is wanted', () => {
     expect(() => bareDate('15 January')).toThrow(Refusal)
   })

@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdtemp, cp, rm, readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, lstatSync } from 'node:fs'
+import { symlink } from 'node:fs/promises'
 import * as tangents from '../../src/main/readers/tangents.js'
 import * as nearTermPlans from '../../src/main/readers/nearTermPlans.js'
 import * as proposals from '../../src/main/readers/proposals.js'
@@ -129,6 +130,19 @@ describe('a note changed since it was read', () => {
     await rm(m.facts.note)
     await expect(setDue(m, '2027-01-15', { expected: m.fingerprint })).rejects.toThrow(/no longer where/)
     expect(existsSync(m.facts.note)).toBe(false)
+  })
+
+  it('is refused where the note is a symbolic link, which a rename would replace with a file', async () => {
+    const m = await bookPlan()
+    const target = join(root, 'elsewhere.md')
+    await cp(m.facts.note, target)
+    await rm(m.facts.note)
+    await symlink(target, m.facts.note)
+    const before = await readFile(target)
+    await expect(setDue(m, '2027-01-15', { expected: m.fingerprint })).rejects.toThrow(/symbolic link/)
+    expect(lstatSync(m.facts.note).isSymbolicLink()).toBe(true)
+    expect(await readFile(target)).toEqual(before)
+    await noTemporaries()
   })
 
   it('is refused where no fingerprint was given', async () => {

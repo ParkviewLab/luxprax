@@ -9,12 +9,12 @@ const ORDER = CATEGORIES.map((c) => c.id)
 const ON = { notifyFallingDue: true, notifyReportArriving: true }
 
 /** A reading of the given matters, by category; a category given null was not read. */
-function reading(byCategory) {
+function reading(byCategory, readWith) {
   const rows = CATEGORIES.map((c) => {
     const matters = byCategory[c.id]
     return { id: c.id, canBeDue: c.canBeDue, reading: matters === null ? null : { matters: matters ?? [] } }
   })
-  return { rows, totalDue: 0 }
+  return { rows, totalDue: 0, readWith }
 }
 
 const tangent = (id, due) => ({ id, what: `Tangent ${id}`, due })
@@ -41,6 +41,24 @@ describe('notifications', () => {
     expect(announced).toEqual([{ kind: 'due', title: 'A matter has fallen due', body: 'Tangent a', matters: [{ category: 'tangents', id: 'a' }] }])
     n.onReading(reading({ tangents: [tangent('a', '2026-12-04')] }))
     expect(announced).toHaveLength(1)
+  })
+
+  it('announces nothing at the first reading of other places, after a setting that alters what is read changed', () => {
+    const { n, announced } = notifier()
+    n.onReading(reading({ tangents: [tangent('a', null)] }, 'library one'))
+    // The Library is changed: what is due in the new place is not a matter that has fallen due.
+    n.onReading(reading({ tangents: [tangent('x', '2026-12-01'), tangent('y', '2026-12-04')] }, 'library two'))
+    expect(announced).toEqual([])
+    n.onReading(reading({ tangents: [tangent('x', '2026-12-01'), tangent('y', '2026-12-04'), tangent('z', null)] }, 'library two'))
+    n.onReading(reading({ tangents: [tangent('x', '2026-12-01'), tangent('y', '2026-12-04'), tangent('z', '2026-12-04')] }, 'library two'))
+    expect(announced.map((a) => a.matters)).toEqual([[{ category: 'tangents', id: 'z' }]])
+  })
+
+  it('announces no report that arrives with other places', () => {
+    const { n, announced } = notifier()
+    n.onReading(reading({ scheduledRuns: [report('r')] }, 'one'))
+    n.onReading(reading({ scheduledRuns: [report('r'), report('s')] }, 'two'))
+    expect(announced).toEqual([])
   })
 
   it('announces a matter that falls due when the day turns', () => {

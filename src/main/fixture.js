@@ -26,7 +26,6 @@ function matters(today) {
     where: file(`/fixture/Discovered Tangents/${what}.md`),
     why,
     due,
-    lastSaid: null,
     facts: { project, discovered, status: 'open' },
   })
   const book = (what, status, due, summary) => ({
@@ -36,7 +35,6 @@ function matters(today) {
     where: { kind: 'book', path: `/fixture/Library/Near-term Plans/${what}` },
     why: null,
     due,
-    lastSaid: null,
     facts: { status, subject: null, summary, note: `/fixture/Library/Near-term Plans/${what}/00 - ${what}.md`, book: `Near-term Plans/${what}` },
   })
   return {
@@ -47,24 +45,24 @@ function matters(today) {
       tangent('Example tangent with no date', null, at(-90), null, null),
     ],
     inflight: [
-      { category: 'inflight', id: '/fixture/repo/docs/in-flight_ideas.md#An example idea', what: 'An example idea', where: { kind: 'file', path: '/fixture/repo/docs/in-flight_ideas.md', heading: 'An example idea' }, why: null, due: null, lastSaid: null, facts: { repository: 'example-repo' } },
+      { category: 'inflight', id: '/fixture/repo/docs/in-flight_ideas.md#An example idea', what: 'An example idea', where: { kind: 'file', path: '/fixture/repo/docs/in-flight_ideas.md', heading: 'An example idea' }, why: null, due: null, facts: { repository: 'example-repo' } },
     ],
     nearTermPlans: [
       book('Example near-term plan, in hand', 'proposal', at(-2), 'An invented book of the Near-term Plans collection.'),
       book('Another example near-term plan', 'ruled', null, 'A second invented book, with no date.'),
     ],
     proposals: [
-      { category: 'proposals', id: '/fixture/Proposals/Example proposal.md', what: 'Example proposal', where: file('/fixture/Proposals/Example proposal.md'), why: null, due: at(30), lastSaid: null, facts: { status: 'proposal' } },
+      { category: 'proposals', id: '/fixture/Proposals/Example proposal.md', what: 'Example proposal', where: file('/fixture/Proposals/Example proposal.md'), why: null, due: at(30), facts: { status: 'proposal' } },
     ],
     runbooks: [
-      { category: 'runbooks', id: '/fixture/runbooks/example.md:12', what: 'An example open item', where: file('/fixture/runbooks/example.md', 12), why: null, due: null, lastSaid: null, facts: {} },
+      { category: 'runbooks', id: '/fixture/runbooks/example.md:12', what: 'An example open item', where: file('/fixture/runbooks/example.md', 12), why: null, due: null, facts: {} },
     ],
     pullRequests: [
-      { category: 'pullRequests', id: 'ExampleOrg/example#7', what: 'An example pull request', where: { kind: 'url', url: 'https://github.com/ExampleOrg/example/pull/7' }, why: null, due: null, lastSaid: null, facts: { repository: 'ExampleOrg/example', opened: at(-3) } },
+      { category: 'pullRequests', id: 'ExampleOrg/example#7', what: 'An example pull request', where: { kind: 'url', url: 'https://github.com/ExampleOrg/example/pull/7' }, why: null, due: null, facts: { repository: 'ExampleOrg/example', opened: at(-3) } },
     ],
     scheduledRuns: [],
     unreleased: [
-      { category: 'unreleased', id: 'ExampleOrg/example', what: 'example: develop is 4 merges ahead of main', where: { kind: 'repository', url: 'https://github.com/ExampleOrg/example' }, why: null, due: null, lastSaid: null, facts: {} },
+      { category: 'unreleased', id: 'ExampleOrg/example', what: 'example: develop is 4 merges ahead of main', where: { kind: 'repository', url: 'https://github.com/ExampleOrg/example' }, why: null, due: null, facts: {} },
     ],
   }
 }

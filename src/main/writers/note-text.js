@@ -40,7 +40,9 @@ export function bareDate(d) {
  * at the end of the head, in the order given. Refused where the note has no
  * head, where a property appears twice, or where its value runs over more
  * than one line (a list or a block of text), since that cannot be changed by
- * replacing one line.
+ * replacing one line, or where its line ends with a comment, which replacing
+ * the line would drop. A value left empty is one line where no indented line
+ * or list item follows.
  * @param {string} text
  * @param {[string, string][]} props  name and value as it is to be written (see bareDate)
  * @returns {string}
@@ -63,8 +65,12 @@ export function setProperties(text, props) {
       const i = at[0]
       const own = /^[^:]*:[ \t]*(.*)$/.exec(parts[i])[1]
       const next = parts[i + 2]
-      if (own.trim() === '' || /^[|>]/.test(own.trim()) || (next !== undefined && /^[ \t-]/.test(next))) {
+      // An empty value (what Obsidian writes for a cleared property) is one line unless a list or an indented block follows.
+      if (/^[|>]/.test(own.trim()) || (next !== undefined && /^[ \t-]/.test(next))) {
         throw new Refusal(`"${name}" in the head runs over more than one line, so it cannot be changed by replacing one line.`)
+      }
+      if (hasComment(own)) {
+        throw new Refusal(`"${name}" in the head has a comment on its line, which would be lost, so it cannot be changed by replacing the line.`)
       }
       parts[i] = `${name}: ${value}`
     } else {
@@ -74,6 +80,13 @@ export function setProperties(text, props) {
   const out = text.slice(0, start) + parts.join('') + text.slice(end)
   check(text, out, props)
   return out
+}
+
+/** Whether a property's value, as written on its line, is followed by a comment: a # that begins it or follows a space, outside a quoted value. */
+function hasComment(own) {
+  const quoted = /^"(?:[^"\\]|\\.)*"|^'(?:[^']|'')*'/.exec(own.trim())
+  const rest = quoted ? own.trim().slice(quoted[0].length) : own
+  return /(^|[ \t])#/.test(rest)
 }
 
 function escapeRe(s) {

@@ -10,7 +10,7 @@ import { setDue } from './writers/due.js'
 import { Refusal } from './writers/note-text.js'
 
 /**
- * @param {{latest: () => Object|null, readNow: () => Promise<unknown>}} readings
+ * @param {{latest: () => Object|null, readAgain: () => Promise<unknown>}} readings
  * @param {string} category
  * @param {string} id
  * @param {string} shown   the fingerprint the window was given with the matter
@@ -31,6 +31,8 @@ export async function setDueById(readings, category, id, shown, due) {
     if (err instanceof Refusal) return { written: false, message: err.message }
     return { written: false, message: `The date could not be written (${err?.message ?? err}); look at the note before trying again.` }
   } finally {
-    readings.readNow()
+    // Not readNow, which joins a read already running; that read may have
+    // begun before the write and would give the note's old text and fingerprint.
+    readings.readAgain()
   }
 }

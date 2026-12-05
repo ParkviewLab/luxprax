@@ -12,8 +12,10 @@
 // The window is made on first use with the address and the fragment, and
 // hidden rather than closed, so that a later opening changes only the
 // fragment in the page already loaded and is immediate. It is sandboxed, has
-// no preload, and loads only the Dashboard's address from the settings: any
-// other address it is asked to go to is handed to the system. Where the page
+// no preload, has a session of its own whose every permission request is
+// refused, and loads only the Dashboard's address from the settings: any other
+// address it is asked to go to is handed to the system, and a redirect to
+// another origin is stopped. Where the page
 // cannot be loaded the opening fails and the window is let go, so that the
 // next opening tries again; the caller then opens GitHub's comparison page.
 //
@@ -96,8 +98,13 @@ export function createDashboardOpener({ BrowserWindow, app, shell }, { window: w
       show: false,
       title: 'Engineering Dashboard',
       ...windowOptions,
-      webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+      // A session of its own, kept between runs (the Dashboard's sign-in), so that
+      // refusing permissions here leaves the main window's untouched.
+      webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, partition: 'persist:luxprax-dashboard' },
     })
+    // Without a handler Electron grants every request, camera and location included.
+    w.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+    w.webContents.session.setPermissionCheckHandler(() => false)
     const outside = (url) => {
       try {
         return new URL(url).origin !== origin
@@ -113,9 +120,15 @@ export function createDashboardOpener({ BrowserWindow, app, shell }, { window: w
       return { action: 'deny' }
     })
     w.webContents.on('will-navigate', (e, url) => {
-      if (!outside(url)) return
+      const to = e.url ?? url
+      if (!outside(to)) return
       e.preventDefault()
-      handOut(url)
+      handOut(to)
+    })
+    // A redirect by the server to another origin is stopped, not followed; a
+    // load that it stops fails, and the caller then opens GitHub's page.
+    w.webContents.on('will-redirect', (e, url) => {
+      if (outside(e.url ?? url)) e.preventDefault()
     })
     w.webContents.on('render-process-gone', () => {
       if (win === w) letGo()

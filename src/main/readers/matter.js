@@ -28,7 +28,6 @@ export const CATEGORIES = [
  * @property {Where} where      where it lives, enough to open it and, for a due date, to write back
  * @property {string|null} why  why it waits, as recorded where it lives
  * @property {string|null} due  'YYYY-MM-DD', or null where none is set or none can be
- * @property {LastSaid|null} lastSaid  the most recent answer, if any (always null: Luxprax gives none)
  * @property {string} [fingerprint]  tangents, proposals and near-term plans: the fingerprint of the
  *           note that carries its properties, as read (./fingerprint.js), by which the
  *           writing of a due date is refused if the note has changed since
@@ -45,8 +44,6 @@ export const CATEGORIES = [
  * @property {string} [find]     the words to find in Scrinotia, as they read on the page, for a runbook's item
  * @property {string} [url]      for a pull request, an issue, a repository or a run
  */
-
-/** @typedef {{answer: string, date: string, reason: string|null}} LastSaid */
 
 /**
  * What one reader returns. A reader throws when it cannot read at all; the

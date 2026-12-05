@@ -34,7 +34,6 @@ describe('the runbooks reader', () => {
       category: 'runbooks',
       why: null,
       due: null,
-      lastSaid: null,
       where: { kind: 'file', line: 12, heading: 'Open items' },
       facts: { repository: 'garycoding/Development-Lab', noted: '2026-12-03', detail: 'It showed six faults, each corrected. - A nested point belongs to the item above.' },
     })

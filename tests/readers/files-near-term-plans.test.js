@@ -32,7 +32,6 @@ describe('the near-term plans reader', () => {
       id: expect.stringMatching(/Near-term Plans\/Alpha plan$/),
       due: '2026-12-01',
       why: null,
-      lastSaid: null,
       where: { kind: 'book' },
       facts: { status: 'proposal', subject: 'Development lab', summary: 'The plan for the alpha work that remains.', book: 'Near-term Plans/Alpha plan' },
     })

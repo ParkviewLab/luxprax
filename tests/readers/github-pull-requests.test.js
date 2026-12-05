@@ -25,7 +25,7 @@ describe('pull requests', () => {
     const dependabot = r.matters[0]
     expect(dependabot).toMatchObject({
       category: 'pullRequests', where: { kind: 'url', url: 'https://github.com/ParkviewLab/deco-assaying/pull/29' },
-      why: 'ready to merge', due: null, lastSaid: null,
+      why: 'ready to merge', due: null,
       facts: { repository: 'ParkviewLab/deco-assaying', number: 29, status: 'ready_to_merge', opened: null, age: null },
     })
   })

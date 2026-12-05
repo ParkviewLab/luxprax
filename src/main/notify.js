@@ -7,8 +7,10 @@
 // compared with the one before it, which is all that is remembered. A matter
 // not due at the last reading and due at this one is announced; so is a
 // report or a run not there at the last reading. What was already due or
-// already there when Luxprax started, or when its category was first read, is
-// not announced. Several at one reading make one notification that gives the
+// already there when Luxprax started, when its category was first read, or
+// when a setting that alters what is read (a folder, the Library, an account)
+// was changed, is not announced: a reading made from other places has nothing
+// to be compared with. Several at one reading make one notification that gives the
 // number. Kept free of Electron so that it can be tested alone.
 
 import { isDue } from './readers/matter.js'
@@ -16,14 +18,18 @@ import { isDue } from './readers/matter.js'
 /** The category whose new matters are reports arriving. */
 export const REPORTS = 'scheduledRuns'
 
+/** Where a snapshot keeps what its reading was made from, apart from the categories. */
+const FROM = Symbol('readWith')
+
 /**
  * What one reading leaves to compare the next with: for each category read,
- * the ids of its matters, and of those due.
- * @param {{rows: Object[]}} result
+ * the ids of its matters, and of those due, and what the reading was made
+ * from (its `readWith`, a key of the settings that alter what is read).
+ * @param {{rows: Object[], readWith?: string}} result
  * @param {string} today  'YYYY-MM-DD'
  */
 export function snapshot(result, today) {
-  const seen = {}
+  const seen = { [FROM]: result?.readWith ?? null }
   for (const row of result?.rows ?? []) {
     const matters = row.reading?.matters
     if (!matters) continue
@@ -44,7 +50,7 @@ export function snapshot(result, today) {
  * @returns {{kind: 'due'|'report', title: string, body: string, matters: {category: string, id: string}[]}[]}
  */
 export function announcements(before, after, result, switches) {
-  if (!before) return []
+  if (!before || before[FROM] !== after[FROM]) return []
   const byId = (category, id) => result.rows.find((r) => r.id === category)?.reading?.matters.find((m) => m.id === id)
   const out = []
   if (switches.notifyFallingDue) {

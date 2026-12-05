@@ -26,7 +26,6 @@ function matter({ repository, url, count, documentation, trunks }) {
     where: { kind: 'repository', url: `${url}/compare/${trunks.release}...${trunks.integration}` },
     why: null,
     due: null,
-    lastSaid: null,
     facts: { repository, pullRequests: count, documentation, release: trunks.release, integration: trunks.integration },
   }
 }

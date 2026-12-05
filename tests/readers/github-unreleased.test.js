@@ -23,7 +23,7 @@ describe('merges not yet released', () => {
     expect(r.matters[0]).toMatchObject({
       category: 'unreleased', what: '3 merged pull requests in develop not yet released to main',
       where: { kind: 'repository', url: 'https://github.com/ParkviewLab/garnet-scoping/compare/main...develop' },
-      due: null, lastSaid: null,
+      due: null,
       facts: { repository: 'ParkviewLab/garnet-scoping', pullRequests: 3, documentation: true, release: 'main', integration: 'develop' },
     })
     expect(r.matters.find((m) => m.id === 'ParkviewLab/zoestum.ai').where.url).toBe('https://github.com/ParkviewLab/zoestum.ai/compare/live...staging')

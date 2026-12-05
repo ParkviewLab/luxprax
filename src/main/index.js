@@ -34,7 +34,7 @@ import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings } from './settings.js'
-import { createSettingsStore } from './settings-store.js'
+import { createSettingsStore, readKey } from './settings-store.js'
 import { handleSettings } from './settings-ipc.js'
 import { isFigureWindow, showFigure } from './tray.js'
 import { createNotifier } from './notify.js'
@@ -82,7 +82,12 @@ function startReading() {
     today: () => localDate(new Date()),
     announce: (note) => post(note, { showCategory: (category) => showWindow(category), openMatter: (category, id) => openById(category, id) }),
   })
-  const read = fixture ? async () => fixtureReading(new Date()) : (last) => readAll(settings, deps, last)
+  // Each reading carries the key of the settings it was begun with, so that the
+  // notifier does not compare readings of different places (notify.js).
+  const read = async (last) => {
+    const readWith = readKey(settings)
+    return { ...(fixture ? fixtureReading(new Date()) : await readAll(settings, deps, last)), readWith }
+  }
   readings = createReadings({
     read,
     onReading: (result) => {

@@ -68,9 +68,11 @@ const STATE_NOTE = {
 function entryItem(e) {
   const item = el('div', 'spot-entry')
   const title = button('spot-title title-open', e.title, async () => {
-    const result = await api.spotlight.open(e.index)
+    const result = await api.spotlight.open(e.index, state.version)
     message = result?.message ?? null
-    changed()
+    // A refusal may mean the note has changed: read it again.
+    if (result?.opened) changed()
+    else await refreshSpotlight()
   })
   title.title = [e.title, e.why && `Why: ${e.why}`, e.added && `Added ${e.added}${e.by ? ` by ${e.by}` : ''}`, 'Open it'].filter(Boolean).join('\n')
   item.append(title)

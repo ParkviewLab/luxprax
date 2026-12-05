@@ -63,7 +63,6 @@ describe('the in-flight reader', () => {
       category: 'inflight',
       why: null,
       due: null,
-      lastSaid: null,
       where: { kind: 'file', line: 18, heading: 'Sharing **notes** with [the board](https://example.org/board)' },
       facts: { project: 'alpha', section: null },
     })
