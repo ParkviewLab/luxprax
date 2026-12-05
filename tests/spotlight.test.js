@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync, statSync, readdirSync } from 'node:fs'
 import { CATEGORIES } from '../src/main/readers/matter.js'
 import {
   notePath,
@@ -25,6 +25,7 @@ import {
   versionOf,
 } from '../src/main/spotlight.js'
 import { spotlightState, addEntry, removeEntry, entryAt } from '../src/main/spotlightNote.js'
+import { NOT_UTF8 } from '../src/main/writers/guarded.js'
 import { personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
 
 const fixture = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
@@ -308,6 +309,32 @@ describe('the note as a file', () => {
     const after = spotlightState(path, reading([]), fctx())
     expect(after.count).toBe(6)
     expect(readFileSync(path, 'utf-8')).toContain('## Removed\n\n- 2026-12-04 · [[A tangent since handled]]')
+  })
+
+  it('replaces the note whole through a hidden file, leaving none behind', () => {
+    const { version, groups } = spotlightState(path, reading([]), fctx())
+    const before = statSync(path).ino
+    expect(removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version }).ok).toBe(true)
+    expect(statSync(path).ino).not.toBe(before)
+    expect(readdirSync(join(dir, 'Luxprax'))).toEqual(['Spotlighted.md'])
+  })
+
+  it('leaves no hidden file when the note changes at the last moment', () => {
+    const { version } = spotlightState(path, reading([]), fctx())
+    writeFileSync(path, text() + 'a line\n')
+    expect(addEntry(path, { matter: issue, project: null, why: 'w', by: 'Gary', date: '2026-12-04', version, ctx: fctx() }).ok).toBe(false)
+    expect(readdirSync(join(dir, 'Luxprax'))).toEqual(['Spotlighted.md'])
+  })
+
+  it('refuses to write a note whose bytes are not plain UTF-8, and leaves it as it was', () => {
+    const bytes = Buffer.concat([Buffer.from(text().replace('Remember the session notes', 'Remember the session ')), Buffer.from([0xff]), Buffer.from('notes')])
+    writeFileSync(path, bytes)
+    const { version, groups } = spotlightState(path, reading([]), fctx())
+    const added = addEntry(path, { matter: issue, project: null, why: 'w', by: 'Gary', date: '2026-12-04', version, ctx: fctx() })
+    expect(added).toEqual({ ok: false, message: NOT_UTF8 })
+    const removed = removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version })
+    expect(removed).toEqual({ ok: false, message: NOT_UTF8 })
+    expect(readFileSync(path).equals(bytes)).toBe(true)
   })
 
   it('says so when Syncthing leaves a conflict copy, and writes to neither', () => {

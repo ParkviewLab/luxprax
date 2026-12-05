@@ -22,6 +22,8 @@ import { fingerprint } from '../readers/fingerprint.js'
 
 export { fingerprint }
 
+export const NOT_UTF8 = 'The note is not plain UTF-8 text, so it cannot be changed without altering other lines.'
+
 const CHANGED = 'The note has changed since Luxprax read it, so nothing was written. Look at it again once the row has been read afresh.'
 
 /**
@@ -39,7 +41,7 @@ export async function readExpecting(path, expected) {
     throw e
   }
   const text = bytes.toString('utf-8')
-  if (!Buffer.from(text, 'utf-8').equals(bytes)) throw new Refusal('The note is not plain UTF-8 text, so it cannot be changed without altering other lines.')
+  if (!Buffer.from(text, 'utf-8').equals(bytes)) throw new Refusal(NOT_UTF8)
   if (!expected || fingerprint(text) !== expected) throw new Refusal(CHANGED)
   return text
 }
