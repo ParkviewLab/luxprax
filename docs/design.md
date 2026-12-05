@@ -307,7 +307,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended the same
 | Proposal or idea | Scrinotia | the folder's description note |
 | Plan | Scrinotia | the file, the plans folder being opened as a vault; for a book in `Near-term Plans`, its description note in the Library |
 | In-flight idea | Scrinotia | the file in the repository's `main` worktree, at the idea's heading |
-| Runbook's open item | Scrinotia | the runbook in the `main` worktree, at its "Open items" heading |
+| Runbook's open item | Scrinotia | the runbook in the `main` worktree, at the item's own line (amended 4 December 2026 at the owner's wish: first at its "Open items" heading; Scrinotia goes to a heading in preference to a line, so the heading is no longer sent; highlighting the item's text awaits a change to Scrinotia) |
 | Weekly report | Scrinotia | the report's note |
 | Pull request, issue | the browser | its page on GitHub |
 | Merges not yet released | the browser | the Engineering Dashboard, for a ParkviewLab repository; GitHub's comparison of `main` with `develop` for any other, or when the Dashboard cannot be reached |

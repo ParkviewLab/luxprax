@@ -41,7 +41,7 @@ describe('the program and the place for each kind', () => {
   })
   it('opens a runbook’s open item at its heading and line', () => {
     const q = new URL(howToOpen(M.runbookItem, withScrinotia).target).searchParams
-    expect([q.get('path'), q.get('heading'), q.get('line')]).toEqual(['/r/dl-main/runbooks/a.md', 'Open items', '40'])
+    expect([q.get('path'), q.get('heading'), q.get('line')]).toEqual(['/r/dl-main/runbooks/a.md', null, '40'])
   })
   it('opens a weekly report’s note in Scrinotia, and a run in the Claude app', () => {
     expect(howToOpen(M.report, withScrinotia).how).toBe('scrinotia')
