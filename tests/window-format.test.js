@@ -6,6 +6,7 @@ import {
   dueCell,
   outstandingCell,
   rowNotes,
+  ageText,
   totalCell,
   dueText,
   shortDate,
@@ -36,6 +37,37 @@ describe('a row of Everything', () => {
   it('carries "+N unclassified" and "not current" beside the name', () => {
     expect(rowNotes(row({ reading: { matters: [], unclassified: 52 }, notCurrent: true }))).toEqual(['+52 unclassified', 'not current'])
     expect(rowNotes(row({ reading: { matters: [], unclassified: 0 } }))).toEqual([])
+  })
+  it('says "approximate" where gh gave the figure approximately', () => {
+    expect(rowNotes(row({ reading: { matters: [], source: 'gh', approximate: true, gatheredAt: null } }))).toEqual(['approximate'])
+    expect(rowNotes(row({ reading: { matters: [], source: 'gh', approximate: false, gatheredAt: null } }))).toEqual([])
+  })
+  it("gives the age of the Dashboard's answer, in its place among the notes", () => {
+    const now = Date.parse('2026-12-04T12:00:00Z')
+    const reading = { matters: [], source: 'dashboard', approximate: true, gatheredAt: '2026-12-04T11:56:30Z' }
+    expect(rowNotes(row({ reading, notCurrent: true }), now)).toEqual(['not current', 'approximate', '3 min old'])
+  })
+  it('gives no age for a reading not from the Dashboard, or one with no time', () => {
+    const now = Date.parse('2026-12-04T12:00:00Z')
+    expect(rowNotes(row({ reading: { matters: [], source: 'gh', gatheredAt: '2026-12-04T11:00:00Z' } }), now)).toEqual([])
+    expect(rowNotes(row({ reading: { matters: [], source: 'dashboard', gatheredAt: null } }), now)).toEqual([])
+    expect(rowNotes(row({ reading: { matters: [], source: 'dashboard', gatheredAt: 'not a time' } }), now)).toEqual([])
+  })
+  it('states an age shortly, in minutes, hours or days', () => {
+    const now = Date.parse('2026-12-04T12:00:00Z')
+    const ago = (s) => new Date(now - s * 1000).toISOString()
+    expect(ageText(ago(0), now)).toBe('<1 min old')
+    expect(ageText(ago(59), now)).toBe('<1 min old')
+    expect(ageText(ago(60), now)).toBe('1 min old')
+    expect(ageText(ago(59 * 60 + 59), now)).toBe('59 min old')
+    expect(ageText(ago(3600), now)).toBe('1 h old')
+    expect(ageText(ago(47 * 3600 + 3599), now)).toBe('47 h old')
+    expect(ageText(ago(48 * 3600), now)).toBe('2 d old')
+  })
+  it('counts an answer stamped ahead of this clock as nought old', () => {
+    const now = Date.parse('2026-12-04T12:00:00Z')
+    expect(ageText('2026-12-04T12:00:40Z', now)).toBe('<1 min old')
+    expect(ageText(null, now)).toBeNull()
   })
   it('marks the total only above nought', () => {
     expect(totalCell(3)).toEqual({ text: '3 due', marked: true })

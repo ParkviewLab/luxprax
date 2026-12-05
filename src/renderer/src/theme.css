@@ -81,6 +81,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --heading-height: 28px;
   --total-width: 104px;
   --left-min: 426px; /* the Everything column at least as drawn; wider where a label needs it */
+  /* The Everything column at most: at the window's least width (1090) this
+     leaves the right column room for its longest heading, an opened "Merges
+     not yet released" with its figure. A row's notes past it are cut short. */
+  --left-max: 590px;
   --due-width: 56px;
   --outstanding-width: 112px;
   --row-height: 33px;
@@ -213,6 +217,7 @@ button {
   flex: none;
   width: max-content;
   min-width: var(--left-min);
+  max-width: var(--left-max);
   margin-right: var(--gutter);
 }
 
@@ -307,11 +312,32 @@ button {
   display: flex;
   align-items: baseline;
   gap: var(--note-gap);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .row-name {
+  flex: none;
   font-size: var(--size-row-label);
   letter-spacing: var(--track-row-label);
+}
+
+/* A row's notes give way before its name and figures: cut short with an
+   ellipsis, the last first, and shown in full when the row is pointed at. */
+.row-label .small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Shrinking weighted steeply towards the later notes, so that one gives way
+   almost wholly before the one ahead of it begins to. */
+.row-label .small:nth-child(3) {
+  flex-shrink: 100;
+}
+
+.row-label .small:nth-child(n + 4) {
+  flex-shrink: 10000;
 }
 
 .figure {
