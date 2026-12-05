@@ -60,8 +60,7 @@ export function ageText(gatheredAt, now) {
 
 /**
  * The notes that sit beside a row's name, in the order in which they matter:
- * the plans counted apart; that the row is not current; that gh's figure is
- * approximate; and the age of the Dashboard's answer (design section 2).
+ * that the row is not current; that gh's figure is approximate; and the age of the Dashboard's answer (design section 2).
  * Where the column has no room the last are cut short first.
  * @param {Object} row
  * @param {number} [now]  milliseconds, against which the age is taken
@@ -69,7 +68,6 @@ export function ageText(gatheredAt, now) {
 export function rowNotes(row, now = Date.now()) {
   const notes = []
   const reading = row.reading
-  if (reading?.unclassified > 0) notes.push(`+${reading.unclassified} unclassified`)
   if (row.notCurrent) notes.push('not current')
   if (reading?.approximate) notes.push('approximate')
   if (reading?.source === 'dashboard') {

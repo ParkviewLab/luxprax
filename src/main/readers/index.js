@@ -10,7 +10,7 @@ import { homedir } from 'node:os'
 import { CATEGORIES, isDue, localDate } from './matter.js'
 import * as tangents from './tangents.js'
 import * as inflight from './inflight.js'
-import * as plans from './plans.js'
+import * as nearTermPlans from './nearTermPlans.js'
 import * as proposals from './proposals.js'
 import * as runbooks from './runbooks.js'
 import * as pullRequests from './pullRequests.js'
@@ -18,7 +18,7 @@ import * as scheduledRuns from './scheduledRuns.js'
 import * as issues from './issues.js'
 import * as unreleased from './unreleased.js'
 
-export const READERS = { tangents, inflight, plans, proposals, runbooks, pullRequests, scheduledRuns, issues, unreleased }
+export const READERS = { tangents, inflight, nearTermPlans, proposals, runbooks, pullRequests, scheduledRuns, issues, unreleased }
 
 /**
  * What readers may use from the world, so that tests can replace each.

@@ -48,9 +48,11 @@ Whichever is chosen is written back to the matter's own home, in a form the next
 
 Settled 28 November 2026 ("All nine"), after each had been put to the owner with its figures and its dates.
 
+*Altered 5 December 2026: the plans in `~/dev/plans` are set aside for now and the books of the Library's `Near-term Plans` are a category of their own, in the third place; the categories remain nine (requirement 21).*
+
 1. Tangents, in the Library's Discovered Tangents.
 2. In-flight ideas, in each repository's `docs/in-flight_ideas.md` and its topic files.
-3. Plans with unfinished steps, in `~/dev/plans`, and the plans kept as books in the Library's `Near-term Plans` (added 4 December 2026; requirement 21).
+3. Plans with unfinished steps, in `~/dev/plans`, and the plans kept as books in the Library's `Near-term Plans` (added 4 December 2026; requirement 21). *Altered 5 December 2026: this category is the Library's Near-term Plans alone, named so; `~/dev/plans` is not read (requirement 21).*
 4. Proposals and ideas, in the Library's Proposals and Ideas collections.
 5. Runbooks' open items, in the Development-Lab repository's runbooks.
 6. Pull requests awaiting the owner, on GitHub.
@@ -103,7 +105,7 @@ No rule gives a matter a date. A matter with no date is outstanding and never du
 
 Settled 28 November 2026, in the owner's words: "the simple answer is that some things can not and do not have due dates. tangents, proposals, and plans can be given due dates, the rest can not. simple."
 
-- **Can be given a due date:** tangents; proposals and ideas; plans. Each is a note with properties, and the date is a `due` property in it.
+- **Can be given a due date:** tangents; proposals and ideas; plans. Each is a note with properties, and the date is a `due` property in it. *Altered 5 December 2026: the plans are the books of the Library's Near-term Plans, whose description note takes the date; `~/dev/plans` is not read (requirement 21).*
 - **Cannot:** in-flight ideas, runbooks' open items, pull requests, reports of scheduled runs, issues, merges not yet released. For these the tool shows the outstanding count and no due count; a matter of these kinds is never due.
 
 The tool keeps no file of dates of its own.
@@ -269,7 +271,7 @@ Settled 28 November 2026 ("Yes, as revised"). It governs opening a matter from t
 |---|---|---|
 | Tangent | the tangent's note | Scrinotia, the Library vault |
 | Proposal or idea | the folder's description note, which lists its pages | Scrinotia, the Library vault |
-| Plan | the plan's file; for a book in `Near-term Plans`, its description note | Scrinotia, with `~/dev/plans` opened as a vault; the Library vault for a book |
+| Plan | the plan's file; for a book in `Near-term Plans`, its description note | Scrinotia, with `~/dev/plans` opened as a vault; the Library vault for a book (altered 5 December 2026: only the book is a matter now) |
 | In-flight idea | the ideas file, at that entry's heading | Scrinotia, with the repositories' folder opened as a vault |
 | Runbook's open item | the runbook, at that item's line | Scrinotia, likewise |
 | Pull request | the pull request's page | the browser |
@@ -375,6 +377,8 @@ In a repository's `docs/in-flight_ideas.md` and its topic files, each heading at
 
 Settled 29 November 2026, in the owner's words: "An agent alone. And be ready for me to sometimes say I also do not know."
 
+**Altered 5 December 2026: set aside with the row,** on the owner's word, "ok, let's drop ~/dev/plans from Luxprax for now". The one-time pass over `~/dev/plans`, the figure for files with no head, and the status `unknown` of a file there are not needed whilst the folder is not read, and the pass is not to be begun. It is to be taken up again, in whatever form is then settled, when the folder returns (requirement 21).
+
 - **A one-time pass over the documents in `~/dev/plans`.** An agent reads each and writes its kind and status into the head of the file, as "A rule for a plan's status (draft)" (in the Library's `Ideas/Luxprax/`) describes. The files are edited in place and none is moved.
 - **The owner is asked only about those the agent cannot settle.** No list of the whole is put to the owner for confirmation.
 - **Where the owner does not know either,** the plan takes the status `unknown`. A plan so marked stays outstanding and is shown as such, so that it is not hidden, and it is the weekly check's to look into.
@@ -391,6 +395,12 @@ Settled 29 November 2026, in the owner's words: "An agent alone. And be ready fo
 ## 21. The Library's Near-term Plans are counted in the Plans row
 
 Settled 4 December 2026, in the owner's words: "Yes, in the Plans row".
+
+**Altered 5 December 2026, in two steps,** after the owner tried a development build. First: "i expected to see plans and near-term plans in the left list", and then "split them into two rows". Near-term Plans became a category of its own, directly after Plans. Then, the same day: "ok, let's drop ~/dev/plans from Luxprax for now". The Plans category, the files of `~/dev/plans`, is removed altogether, together with its setting, and Near-term Plans takes its place in the order, third, so that the rows stay nine. Every rule below holds for the Near-term Plans row as it did for the books within the Plans row; the heading above names the first settlement.
+
+*Ground.* The owner looked for the two kinds apart and did not find them; they live in different homes and carry different statuses, which each kind shows in its own terms, and the single row had hidden how little of the folder is classified. Then, as to the folder: of the 71 files in the folder, one carries a head that a program can read; most of the rest are finished work or are not plans at all; and how the folder is to be handled has to be worked out first. The row returns when that is settled.
+
+*What follows.* No reader of the plans folder, no figure for unclassified files, no Plans row and no setting for the folder; a value stored for it by an earlier build is ignored. A due date is written for tangents, proposals and Near-term Plans books only. A Spotlighted entry that links to a file in `~/dev/plans` is shown as written and opens its link, as does any entry that Luxprax cannot match to a matter (design section 5).
 
 - **One matter** is one book in the Library's `Near-term Plans`, entered by its description note (`00 - <name>.md`).
 - **Outstanding** whilst that note's `status` is `proposal`, `ruled` or `deferred`, the rule of requirement 18, since these are the Library's statuses and not those of a file in `~/dev/plans`.

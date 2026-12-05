@@ -40,13 +40,16 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended to refer
 
 Luxprax reads when it starts, when it is brought forward, and every fifteen minutes whilst it runs (requirement 8). Each category has a reader, a small piece of the program that returns that category's matters and nothing else, so that one can be corrected without touching the others. Each matter a reader returns carries the five facts of requirement 1 so far as its home states them.
 
+**Altered 5 December 2026,** on the owner's words "split them into two rows" and then "ok, let's drop ~/dev/plans from Luxprax for now" (requirement 21): the Plans row is removed, the plans folder not being read, and the books of the Library's `Near-term Plans` are a category of their own, Near-term Plans, in the third place. The places remain nine, and the table below is read with that change. Ground: of the 71 files in the folder, one carries a head that a program can read; most of the rest are finished work or are not plans at all; and how the folder is to be handled has to be worked out first. The row returns when that is settled.
+
 **Amended 4 December 2026, in building the window:** a read for Luxprax being brought forward is made only when two minutes or more have passed since the last read began; the read at start and the read every fifteen minutes are unchanged. Ground: three of the nine readers (pull requests, issues and unreleased merges) may call `gh`, which counts against GitHub's rate limits, and switching back to the window several times a minute would otherwise read everything each time; two minutes keeps a figure seen on coming back at most that old.
 
 | Category | Read from | One matter is | Outstanding when | Can be due |
 |---|---|---|---|---|
 | Tangents | the notes in the Library's `Tangents/Discovered Tangents` | one note | the note is in that folder | yes, by `due` |
 | In-flight ideas | `docs/in-flight_ideas.md` and `docs/*_ideas.md` in each repository's `main` worktree | one heading at the file's entry level | the heading is present | no |
-| Plans | the head of each Markdown file in `~/dev/plans`; and the description note of each book in the Library's `Near-term Plans` (added 4 December 2026, requirement 21) | one file whose `kind` is `plan`; or one book whose description note has `form: "Plan"` (altered 4 December 2026) | for a file, `status` is anything but `complete` or `withdrawn`, a status outside the rule being named among the reading's problems (altered 4 December 2026; first, `status` is `awaiting go-ahead`, `in execution`, `waiting` or `unknown`), a file with no head being counted apart, as unclassified; for a book, `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
+| Plans (removed 5 December 2026: not read) | the head of each Markdown file in `~/dev/plans`; and the description note of each book in the Library's `Near-term Plans` (added 4 December 2026, requirement 21; the books are the next row from 5 December 2026) | one file whose `kind` is `plan`; or one book whose description note has `form: "Plan"` (altered 4 December 2026) | for a file, `status` is anything but `complete` or `withdrawn`, a status outside the rule being named among the reading's problems (altered 4 December 2026; first, `status` is `awaiting go-ahead`, `in execution`, `waiting` or `unknown`), a file with no head being counted apart, as unclassified; for a book, `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
+| Near-term Plans (5 December 2026, in the place of Plans) | the description note of each book in the Library's `Near-term Plans` | one book whose description note has `form: "Plan"`; the collection's own note is not a book | `status` is `proposal`, `ruled` or `deferred`, a status outside the Library's being named among the reading's problems and not counted | yes, by `due` |
 | Proposals and ideas | the description note of each folder in the Library's `Proposals` and `Ideas` | one folder | `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
 | Runbooks' open items | the "Open items" section of each runbook in Development-Lab's `main` worktree | one item of that section's list | the item is present | no |
 | Pull requests | the Dashboard's endpoint for ParkviewLab; `gh` for the owner's own account, and for ParkviewLab when the Dashboard cannot be reached | one pull request | it is open | no |
@@ -57,7 +60,7 @@ Luxprax reads when it starts, when it is brought forward, and every fifteen minu
 **Particulars.**
 
 - **Which repositories.** Every repository laid out as the handbook says in any of the folders listed in the settings (section 3); the list begins with `~/dev/github/ParkviewLab` and `~/dev/github/garycoding`.
-- **The Library, the plans folder, the repository holding the runbooks and the GitHub accounts** named in the table are likewise settings, with the values the table gives as their first.
+- **The Library, the plans folder, the repository holding the runbooks and the GitHub accounts** named in the table are likewise settings, with the values the table gives as their first. *Altered 5 December 2026: the plans folder is no longer a setting.*
 - **The entry level of an in-flight file** is the shallowest heading level below the file's title that occurs more than once. This is the rule requirement 19 left to design.
 - **"The owner's repositories", for `gh`,** are those of the owner's own account and of the ParkviewLab organization. Offline, or where `gh` fails, the three rows (pull requests, issues and merges not yet released) show their last figures, marked as not current; where only part of a read fails, as when one account is read and the other is not, the row shows the partial figure, marked as not current. (Altered 4 December 2026: "the two rows", and the partial failure unstated.)
 - **The Engineering Dashboard is asked first** for pull requests and unreleased merges (amended 29 November 2026, "Yes, amend them", after the owner began adding endpoints to it for other programs). Its answers state when they were gathered, and Luxprax shows that age. Its scope is the ParkviewLab organisation alone, by the owner's ruling in that work, so the owner's own account is read through `gh`; and when the Dashboard cannot be reached, `gh` reads ParkviewLab as well and the figure is marked as not from the Dashboard. The endpoints were released in hazel-tracking 0.2.0 and deployed to trixie on 29 November 2026; their authority is `docs/endpoints.md` in ParkviewLab/hazel-tracking, and what follows was confirmed against the running service the same day by the agent in the Luxprax session. Altered 4 December 2026: issues are read through `gh` for both accounts, because the Dashboard gives open issues only as a count for each repository (the owner: "Through gh").
@@ -78,13 +81,13 @@ Luxprax reads when it starts, when it is brought forward, and every fifteen minu
 
 Approved by the owner on 29 November 2026 ("Yes, write it in"), after the owner proposed that the folders holding repositories be a list kept in Luxprax's settings and asked what else belonged there.
 
-A thing is a setting only if it differs from one machine to another, or is a preference the requirements or the design give the owner. There are ten.
+A thing is a setting only if it differs from one machine to another, or is a preference the requirements or the design give the owner. There are ten. *Altered 5 December 2026: there are nine, the plans folder having been removed (requirement 21); a value stored for it by an earlier build is ignored.*
 
 | Setting | First value |
 |---|---|
 | Folders that contain repositories, a list to which folders are added and from which they are removed | `~/dev/github/ParkviewLab`, `~/dev/github/garycoding` |
 | The Library's folder | `$PARKVIEWLAB_LIBRARY` if set, otherwise `~/dev/ObsidianVaults/LibraryVault` |
-| The plans folder | `~/dev/plans` |
+| The plans folder (removed 5 December 2026) | `~/dev/plans` |
 | The repository holding the runbooks | Development-Lab |
 | GitHub accounts read through `gh` | the owner's own account, and ParkviewLab |
 | Notifications: a matter falling due; a report arriving (requirement 10) | each off |
@@ -129,7 +132,7 @@ The figures and entries in the sketch are illustrations, not counts.
 
 - **One bar across the top:** the name at the left; at the right the date of the last report, which opens that report, the control "Run the check now", and the settings.
 - **Two columns beneath it,** each with a heading that carries its figure on the same line: "Everything" with the total due, and "Spotlighted" with its count.
-- **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current") sits beside the row's name on the same line.
+- **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current"; altered 5 December 2026: the first is no more, the plans folder not being read) sits beside the row's name on the same line.
 - **Spotlighted** holds the list, grouped by project in alphabetical order with the entries that have no project last, and scrolls by itself when it is longer than its space. Each entry has a control to remove it, which moves it to the dated record (requirement 15); nothing but that control removes one.
 - **No label runs onto a second line.** A title too long for its space is cut short with an ellipsis and shown in full when pointed at.
 - **Nothing that judges** (requirement 4): no colour for the size of a backlog, no trend, no target. A due figure above nought is marked, and that is the only emphasis; how it is marked is in "The look" below, which replaced the heavier type first written here.
@@ -146,7 +149,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), from a drawing plac
 
 - **The Everything column stays where it is,** with the opened row marked. Selecting another row opens that one; the counts are never out of sight, as requirement 4 asks.
 - **The right column shows the opened category** in place of the Spotlighted list, under a heading that names the category and gives its figure.
-- **For tangents, proposals and plans** the matters due come first, most overdue first. Each has its title, which opens it in its home (section 8); three lines of facts (its project and dates; why it waits; its state); a control to set its due date, shown as "Reassess on"; and a control to spotlight it, which asks for the project name, prefilled where it can be. Its state is the value its home records, in its kind's own terms and as written there: a tangent's `status`, a proposal's or a Library plan's `status`, a plan file's status line. "Set reassessment date" asks for a date only, and writes only the `due` property of the note that carries the matter's properties, refusing if that note has changed since it was read; it is also how a due date is first set or moved. Luxprax gives no answer to a matter and changes nothing else in it (decisions, 5 December 2026). *Altered 5 December 2026: the four answers as buttons, and "Look again", which asked for a date and a reason, are removed.*
+- **For tangents, proposals and plans (from 5 December 2026, the plans being the Library's near-term plans)** the matters due come first, most overdue first. Each has its title, which opens it in its home (section 8); three lines of facts (its project and dates; why it waits; its state); a control to set its due date, shown as "Reassess on"; and a control to spotlight it, which asks for the project name, prefilled where it can be. Its state is the value its home records, in its kind's own terms and as written there: a tangent's `status`, a proposal's or a Library plan's `status`, a plan file's status line. "Set reassessment date" asks for a date only, and writes only the `due` property of the note that carries the matter's properties, refusing if that note has changed since it was read; it is also how a due date is first set or moved. Luxprax gives no answer to a matter and changes nothing else in it (decisions, 5 December 2026). *Altered 5 December 2026: the four answers as buttons, and "Look again", which asked for a date and a reason, are removed.*
 - **A line beneath them gives the number not due or undated,** with a control that shows them, oldest first.
 - **For the other six kinds** the outstanding matters are listed, oldest first, each with what it is, where it lives and the control to spotlight it; they have no answers and no date, as requirement 7 says.
 - **A line at the foot, "Spotlighted" with its count,** returns the right column to the list.
@@ -191,7 +194,7 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 - **The opened row is marked** by a paler band, a black bar at its left end and a pointer on the rule between the columns; and not by a colour.
 - **The opened category's due figure** is white on a black block, as a row's is.
 - **The settings take the place of both columns,** beneath the same bar, with the "Settings" control shown filled whilst they are open; selecting it again returns to the two columns.
-- **The ten settings are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
+- **The ten settings (nine from 5 December 2026) are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
 - **A switch is a pair of cells, "Off" and "On",** the one in force filled.
 - **A change takes effect when it is made;** there is no control to save.
 
@@ -225,7 +228,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 - [pensa-grex#14](https://github.com/ParkviewLab/pensa-grex/issues/14) · project: pensa-grex · added 2026-11-30 by an agent (session "PensaForma spec") · why: blocks the importer
 ```
 
-- **What names the matter** is the link at the head of the line: a link to the note, for a matter in the Library; the file's path with its heading, for a matter in a repository or in the plans folder; the address on GitHub, for a pull request, an issue or unreleased merges. Luxprax matches an entry to a matter by that link.
+- **What names the matter** is the link at the head of the line: a link to the note, for a matter in the Library; the file's path with its heading, for a matter in a repository or in the plans folder (altered 5 December 2026: a file link is written only for an in-flight idea or a runbook's item, each with a heading, so that an entry written earlier for a file in the plans folder is shown as written, opens its link and is never called gone); the address on GitHub, for a pull request, an issue or unreleased merges. Luxprax matches an entry to a matter by that link.
 - **"By"** is the owner's name where a person added it, and "an agent" with its session's title where an agent did.
 - **Removing** moves the line to "Removed" with the date put before it and "removed by" after. Only the control in Luxprax's window does this; the server gives agents a way to add and none to remove (requirement 12).
 - **An entry whose matter is no longer outstanding** (dealt with where it lives) stays in the list, marked as no longer outstanding, until a person removes it. Luxprax never removes an entry by itself.
@@ -309,7 +312,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended the same
 |---|---|---|
 | Tangent | Scrinotia | the note |
 | Proposal or idea | Scrinotia | the folder's description note |
-| Plan | Scrinotia | the file, the plans folder being opened as a vault; for a book in `Near-term Plans`, its description note in the Library |
+| Plan | Scrinotia | the file, the plans folder being opened as a vault; for a book in `Near-term Plans`, its description note in the Library (altered 5 December 2026: only the book, as Near-term Plans) |
 | In-flight idea | Scrinotia | the file in the repository's `main` worktree, at the idea's heading, its words found and marked (amended 4 December 2026) |
 | Runbook's open item | Scrinotia | the runbook in the `main` worktree, at the item's own line (amended 4 December 2026 at the owner's wish: first at its "Open items" heading; Scrinotia goes to a heading in preference to a line, so the heading is no longer sent; its first sentence is now found and marked, amended again the same day) |
 | Weekly report | Scrinotia | the report's note |

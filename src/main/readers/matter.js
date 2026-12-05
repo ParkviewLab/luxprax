@@ -8,7 +8,7 @@
 export const CATEGORIES = [
   { id: 'tangents', label: 'Tangents', canBeDue: true },
   { id: 'inflight', label: 'In-flight ideas', canBeDue: false },
-  { id: 'plans', label: 'Plans', canBeDue: true },
+  { id: 'nearTermPlans', label: 'Near-term Plans', canBeDue: true },
   { id: 'proposals', label: 'Proposals and ideas', canBeDue: true },
   { id: 'runbooks', label: "Runbooks' open items", canBeDue: false },
   { id: 'pullRequests', label: 'Pull requests', canBeDue: false },
@@ -29,7 +29,7 @@ export const CATEGORIES = [
  * @property {string|null} why  why it waits, as recorded where it lives
  * @property {string|null} due  'YYYY-MM-DD', or null where none is set or none can be
  * @property {LastSaid|null} lastSaid  the most recent answer, if any (always null: Luxprax gives none)
- * @property {string} [fingerprint]  tangents, proposals and plans: the fingerprint of the
+ * @property {string} [fingerprint]  tangents, proposals and near-term plans: the fingerprint of the
  *           note that carries its properties, as read (./fingerprint.js), by which the
  *           writing of a due date is refused if the note has changed since
  * @property {Object<string, string|number|null>} [facts]  further facts for the opened
@@ -53,7 +53,6 @@ export const CATEGORIES = [
  * caller then keeps the last good reading and marks it not current.
  * @typedef {Object} Reading
  * @property {Matter[]} matters          the outstanding matters
- * @property {number} [unclassified]     Plans only: files in the plans folder with no head
  * @property {boolean} [notCurrent]      some of the figure could not be gathered
  * @property {'files'|'dashboard'|'gh'} [source]
  * @property {boolean} [approximate]     a figure gh can give only approximately

@@ -18,7 +18,6 @@ const list = (v) => Array.isArray(v) && v.every(text)
 const CHECKS = {
   repositoryFolders: { ok: list, says: 'a list of folders' },
   library: { ok: text, says: 'a folder' },
-  plansFolder: { ok: text, says: 'a folder' },
   runbooksRepository: { ok: text, says: "a repository's name" },
   githubAccounts: { ok: (v) => list(v) && v.length > 0, says: 'one account or more' },
   notifyFallingDue: { ok: (v) => typeof v === 'boolean', says: 'on or off' },
@@ -31,7 +30,7 @@ const CHECKS = {
 }
 
 /** The settings whose change alters what is read, so that a reading follows at once. */
-export const READ_SETTINGS = new Set(['repositoryFolders', 'library', 'plansFolder', 'runbooksRepository', 'githubAccounts', 'dashboardAddress'])
+export const READ_SETTINGS = new Set(['repositoryFolders', 'library', 'runbooksRepository', 'githubAccounts', 'dashboardAddress'])
 
 /** A value as it is kept: text trimmed, a list without blanks or repeats. */
 function tidy(value) {

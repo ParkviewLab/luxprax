@@ -34,9 +34,9 @@ describe('a row of Everything', () => {
     expect(dueCell(row({ reading: null, due: null })).text).toBe('?')
     expect(outstandingCell(row({ reading: null, outstanding: null })).text).toBe('?')
   })
-  it('carries "+N unclassified" and "not current" beside the name', () => {
-    expect(rowNotes(row({ reading: { matters: [], unclassified: 52 }, notCurrent: true }))).toEqual(['+52 unclassified', 'not current'])
-    expect(rowNotes(row({ reading: { matters: [], unclassified: 0 } }))).toEqual([])
+  it('carries "not current" beside the name', () => {
+    expect(rowNotes(row({ reading: { matters: [] }, notCurrent: true }))).toEqual(['not current'])
+    expect(rowNotes(row({ reading: { matters: [] } }))).toEqual([])
   })
   it('says "approximate" where gh gave the figure approximately', () => {
     expect(rowNotes(row({ reading: { matters: [], source: 'gh', approximate: true, gatheredAt: null } }))).toEqual(['approximate'])
@@ -154,6 +154,9 @@ describe('the development fixture', () => {
     expect(rows).toHaveLength(9)
     expect(rows.filter((r) => r.error)).toHaveLength(1)
     expect(rows.filter((r) => r.reading)).toHaveLength(8)
+    expect(rows.map((r) => r.id).slice(1, 3)).toEqual(['inflight', 'nearTermPlans'])
+    expect(rows.some((r) => r.id === 'plans')).toBe(false)
+    expect(rows.find((r) => r.id === 'nearTermPlans').reading.matters).toHaveLength(2)
     expect(totalDue).toBe(3)
   })
 })

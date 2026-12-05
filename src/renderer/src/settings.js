@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The settings view (design sections 3 and 4; display-settings-draft-1): in
-// the one window, in place of the two columns, beneath the same bar. The ten
+// the one window, in place of the two columns, beneath the same bar. The nine
 // settings in two groups, "This machine" and "Preferences"; a switch is a
 // pair of cells, the one in force filled. A change takes effect when it is
 // made, and there is no control to save: the main process checks it, writes

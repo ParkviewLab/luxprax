@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os'
 import { mkdtemp, cp, rm, readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import * as tangents from '../../src/main/readers/tangents.js'
-import * as plans from '../../src/main/readers/plans.js'
+import * as nearTermPlans from '../../src/main/readers/nearTermPlans.js'
 import * as proposals from '../../src/main/readers/proposals.js'
 import { setDue, noteOf } from '../../src/main/writers/due.js'
 import { Refusal } from '../../src/main/writers/note-text.js'
@@ -30,8 +30,7 @@ let discovered
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'luxprax-writers-'))
   await cp(join(fixtures, 'vault'), join(root, 'vault'), { recursive: true })
-  await cp(join(fixtures, 'plans'), join(root, 'plans'), { recursive: true })
-  settings = { library: join(root, 'vault'), plansFolder: join(root, 'plans') }
+  settings = { library: join(root, 'vault') }
   discovered = join(settings.library, 'Tangents', 'Discovered Tangents')
 })
 
@@ -45,11 +44,8 @@ const bytes = (path) => readFile(path)
 async function tangent(what) {
   return (await tangents.read(settings, {})).matters.find((m) => m.what === what)
 }
-async function plan(file) {
-  return (await plans.read(settings, {})).matters.find((m) => m.facts.file === file)
-}
 async function bookPlan() {
-  return (await plans.read(settings, {})).matters.find((m) => m.where.kind === 'book')
+  return (await nearTermPlans.read(settings, {})).matters.find((m) => m.where.kind === 'book')
 }
 async function proposal() {
   return (await proposals.read(settings, {})).matters.find((m) => m.what === 'A proposal to date')
@@ -71,12 +67,6 @@ describe('a due date', () => {
     expect(await bytes(join(discovered, `${CACHE}.md`))).toEqual(await expected('tangent-due.md'))
     expect((await tangent(CACHE)).due).toBe('2027-01-15')
     await noTemporaries()
-  })
-
-  it('is set in a plan in the plans folder', async () => {
-    const m = await plan('2026-11-01-to-finish.md')
-    await setDue(m, '2027-01-15', { expected: m.fingerprint })
-    expect(await bytes(m.where.path)).toEqual(await expected('plan-due.md'))
   })
 
   it('is set in the description note of a book plan and of a proposal, as a new last line of the head', async () => {
@@ -112,6 +102,7 @@ describe('a due date', () => {
   })
 
   it('is refused for a kind that takes none', () => {
+    expect(noteOf({ category: 'plans', where: { kind: 'file', path: '/home/u/dev/plans/x.md' } })).toBeNull()
     expect(noteOf({ category: 'issues', where: { kind: 'url', url: 'https://github.com/o/r/issues/1' } })).toBeNull()
     return expect(setDue({ category: 'pullRequests', where: { kind: 'url' } }, '2027-01-15', { expected: 'x' })).rejects.toThrow(/cannot be given a due date/)
   })
@@ -120,9 +111,9 @@ describe('a due date', () => {
 describe('a note changed since it was read', () => {
   it('is refused and left as it now is', async () => {
     const t = await tangent(CACHE)
-    const p = await plan('2026-11-02-to-withdraw.md')
+    const p = await bookPlan()
     const q = await proposal()
-    for (const [m, path] of [[t, t.where.path], [p, p.where.path], [q, q.facts.note]]) {
+    for (const [m, path] of [[t, t.where.path], [p, p.facts.note], [q, q.facts.note]]) {
       const changed = (await readFile(path, 'utf-8')) + '\nA line added in Scrinotia since the reading.\n'
       await writeFile(path, changed)
       await expect(setDue(m, '2027-01-15', { expected: m.fingerprint })).rejects.toThrow(/changed since/)
@@ -132,16 +123,16 @@ describe('a note changed since it was read', () => {
   })
 
   it('is refused where it is no longer there', async () => {
-    const m = await plan('2026-11-01-to-finish.md')
+    const m = await bookPlan()
     await mkdir(join(root, 'elsewhere'))
-    await cp(m.where.path, join(root, 'elsewhere', 'moved.md'))
-    await rm(m.where.path)
+    await cp(m.facts.note, join(root, 'elsewhere', 'moved.md'))
+    await rm(m.facts.note)
     await expect(setDue(m, '2027-01-15', { expected: m.fingerprint })).rejects.toThrow(/no longer where/)
-    expect(existsSync(m.where.path)).toBe(false)
+    expect(existsSync(m.facts.note)).toBe(false)
   })
 
   it('is refused where no fingerprint was given', async () => {
-    const m = await plan('2026-11-01-to-finish.md')
+    const m = await bookPlan()
     await expect(setDue(m, '2027-01-15', { expected: undefined })).rejects.toThrow(/changed since/)
   })
 })

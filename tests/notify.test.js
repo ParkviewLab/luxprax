@@ -45,10 +45,10 @@ describe('notifications', () => {
 
   it('announces a matter that falls due when the day turns', () => {
     const { n, announced, day } = notifier()
-    n.onReading(reading({ plans: [tangent('p', '2026-12-05')] }))
+    n.onReading(reading({ nearTermPlans: [tangent('p', '2026-12-05')] }))
     day.today = '2026-12-05'
-    n.onReading(reading({ plans: [tangent('p', '2026-12-05')] }))
-    expect(announced.map((a) => a.matters)).toEqual([[{ category: 'plans', id: 'p' }]])
+    n.onReading(reading({ nearTermPlans: [tangent('p', '2026-12-05')] }))
+    expect(announced.map((a) => a.matters)).toEqual([[{ category: 'nearTermPlans', id: 'p' }]])
   })
 
   it('makes one notification that gives the number when several fall due at one reading', () => {
@@ -101,7 +101,7 @@ describe('notifications', () => {
   })
 
   it('opens the category of the matters announced, the first in the window order where they are several', () => {
-    expect(onSelect({ kind: 'due', matters: [{ category: 'plans', id: 'p' }] }, ORDER)).toEqual({ category: 'plans' })
+    expect(onSelect({ kind: 'due', matters: [{ category: 'nearTermPlans', id: 'p' }] }, ORDER)).toEqual({ category: 'nearTermPlans' })
     expect(onSelect({ kind: 'due', matters: [{ category: 'proposals', id: 'c' }, { category: 'tangents', id: 'a' }] }, ORDER)).toEqual({ category: 'tangents' })
     expect(onSelect({ kind: 'report', matters: [{ category: 'scheduledRuns', id: 'a' }, { category: 'scheduledRuns', id: 'b' }] }, ORDER)).toEqual({ category: 'scheduledRuns' })
   })
