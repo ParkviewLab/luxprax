@@ -19,7 +19,8 @@ import { localDate } from './readers/matter.js'
 /**
  * The name written as "by" and "removed by": the first word of the account's
  * full name, read each time, or the account's name where the full name is
- * empty (a choice of means of 4 December 2026, docs/decisions.md).
+ * empty, its first letter made a capital ("gary" gives "Gary"); a choice of
+ * means of 4 December 2026, docs/decisions.md.
  * @param {{platform?: string, user?: string, run?: (cmd: string, args: string[]) => string}} [o]
  */
 export function personName({ platform = process.platform, user = userInfo().username, run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf-8', timeout: 5000 }) } = {}) {
@@ -30,7 +31,8 @@ export function personName({ platform = process.platform, user = userInfo().user
   } catch {
     full = ''
   }
-  return full.trim().split(/\s+/)[0] || user
+  const word = full.trim().split(/\s+/)[0] || user
+  return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
 /** A Library note named by a bare name: the first `<name>.md` found, hidden folders aside. */
@@ -71,6 +73,10 @@ export function placeOfLink(link, { library, home }) {
     path = link.target.includes('/') ? join(library, rel) : findInLibrary(library, rel)
     if (!path) return { message: `Not found in the Library: ${link.target}` }
   } else {
+    // Only a note is opened from a file link: the note travels between
+    // machines and may be edited by hand, and a program or script named in it
+    // would otherwise be started by the system.
+    if (!/\.md$/i.test(link.target)) return { message: `Luxprax opens only Markdown notes: ${link.target}` }
     path = expandPath(link.target, home)
   }
   const where = { kind: 'file', path }

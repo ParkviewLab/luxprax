@@ -461,11 +461,15 @@ export function entryLine({ link, project, date, by, why }) {
   return `- ${parts.join(SEP)}`
 }
 
-/** Where a line goes at the head (or foot) of a section with no items: after the heading and any blank line. */
+/**
+ * Where the first line of a section with no items goes: after its heading,
+ * with a blank line between them and before any heading that follows.
+ */
 function insertIntoEmpty(lines, section, line) {
   let at = section.start
-  if (at < lines.length && lines[at].trim() === '') at++
   const add = [line]
+  if (at < lines.length && lines[at].trim() === '') at++
+  else add.unshift('')
   if (at < lines.length && lines[at].trim() !== '') add.push('')
   lines.splice(at, 0, ...add)
 }

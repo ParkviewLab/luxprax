@@ -25,7 +25,7 @@ import {
   versionOf,
 } from '../src/main/spotlight.js'
 import { spotlightState, addEntry, removeEntry, entryAt } from '../src/main/spotlightNote.js'
-import { personName, placeOfLink } from '../src/main/spotlightIpc.js'
+import { personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
 
 const fixture = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
 const home = '/home/someone'
@@ -205,7 +205,7 @@ describe('writing changes only the lines it must', () => {
 
   it('moves the first removal under an empty Removed at the end of the note', () => {
     const note = '## Spotlighted\n\n- a\n\n## Removed\n'
-    expect(removeLine(note, 2, { date: '2026-12-04', by: 'Gary' })).toBe('## Spotlighted\n\n\n## Removed\n- 2026-12-04 · a · removed by Gary\n')
+    expect(removeLine(note, 2, { date: '2026-12-04', by: 'Gary' })).toBe('## Spotlighted\n\n\n## Removed\n\n- 2026-12-04 · a · removed by Gary\n')
   })
 
   it('keeps the note\'s line endings', () => {
@@ -305,16 +305,58 @@ describe('opening an entry and naming the person', () => {
   it('opens an unmatched link by its kind', () => {
     expect(placeOfLink(headLink('[a](https://example.org/x)').link, ctx)).toEqual({ address: 'https://example.org/x' })
     expect(placeOfLink(headLink('[a](file:///etc/passwd)').link, ctx).message).toMatch(/only web and Claude/)
+    expect(placeOfLink(headLink('[a](</Applications/Some.app>)').link, ctx).message).toMatch(/only Markdown notes/)
     expect(placeOfLink(headLink('[[Tangents/Gone]]').link, ctx)).toEqual({ matter: { category: 'tangents', where: { kind: 'file', path: `${library}/Tangents/Gone.md` } } })
     expect(placeOfLink(headLink('[Check it.](<~/r/runbook.md#Open items>)').link, ctx).matter).toEqual({
       category: 'runbooks', where: { kind: 'file', path: `${home}/r/runbook.md`, heading: 'Open items', find: 'Check it.' },
     })
   })
 
-  it('takes the first word of the full name, or the account name', () => {
+  it('takes the first word of the full name, or the account name, with a capital', () => {
     expect(personName({ platform: 'darwin', user: 'gary', run: () => 'Gary Frattarola\n' })).toBe('Gary')
     expect(personName({ platform: 'linux', user: 'gary', run: () => 'gary:x:1000:1000:Gary Frattarola,,,:/home/gary:/bin/bash\n' })).toBe('Gary')
-    expect(personName({ platform: 'linux', user: 'gary', run: () => 'gary:x:1000:1000::/home/gary:/bin/bash\n' })).toBe('gary')
-    expect(personName({ platform: 'darwin', user: 'gary', run: () => { throw new Error('no') } })).toBe('gary')
+    expect(personName({ platform: 'darwin', user: 'gary', run: () => 'gary\n' })).toBe('Gary')
+    expect(personName({ platform: 'linux', user: 'gary', run: () => 'gary:x:1000:1000::/home/gary:/bin/bash\n' })).toBe('Gary')
+    expect(personName({ platform: 'darwin', user: 'gary', run: () => { throw new Error('no') } })).toBe('Gary')
+  })
+})
+
+describe('the window\'s way to the note', () => {
+  it('gets, adds by category and id, and removes, against the Library of the settings', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'luxprax-spotlight-ipc-'))
+    try {
+      mkdirSync(join(dir, 'Luxprax'))
+      copyFileSync(fixture, notePath(dir))
+      const handlers = new Map()
+      const latest = reading([issue])
+      registerSpotlight({
+        ipcMain: { handle: (name, fn) => handlers.set(name, fn) },
+        settings: () => ({ library: dir }),
+        latest: () => latest,
+        home,
+        openById: async (category, id) => ({ opened: true, message: `${category} ${id}` }),
+        openMatter: async () => ({ opened: true, message: null }),
+        openExternal: async () => {},
+        who: () => 'Gary',
+        today: () => '2026-12-04',
+      })
+      const call = (name, ...args) => handlers.get(name)({}, ...args)
+      const first = await call('spotlight:get')
+      expect(first.count).toBe(7)
+      const missing = await call('spotlight:add', 'issues', 'ExampleOrg/example-app#99', null, 'w', first.version)
+      expect(missing).toEqual({ ok: false, message: 'This matter is no longer in the reading.' })
+      const twice = await call('spotlight:add', 'issues', issue.id, 'example-app', 'w', first.version)
+      expect(twice.message).toMatch(/already spotlighted/)
+      const i14 = first.groups.flatMap((g) => g.entries).find((e) => e.matter?.id === issue.id)
+      expect(await call('spotlight:open', i14.index)).toEqual({ opened: true, message: `issues ${issue.id}` })
+      expect((await call('spotlight:remove', i14.index, first.version)).ok).toBe(true)
+      const second = await call('spotlight:get')
+      expect(second.count).toBe(6)
+      const added = await call('spotlight:add', 'issues', issue.id, 'example-app', 'blocks the importer', second.version)
+      expect(added.ok).toBe(true)
+      expect(readFileSync(notePath(dir), 'utf-8')).toContain('- [example-app#14](https://github.com/ExampleOrg/example-app/issues/14) · project: example-app · added 2026-12-04 by Gary · why: blocks the importer\n')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
