@@ -70,7 +70,9 @@ jobs:
             exit 1
           fi
 
-  # Installers for macOS, Windows and Linux, each built on its own system. The
+  # Installers for macOS and Linux, each built on its own system. Slot (declared
+  # in .assembly.toml): no Windows installer is built, by the owner's ruling of
+  # 2026-12-05 (docs/decisions.md); the part builds one. The
   # part's contract is its artifacts: every leg uploads `installers-<os>`, and the
   # job that creates the GitHub Release attaches them to it. The steps below are
   # electron-builder's, the one installer build in use; another build may replace
@@ -81,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -139,7 +141,6 @@ jobs:
           if-no-files-found: error
           path: |
             dist/*.dmg
-            dist/*.exe
             dist/*.AppImage
             dist/*.deb
 

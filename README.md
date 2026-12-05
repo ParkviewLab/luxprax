@@ -6,9 +6,17 @@ See what's due and what matters now. Luxprax is a small desktop application for 
 
 ## Status
 
-The first release, 0.1.0 ("seeing"), reads the places where waiting matters live and shows them: the window with Everything and its rows, an opened row listing a category's matters with their facts, and each matter opened in its right place. Release 0.2.0 adds the Spotlighted list, kept in a note of the Library: a matter can be put forward with a reason, and an entry is removed from the window, which moves it to the note's Removed section. It adds the menu-bar figure, notifications for a matter that has fallen due and for a report that has arrived, and the settings. A matter under merges not yet released in a ParkviewLab repository opens in a window of the Engineering Dashboard, at that repository's row. The Plans row is replaced by Near-term Plans, the books of the Library's `Near-term Plans`; the plans folder at `~/dev/plans` is not read. Luxprax finds matters and opens them where they live, and gives no answer to any of them: the one thing it writes into a matter is a reassessment date, the `due` property of a tangent, a proposal or a near-term plan, the owner having ruled so on 5 December 2026 (see [`docs/decisions.md`](docs/decisions.md)). The server for agents is planned for 0.3.0 and the weekly check for 0.4.0. Intent, requirements and design are in [`docs/`](docs/northstar.md).
+The first release, 0.1.0 ("seeing"), reads the places where waiting matters live and shows them: the window with Everything and its rows, an opened row listing a category's matters with their facts, and each matter opened in its right place. Release 0.2.0 adds the Spotlighted list, kept in a note of the Library: a matter can be put forward with a reason, and an entry is removed from the window, which moves it to the note's Removed section. It adds the menu-bar figure, notifications for a matter that has fallen due and for a report that has arrived, and the settings. A matter under merges not yet released in a ParkviewLab repository opens in a window of the Engineering Dashboard, at that repository's row. The Plans row is replaced by Near-term Plans, the books of the Library's `Near-term Plans`; the plans folder at `~/dev/plans` is not read. Luxprax finds matters and opens them where they live, and gives no answer to any of them: the one thing it writes into a matter is a reassessment date, the `due` property of a tangent, a proposal or a near-term plan, the owner having ruled so on 5 December 2026 (see [`docs/decisions.md`](docs/decisions.md)). Release 0.3.0 adds the server for agents, and the weekly check is planned for 0.4.0. Intent, requirements and design are in [`docs/`](docs/northstar.md).
 
-`npm run counts` prints the nine rows for this machine's places without opening the window.
+`npm run counts` prints the nine rows for this machine without opening the window, read with the settings' first values (a setting changed in the window is not applied).
+
+## The server for agents
+
+Whilst Luxprax runs, it serves agents on this machine over MCP at `http://127.0.0.1:35870/mcp`, and nowhere else. An agent can read the nine rows, the matters of a category in the window's order, with where each lives and the link that names it, and the Spotlighted list; it can add an entry to that list, and can change nothing else: it cannot remove an entry, set a date, start the weekly check, or change a matter. Register it once on each workstation:
+
+```bash
+claude mcp add --scope user --transport http luxprax http://127.0.0.1:35870/mcp
+```
 
 ## Running from source
 
@@ -25,7 +33,7 @@ npm run build:dist     # installers -> dist/
 
 ## Releasing
 
-Releases are tag-driven, as the ParkviewLab handbook's `releases.md` describes: a `v*` tag on `main` builds the macOS, Windows and Linux installers and attaches them to a GitHub Release. The Windows installer is built because the handbook prescribes it for an Electron application; it is untried and not supported.
+Releases are tag-driven, as the ParkviewLab handbook's `releases.md` describes: a `v*` tag on `main` builds the macOS and Linux installers and attaches them to a GitHub Release. No Windows installer is built: Luxprax is made for the machines of the ParkviewLab development lab, none of which runs Windows, and the decision is recorded in [`docs/decisions.md`](docs/decisions.md).
 
 Luxprax is licensed under AGPL-3.0-or-later, and a commercial licence is available; see [`LICENSING.md`](LICENSING.md). The name Luxprax and its icon identify this project and are not covered by that licence.
 

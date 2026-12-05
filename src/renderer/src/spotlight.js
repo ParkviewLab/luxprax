@@ -10,6 +10,7 @@
 // so that a write to a note changed meanwhile is refused.
 
 import './spotlight.css'
+import { projectFor } from './format.js'
 
 let api = null
 let changed = () => {}
@@ -109,14 +110,6 @@ export function spotlightBody() {
     body.append(g)
   }
   return body
-}
-
-/** A project to prefill: the matter's own, or its repository's name. */
-function projectFor(m) {
-  const f = m.facts ?? {}
-  if (f.project) return String(f.project)
-  const repo = f.repository ?? (m.category === 'pullRequests' || m.category === 'issues' ? String(m.id).split('#')[0] : null)
-  return repo ? String(repo).split('/').pop() : ''
 }
 
 function askForm(m, row) {

@@ -79,7 +79,8 @@ jobs:
           echo "dev version: $VERSION (newest release: ${TAG:-none}; kind: $KIND)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-  # Unsigned installers for macOS, Windows and Linux, uploaded as workflow
+  # Unsigned installers for macOS and Linux (slot, declared in .assembly.toml:
+  # no Windows installer, by the owner's ruling of 2026-12-05), uploaded as workflow
   # artifacts and kept seven days. There is no `v*` tag and no GitHub Release, so
   # the release gate is untouched; the build is for local testing.
   installers:
@@ -87,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -119,6 +120,5 @@ jobs:
           if-no-files-found: error
           path: |
             dist/*.dmg
-            dist/*.exe
             dist/*.AppImage
             dist/*.deb

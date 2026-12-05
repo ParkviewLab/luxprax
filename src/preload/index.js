@@ -38,4 +38,8 @@ contextBridge.exposeInMainWorld('luxprax', {
   onReading: (callback) => {
     ipcRenderer.on('reading', (_event, reading) => callback(reading))
   },
+  /** Calls back when an agent has added to the Spotlighted note through the server for agents. */
+  onSpotlightChanged: (callback) => {
+    ipcRenderer.on('spotlight-changed', () => callback())
+  },
 })

@@ -291,6 +291,8 @@ initSpotlight(api, () => render())
 refreshSpotlight()
 // The note may be edited by hand elsewhere; it is read again on coming back.
 window.addEventListener('focus', refreshSpotlight)
+// An agent has added an entry through the server for agents.
+api.onSpotlightChanged(refreshSpotlight)
 
 render()
 Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {

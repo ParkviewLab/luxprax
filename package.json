@@ -1,6 +1,6 @@
 {
   "name": "luxprax",
-  "version": "0.2.0",
+  "version": "0.2.1-dev0",
   "description": "See what's due and what matters now.",
   "desktopName": "luxprax.desktop",
   "author": "Gary Frattarola <garyf@parkviewlab.ai>",
@@ -33,6 +33,8 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "yaml": "^2.9.1"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }
