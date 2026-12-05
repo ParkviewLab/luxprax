@@ -81,9 +81,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --heading-height: 28px;
   --total-width: 104px;
   --left-min: 426px; /* the Everything column at least as drawn; wider where a label needs it */
-  /* The Everything column at most: at the window's least width (1090) this
-     leaves the right column room for its longest heading, an opened "Merges
-     not yet released" with its figure. A row's notes past it are cut short. */
+  /* The Everything column at most, so that the right column keeps at least
+     412px at the window's least width (1090). A row's notes past it are cut
+     short; so is an opened row's heading name that would not fit. */
   --left-max: 590px;
   --due-width: 56px;
   --outstanding-width: 112px;
@@ -245,6 +245,9 @@ button {
 }
 
 .heading-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--size-heading);
   letter-spacing: var(--track-heading);
 }

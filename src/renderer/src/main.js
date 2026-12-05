@@ -105,7 +105,10 @@ function placePointer() {
 
 function heading(name, figure) {
   const head = el('div', 'heading')
-  head.append(el('span', 'heading-name display', name))
+  // A name too long for the column is cut short and given in full on pointing.
+  const label = el('span', 'heading-name display', name)
+  label.title = name
+  head.append(label)
   if (figure) head.append(figure)
   return head
 }

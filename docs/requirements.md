@@ -110,7 +110,7 @@ The tool keeps no file of dates of its own.
 
 - In the display of requirement 4, six of the nine rows show an outstanding count only.
 - The fourth of a matter's five facts (requirement 1), when it is due for another look, applies to three kinds; for the other six it is always "none".
-- The answer "look again on a date" (requirement 2) can be given only to a matter of the three kinds. What can be said of a matter of the other six is yet to be settled.
+- The answer "look again on a date" (requirement 2) can be given only to a matter of the three kinds. What can be said of a matter of the other six is yet to be settled. (Settled by requirement 7: the other six take no answers in the tool; pointer added 4 December 2026.)
 - The entry shape of a tangent, the description note of a proposal, and the head of a plan each gain a `due` property; the first and the third are written down in the handbook's skills, which will need the property added.
 
 ## 7. For the six kinds without due dates, the tool shows and opens
@@ -196,7 +196,7 @@ The tool has a control that starts the check of requirement 9 at once, without w
 
 **Established since** (see "Found out before design"; the paragraph after this one is kept as first written). No way was found for a separate program to ask the app to run a scheduled task, so the tool starts Claude Code itself for one run with the task's own prompt, under a limit of time. The report goes to the Library as requirement 9 now says, so nothing is lost by the run's absence from the app's list.
 
-**To be established before design.** How the tool starts it. The desktop app can run a scheduled task at once ("Run now", and the same from a session); whether a separate program can ask the app to do so is not known. Failing that, the tool can start Claude Code itself for one run with the task's own prompt, in which case the report would not appear among the app's scheduled runs and would need to be shown by the tool in some other way, which touches requirement 9's arrangement for reports.
+**To be established before design.** How the tool starts it. The desktop app can run a scheduled task at once ("Run now", and the same from a session); whether a separate program can ask the app to do so is not known. Failing that, the tool can start Claude Code itself for one run with the task's own prompt, in which case the report would not appear among the app's scheduled runs and would need to be shown by the tool in some other way, which touches requirement 9's arrangement for reports. (Settled in section 7 of [the design](design.md); pointer added 4 December 2026.)
 
 ## 12. Agents read the tool's lists, and a list of what needs immediate attention is shared
 
@@ -222,6 +222,8 @@ Settled 28 November 2026, in the owner's words: "the read only as you said, but 
 - What an entry holds beyond the matter it points to: who added it, when, and why it needs attention now.
 - Whether a person may add something that is not among the nine kinds of matter.
 - How the list appears beside the nine rows of requirement 4.
+
+These are settled in section 5 of [the design](design.md) (pointer added 4 December 2026).
 - What "only a person can remove" rests on, since the list will be a file that an agent could edit.
 
 ## 13. The Spotlighted list is a note in the Library, shown by project
@@ -271,7 +273,7 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 
 **Ground.** Scrinotia is the owner's vault client and a requirement of every workstation, and the owner observed that it can open the repositories' folder as a vault and so show the Markdown files of every repository. The description note is where a proposal is entered, since it says what the proposal is and lists its pages. A merge not yet released has no file, and the comparison page is the nearest thing to the matter itself.
 
-**Altered 29 November 2026** ("Yes, amend them"), for two rows. A merge not yet released in a repository of the ParkviewLab organisation opens the lab's Engineering Dashboard and not GitHub's comparison page; for a repository the Dashboard does not cover, the comparison page stands. And a weekly check's report, now a note in the Library (requirement 9), opens in Scrinotia. New ground for the first: the Dashboard, to which the owner is adding endpoints for other programs, shows whether a repository is ready to release and what fails, which the comparison page does not. The particulars are in section 8 of [the design](design.md).
+**Altered 29 November 2026** ("Yes, amend them"), for two rows. A merge not yet released in a repository of the ParkviewLab organisation opens the lab's Engineering Dashboard and not GitHub's comparison page; for a repository the Dashboard does not cover, the comparison page stands. And a weekly check's report, now a note in the Library (requirement 9), opens in Scrinotia. New ground for the first: the Dashboard, to which the owner is adding endpoints for other programs, shows whether a repository is ready to release and what fails, which the comparison page does not. The particulars are in section 8 of [the design](design.md). Altered 4 December 2026: merges not yet released now open GitHub's comparison page for every repository (design section 8, amended 4 December 2026).
 
 **How it was reached.** The agent first proposed an editor for files in repositories and the owner's Markdown application for plans. The owner's observation about Scrinotia removed the editor; the owner's thought of moving the plans into the Library was ruled to be no part of this work.
 

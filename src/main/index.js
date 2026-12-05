@@ -31,8 +31,9 @@ import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, versionAtLeast, SCRINOTIA_LEAST } from './opening.js'
 
-// The window's least content size, at which no label runs onto a second line
-// even when every row carries its notes (see theme.css).
+// The window's least content size, at which no label runs onto a second line;
+// a row's notes, or an opened row's heading name, that would not fit are cut
+// short and given in full on pointing (see theme.css).
 const MIN_WIDTH = 1090
 const MIN_HEIGHT = 480
 
