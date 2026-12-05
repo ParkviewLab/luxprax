@@ -4,6 +4,8 @@
 import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { fingerprint } from '../../src/main/readers/fingerprint.js'
 import { read, setAsideBecause } from '../../src/main/readers/tangents.js'
 import { isDue } from '../../src/main/readers/matter.js'
 
@@ -38,6 +40,7 @@ describe('tangents', () => {
       why: 'set aside during other work',
       due: '2026-11-22',
       lastSaid: null,
+      fingerprint: fingerprint(readFileSync(path, 'utf-8')),
       facts: { project: 'example-tool', origin: 'example-app', discovered: '2026-09-30', status: 'open' },
     })
   })
