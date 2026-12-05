@@ -8,7 +8,9 @@ The icon shown is a placeholder, to be replaced by the designed icon.
 
 ## Status
 
-Version 0.1.0-dev0: the scaffold only. The application opens an empty window titled Luxprax and runs as one copy; nothing is read or written yet. The documents of record (`docs/`) follow in the first release.
+The first release, 0.1.0 ("seeing"), reads the nine places and shows them: the window with Everything and its nine rows, an opened row listing a category's matters with their facts, and each matter opened in its right place. It writes nothing anywhere. Answers and due dates, Spotlighted, the menu-bar figure, notifications and the settings come in 0.2.0; the server for agents in 0.3.0; the weekly check in 0.4.0. Intent, requirements and design are in [`docs/`](docs/northstar.md).
+
+`npm run counts` prints the nine rows for this machine's places without opening the window.
 
 ## Running from source
 
