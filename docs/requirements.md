@@ -23,6 +23,8 @@ A matter is one waiting thing, whatever its kind and wherever it lives: an unfin
 
 **Left out on purpose:** priority, an owner, labels, estimates. Each is something a task manager has and each would need keeping up to date. One is added only on evidence that it is needed; the owner's "for now" leaves that open.
 
+**Altered 5 December 2026.** The second fact no longer serves to write an answer back, and the fifth, what was last said, is not shown: the answer is given in the matter's home, by its kind's own rules (requirement 2, as altered). An opened tangent, proposal or plan shows its state in its kind's own terms in its place.
+
 ## 2. A matter can be given one of four answers
 
 Settled 28 November 2026.
@@ -39,6 +41,8 @@ Whichever is chosen is written back to the matter's own home, in a form the next
 **A consequence.** "Look again on a date" is never a failure. A matter deferred several times, each for a stated reason, has been attended to each time; the tool shows how many times and why, and does not count it against the owner.
 
 **Left out:** "not mine to decide" or "ask someone else". The owner works alone with agents, so there is no present need of it.
+
+**Altered 5 December 2026.** The tool gives no answers. The owner ruled, on being asked what status Done and Drop should set on a proposal: "why are we forcing luxprax term into matters that already have their own? we should never do that. if a type of matter has its own possible states then luxprax should use those. and if a matter has its own way of having its state changed, then luxprax should not change its state. the user should follow the rules for that type of matter. luxprax is a way to find these things, not a way to control them." The four answers remain a description of what the owner may decide of a matter; each is given in the matter's home, by that kind's own rules (the tangent procedure, a plan's status rule, the Library's vocabulary), and the tool shows each matter's state in that kind's own terms. Ground: every kind that takes a date also has its own rules for changing its state, so a second way of changing it in the tool would go round those rules, as requirement 7 already said of the other six; and the purposes say the tool does not own the matters and does not act. The answering built in step 8 of the build (ParkviewLab/luxprax#17) is taken out. Whether the tool may still set a `due` date (requirements 5 and 6) is put to the owner separately.
 
 ## 3. The tool looks at nine categories of waiting matter
 
@@ -75,6 +79,8 @@ Settled 28 November 2026 ("Yes, a row each").
 **How it was reached.** The agent first recommended that one number, the count due, be all that is always visible, and argued that totals reproach. The owner judged that "too bare" and asked for the outstanding count as well. The requirement is the owner's correction, applied to every category.
 
 **Left out:** anything that judges. No trend, no target, no measure of how fast matters are answered. The counts state what is so.
+
+**Altered 5 December 2026.** The matters due are shown with their facts and the control to set the date on which each is to be reassessed, not with the four answers (requirement 2, as altered).
 
 ## 5. A due date is set by the owner, on any outstanding matter
 
@@ -113,6 +119,10 @@ The tool keeps no file of dates of its own.
 - The answer "look again on a date" (requirement 2) can be given only to a matter of the three kinds. What can be said of a matter of the other six is yet to be settled. (Settled by requirement 7: the other six take no answers in the tool; pointer added 4 December 2026.)
 - The entry shape of a tangent, the description note of a proposal, and the head of a plan each gain a `due` property; the first and the third are written down in the handbook's skills, which will need the property added.
 
+**Altered 5 December 2026.** The tool reads a `due` date but no longer sets one; requirement 5's "through the tool" no longer holds. The date is set in the matter's home, by that kind's own rules. The owner: "let's limit luxprax to being a tool to find and goto matters, not to change them. each matter should already have its own way to change its status. Luxprax is a new tool so lets limit it in this way for now. after i've used it for a while then I'll be better able to judge if it should be allowed to participate in changing the states of some types of matters or not." Ground: the same as the alteration under requirement 2; and, Luxprax being new, the owner will judge from use whether it should change any kind's state. The limit is to be looked at again once the owner has used Luxprax for a while.
+
+**Altered again 5 December 2026.** The tool does set and move a `due` date after all; the paragraph above holds for everything else. The owner, asked whether the date counts as changing a matter: "yes, keep due dates". Ground: the `due` property exists only for the tool, and no kind of matter has its own rule for it ("A rule for dated deferrals" is a draft), so setting it goes round no kind's rules. It is the one thing the tool writes into a matter.
+
 ## 7. For the six kinds without due dates, the tool shows and opens
 
 Settled 28 November 2026 ("Yes, show and open").
@@ -124,6 +134,8 @@ When the matter is dealt with where it lives (the pull request merged, the issue
 **Ground.** Each of those places has its own proper way of being answered, and the tool repeating it would be a second and worse way of doing the same thing. Writing to a repository from the tool would go round the pull request the handbook requires. And it keeps the tool small: for three kinds it is where the owner decides, and for six it is where the owner sees.
 
 **Set aside:** the tool starting a session to take a matter up, and the tool giving answers for some of the six.
+
+**Altered 5 December 2026.** Show and open now applies to all nine kinds: tangents, proposals and plans are shown and opened like the rest, and the tool writes no answer to them. See the alteration under requirement 2 for the owner's words and the ground.
 
 ## 8. The tool reads the nine places itself and keeps no store of matters
 

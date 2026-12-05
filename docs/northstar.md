@@ -25,7 +25,7 @@ Luxprax serves four complementary intents: facets of one purpose, presented as p
 
 2. **The record is checked against the world.** What the plans, runbooks and registers say is pending is compared, at intervals, with what is actually so: whether the service still runs, whether the work was in fact done, whether another change has overtaken it. The difference is reported. A matter that is already done or no longer applies is as much a finding as one that is overdue.
 
-3. **Review is small, and done together.** The owner and an agent go through what is due, a few matters at a sitting, and each receives a deliberate answer: done; look again on a stated date, with the reason; or dropped, with the reason. The answer and its grounds are recorded with the matter. This is the working principle "Decisions and their grounds" applied to what waits: the grounds for waiting are what say when the matter is due for another look.
+3. **Review is small, and done together.** The owner and an agent go through what is due, a few matters at a sitting, and each receives a deliberate answer: done; look again on a stated date, with the reason; or dropped, with the reason. The answer and its grounds are recorded with the matter, in its own home and by the rules of its kind; Luxprax finds the matter and opens it there. This is the working principle "Decisions and their grounds" applied to what waits: the grounds for waiting are what say when the matter is due for another look.
 
 4. **The owner's attention is spent sparingly.** Attention is the scarce thing the tool exists to protect. Everything is tracked and little is shown: what is due now, most pressing first, and no count when nothing is due.
 
@@ -39,7 +39,7 @@ A program can count what a note says; it cannot tell that a plan's step was quie
 
 ### 3. Review is small, and done together
 
-For a tangent, a proposal or a plan, Luxprax takes one of four answers (done; take it up now; look again on a date; drop) and writes it back to the matter's home, two of them with a reason, so that grounds are recorded without separate effort; requirement 2 added "take it up now" to the three answers the intent names. For the six other kinds it shows the matter and opens it where it lives, to be answered there by that place's own means (requirement 7). The Spotlighted list holds what a person or an agent has judged to bear on the work in hand; agents may add to it and only a person removes from it, and a removed entry leaves a dated trace (requirements 12, 13 and 15).
+Luxprax gives no answers. For every kind it shows the matter, with its state in its kind's own terms, and opens it where it lives, to be answered there by that kind's own rules: the tangent procedure, a plan's status rule, the Library's vocabulary, a pull request or an issue (requirements 2 and 7). For a tangent, a proposal or a plan it also sets or moves the date on which the matter is to be reassessed; that is the one thing it writes into a matter, because the `due` property exists only for Luxprax and no kind has its own rule for it. The limit was set on 5 December 2026 "for now", to be judged again once the owner has used Luxprax for a while ([decisions](decisions.md), 5 December 2026). The Spotlighted list holds what a person or an agent has judged to bear on the work in hand; agents may add to it and only a person removes from it, and a removed entry leaves a dated trace (requirements 12, 13 and 15).
 
 ### 4. The owner's attention is spent sparingly
 
@@ -53,13 +53,13 @@ A matter comes back only if it has a date or a count that keeps it in view (the 
 
 The same axioms support all the intents, from different angles.
 
-1. **A matter stays in its own home.** Every answer and every date is written back where the matter lives, and Luxprax keeps no file of dates or matters of its own; the Spotlighted list holds references to matters, not the matters (requirements 6, 8 and 12).
+1. **A matter stays in its own home.** Every answer is given where the matter lives, the reassessment date is written there, and Luxprax keeps no file of dates or matters of its own; the Spotlighted list holds references to matters, not the matters (requirements 6, 8 and 12).
 
 2. **Read the homes afresh each time.** Luxprax builds its rows from what it finds at each reading, so it cannot disagree with the homes, and a matter dealt with where it lives is gone at the next reading with nothing told to Luxprax (requirements 7 and 8).
 
-3. **The answer is the owner's, and its grounds are recorded.** Luxprax and its agents report and propose; a date, an answer or a removal from the spotlight is a person's act, and an agent can raise a matter but never quietly lower one (requirements 2, 5 and 12).
+3. **The answer is the owner's, and its grounds are recorded.** Luxprax and its agents report and propose; an answer is a person's act in the matter's home, and a date or a removal from the spotlight is a person's act, and an agent can raise a matter but never quietly lower one (requirements 2, 5 and 12).
 
-4. **Each place is answered by its own means.** Where a home has its own proper way of being answered (a pull request, an issue, a file in a repository), Luxprax opens it there and does not provide a second and worse way (requirement 7).
+4. **Each kind is answered by its own means.** Every kind of matter has its own way of having its state changed (a tangent's procedure, a plan's status rule, the Library's vocabulary, a pull request, an issue, a file in a repository); Luxprax opens the matter there, uses that kind's own terms for its state, and does not provide a second and worse way (requirements 2 and 7).
 
 5. **The counts state what is so.** Due and outstanding figures, and nothing that judges; a figure that could not be read is marked as not current and never shown as nought (requirement 4; design section 2).
 
@@ -75,9 +75,9 @@ When making a decision, these are the questions to keep answering:
 
 ## What Luxprax is not, and must never do
 
-- **It does not own the matters.** Each stays in its one home (its plan, its runbook, its tangent, its in-flight file), and every answer given in the tool is written back there. The tool is not another place that owns matters; it only finds and points out matters.
+- **It does not own the matters.** Each stays in its one home (its plan, its runbook, its tangent, its in-flight file), and every answer is given there, by that kind's own rules. The tool is not another place that owns matters; it only finds and points out matters.
 - **It does not act.** It reports and proposes. It never closes a tangent, retires a service or reschedules a plan of its own accord; those are done by the owner and an agent together.
-- **It does not turn a date into a deadline.** "Look again on" means look again. A matter looked at and deferred once more, for a reason, has been dealt with properly.
+- **It does not turn a date into a deadline.** "Reassess on" means reassess. A matter looked at and deferred once more, for a reason, has been dealt with properly.
 - **It does not treat an earlier answer as fixed.** A matter dropped or deferred may be taken up again when something new bears on it.
 - **It does not nag.** A matter is brought forward when it is due and waits to be answered; it is not announced again and again.
 - **It is not a planner.** Work that has an order belongs in the tool made for that (PensaGrex today, PensaForma when it replaces it).
