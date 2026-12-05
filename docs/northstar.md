@@ -41,7 +41,7 @@ A reassessment date is set by the owner, on a tangent, a proposal or idea, or a 
 
 ### 2. What is set aside is easily reviewed
 
-Opening a row lists its matters: those due first, then every other outstanding matter of the kind, oldest first, each with what it is, where it lives and, for a tangent, a proposal or a plan, its state in its kind's own terms (requirements 4 and 7). Selecting a matter opens it in its home: a note or file in Scrinotia, at the matter's own place; a pull request or issue in the browser; a scheduled run in its session; merges not yet released in the Dashboard or on GitHub (design section 8). The list is read afresh each time, so it is never behind the homes (requirement 8).
+Opening a row lists its matters: those due first, then every other outstanding matter of the kind, oldest first, each with what it is, where it lives and, for a tangent, a proposal or a near-term plan, its state in its kind's own terms (requirements 4 and 7). Selecting a matter opens it in its home: a note or file in Scrinotia, at the matter's own place; a pull request or issue in the browser; a scheduled run in its session; merges not yet released in the Dashboard or on GitHub (design section 8). The list is read afresh each time, so it is never behind the homes (requirement 8).
 
 ### 3. The record is checked against the world
 
