@@ -19,6 +19,8 @@ import { join } from 'node:path'
 import { homedir } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
 import { readAll, realDeps } from './readers/index.js'
+import { buildMenu } from './menu.js'
+import { isAuxiliaryWindow } from './licences.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings, loadSettings } from './settings.js'
 import { createReadings } from './reading.js'
@@ -98,20 +100,21 @@ let windowsReady = false
 
 app.on('second-instance', () => {
   if (!windowsReady) return
-  focusWindow(BrowserWindow.getAllWindows()[0] ?? createWindow())
+  focusWindow(BrowserWindow.getAllWindows().find((w) => !isAuxiliaryWindow(w)) ?? createWindow())
 })
 
 app.whenReady().then(() => {
   if (!gotLock) return
   // A packaged app carries its icon; running from source, the Dock shows it too.
   if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
+  buildMenu()
   startReading()
   createWindow()
   windowsReady = true
   // macOS keeps the app running without windows; a click on its Dock icon
-  // opens the window again.
+  // opens the window again (the About and licences windows aside).
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (!BrowserWindow.getAllWindows().some((w) => !isAuxiliaryWindow(w))) createWindow()
   })
 })
 
