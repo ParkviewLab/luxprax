@@ -13,7 +13,7 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { userInfo } from 'node:os'
 import { notePath, expandPath } from './spotlight.js'
-import { spotlightState, addEntry, removeEntry, entryAt } from './spotlightNote.js'
+import { spotlightState, addEntry, removeEntry, entryAt, CHANGED } from './spotlightNote.js'
 import { localDate } from './readers/matter.js'
 
 /**
@@ -121,8 +121,9 @@ export function registerSpotlight({ ipcMain, settings, latest, home, openById, o
   ipcMain.handle('spotlight:remove', (_event, index, version) =>
     removeEntry(path(), { index: Number(index), by: who(), date: today(), version: String(version) }))
 
-  ipcMain.handle('spotlight:open', async (_event, index) => {
-    const entry = entryAt(path(), Number(index), latest(), ctx())
+  ipcMain.handle('spotlight:open', async (_event, index, version) => {
+    const entry = entryAt(path(), Number(index), latest(), ctx(), String(version))
+    if (entry?.changed) return { opened: false, message: CHANGED }
     if (!entry) return { opened: false, message: 'This entry is no longer in the note.' }
     if (entry.state === 'outstanding') return openById(entry.matter.category, entry.matter.id)
     const place = placeOfLink(entry.link, ctx())

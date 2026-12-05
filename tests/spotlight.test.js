@@ -24,7 +24,7 @@ import {
   removeLine,
   versionOf,
 } from '../src/main/spotlight.js'
-import { spotlightState, addEntry, removeEntry, entryAt } from '../src/main/spotlightNote.js'
+import { spotlightState, addEntry, removeEntry, entryAt, CHANGED } from '../src/main/spotlightNote.js'
 import { NOT_UTF8 } from '../src/main/writers/guarded.js'
 import { personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
 
@@ -426,7 +426,7 @@ describe('the note as a file', () => {
   })
 
   it('finds an entry by its line, for opening', () => {
-    const e = entryAt(path, readNoteText(text()).entries[2].index, reading([issue]), fctx())
+    const e = entryAt(path, readNoteText(text()).entries[2].index, reading([issue]), fctx(), versionOf(text()))
     expect(e).toMatchObject({ state: 'outstanding', matter: { category: 'issues', id: issue.id } })
   })
 })
@@ -478,7 +478,13 @@ describe('the window\'s way to the note', () => {
       const twice = await call('spotlight:add', 'issues', issue.id, 'example-app', 'w', first.version)
       expect(twice.message).toMatch(/already spotlighted/)
       const i14 = first.groups.flatMap((g) => g.entries).find((e) => e.matter?.id === issue.id)
-      expect(await call('spotlight:open', i14.index)).toEqual({ opened: true, message: `issues ${issue.id}` })
+      expect(await call('spotlight:open', i14.index, first.version)).toEqual({ opened: true, message: `issues ${issue.id}` })
+      // The note changes on disk, as by Syncthing: an open for the version shown is refused.
+      const refreshed = readFileSync(notePath(dir), 'utf-8')
+      writeFileSync(notePath(dir), refreshed.replace(/^- \[\[Tangents\/Discovered Tangents\/A cache.*\n/m, ''))
+      const stale = await call('spotlight:open', i14.index, first.version)
+      expect(stale).toEqual({ opened: false, message: CHANGED })
+      writeFileSync(notePath(dir), refreshed)
       expect((await call('spotlight:remove', i14.index, first.version)).ok).toBe(true)
       const second = await call('spotlight:get')
       expect(second.count).toBe(6)

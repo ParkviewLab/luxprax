@@ -199,11 +199,14 @@ export function removeEntry(path, { index, by, date, version }) {
 
 /**
  * The entry on a line of the note as it now reads, matched against the
- * reading, for opening it; null where the note or the line is gone.
+ * reading, for opening it; null where the note or the line is gone, and
+ * `{changed: true}` where the note is no longer the version the window was
+ * shown, since the line may then be another entry.
  */
-export function entryAt(path, index, reading, ctx) {
+export function entryAt(path, index, reading, ctx, version) {
   const text = readText(path)
   if (text == null) return null
+  if (versionOf(text) !== version) return { changed: true }
   const entry = readNoteText(text).entries.find((e) => e.index === index)
   return entry ? matchEntries([entry], reading, ctx)[0] : null
 }
