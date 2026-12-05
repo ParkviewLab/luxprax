@@ -6,23 +6,13 @@
 //
 // The rule, and its source: an issue is outstanding while it is open, issues
 // alone and not pull requests, in the unarchived repositories of the accounts
-// in settings.githubAccounts (design section 2; the Dashboard's `open_issues`,
-// docs/endpoints.md in ParkviewLab/hazel-tracking). The owner's own account is
-// read through gh, and ParkviewLab too when the Dashboard does not answer.
-//
-// NOT YET SETTLED: design section 2 has the Dashboard asked first for
-// ParkviewLab's issues, but the Dashboard's `open_issues` is a count for each
-// repository (docs/endpoints.md, "fact: count"), not a list, so it cannot give
-// one matter for each issue with what it is and where it lives. Until the
-// owner rules how ParkviewLab's issues are to be listed, a Dashboard that
-// answers makes this reader fail with that difference stated, rather than
-// filling the gap by a means the design does not name.
+// in settings.githubAccounts, every account read through gh (design section 2,
+// altered 4 December 2026; docs/decisions.md). The Dashboard is not asked for
+// issues, since it gives open issues only as a count for each repository
+// (`open_issues`, docs/endpoints.md in ParkviewLab/hazel-tracking).
 
-import { readGithub, ageDays } from './github-dashboard.js'
+import { ageDays, firstLine } from './github-dashboard.js'
 import { searchIssues } from './github-gh.js'
-
-export const DASHBOARD_GIVES_ONLY_COUNTS =
-  "the Dashboard gives ParkviewLab's open issues only as a count for each repository, not as a list; how they are to be listed awaits the owner's ruling"
 
 /**
  * @param {Object} settings  see ../settings.js
@@ -31,25 +21,28 @@ export const DASHBOARD_GIVES_ONLY_COUNTS =
  */
 export async function read(settings, deps) {
   const now = deps.now()
-  return readGithub(settings, deps, {
-    path: '/api/v1/repositories',
-    fromDashboard() {
-      throw new Error(DASHBOARD_GIVES_ONLY_COUNTS)
-    },
-    async fromGh(account) {
-      const found = await searchIssues(deps, account)
-      return {
-        matters: found.map((i) => ({
-          category: 'issues',
-          id: `${i.repository.nameWithOwner}#${i.number}`,
-          what: i.title,
-          where: { kind: 'url', url: i.url },
-          why: null,
-          due: null,
-          lastSaid: null,
-          facts: { repository: i.repository.nameWithOwner, number: i.number, status: 'open', opened: i.createdAt?.slice(0, 10) ?? null, age: ageDays(i.createdAt, now) },
-        })),
-      }
-    },
+  const accounts = settings.githubAccounts ?? []
+  const reading = { matters: [], notCurrent: false, source: 'gh', approximate: false, gatheredAt: null, problems: [] }
+  const results = await Promise.allSettled(accounts.map((a) => searchIssues(deps, a)))
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') {
+      reading.notCurrent = true
+      reading.problems.push(`gh could not read ${accounts[i]}: ${firstLine(r.reason)}`)
+      return
+    }
+    for (const issue of r.value) {
+      reading.matters.push({
+        category: 'issues',
+        id: `${issue.repository.nameWithOwner}#${issue.number}`,
+        what: issue.title,
+        where: { kind: 'url', url: issue.url },
+        why: null,
+        due: null,
+        lastSaid: null,
+        facts: { repository: issue.repository.nameWithOwner, number: issue.number, status: 'open', opened: issue.createdAt?.slice(0, 10) ?? null, age: ageDays(issue.createdAt, now) },
+      })
+    }
   })
+  if (accounts.length > 0 && results.every((r) => r.status === 'rejected')) throw new Error(reading.problems.join('; '))
+  return reading
 }
