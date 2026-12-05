@@ -39,3 +39,7 @@ Decided: the plan is executed in the session that wrote it, which alters the ent
 ## 2026-12-04: the fourth intent says "no count" when nothing is due
 
 Decided: the fourth intent of the northstar ends "and no count when nothing is due", in place of "and nothing at all when nothing is due"; the design's ground for the menu-bar figure is worded to match. Reason: the menu-bar figure was settled to show the eye symbol at all times; the bare eye shows no number and asks for nothing, and it keeps Luxprax one click away. Set aside: hiding the eye when nothing is due, as the design first had it on 29 November 2026.
+
+## 2026-12-04: issues are read through `gh` for both accounts
+
+Decided: Luxprax lists the issues of both accounts, ParkviewLab's as well as the owner's own, through `gh`, and no longer asks the Engineering Dashboard for issues; the Dashboard is still asked first for pull requests and unreleased merges. Design section 2 is altered accordingly. Reason: the Dashboard gives open issues only as a count for each repository (`open_issues` in hazel-tracking's `docs/endpoints.md`), whilst one matter is one issue, which needs each issue's title and address; the owner ruled "Through gh". Set aside: adding a list of issues to the Dashboard.
