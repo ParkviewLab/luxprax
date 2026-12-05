@@ -22,7 +22,7 @@ Approved by the owner on 29 November 2026 ("Yes, Electron").
 - **One copy, kept running.** A second launch brings the running copy forward, by the single-instance arrangement Scrinotia gained in 0.27.0. Starting at login is offered and is off until turned on.
 - **A repository of its own,** `ParkviewLab/luxprax`, in the handbook's layout, with the handbook's checks and the legal-notices scripts the two sister applications already carry.
 - **Packaged for macOS and Ubuntu** as those two are, which is requirement 16.
-- **It reaches the network only through `gh`,** for pull requests and issues; everything else it reads is a file on the machine.
+- **It reaches the network only through `gh` and the Engineering Dashboard,** for pull requests, issues and unreleased merges; everything else it reads is a file on the machine. (Corrected 4 December 2026: the Dashboard, read over HTTP since 29 November, was not named here.)
 
 **Ground.** Two of the owner's applications already build, package and release on both systems with exactly these means, so the build, the checks and the release procedure are known and need not be worked out again; what Luxprax must do (read files, run `gh` and `git`, show a small window, post a system notification, open a link, serve agents on the same machine) is all within what those applications already do.
 
