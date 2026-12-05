@@ -8,7 +8,7 @@ See what's due and what matters now. Luxprax is a small desktop application for 
 
 The first release, 0.1.0 ("seeing"), reads the places where waiting matters live and shows them: the window with Everything and its rows, an opened row listing a category's matters with their facts, and each matter opened in its right place. Release 0.2.0 adds the Spotlighted list, kept in a note of the Library: a matter can be put forward with a reason, and an entry is removed from the window, which moves it to the note's Removed section. It adds the menu-bar figure, notifications for a matter that has fallen due and for a report that has arrived, and the settings. A matter under merges not yet released in a ParkviewLab repository opens in a window of the Engineering Dashboard, at that repository's row. The Plans row is replaced by Near-term Plans, the books of the Library's `Near-term Plans`; the plans folder at `~/dev/plans` is not read. Luxprax finds matters and opens them where they live, and gives no answer to any of them: the one thing it writes into a matter is a reassessment date, the `due` property of a tangent, a proposal or a near-term plan, the owner having ruled so on 5 December 2026 (see [`docs/decisions.md`](docs/decisions.md)). Release 0.3.0 adds the server for agents, and the weekly check is planned for 0.4.0. Intent, requirements and design are in [`docs/`](docs/northstar.md).
 
-`npm run counts` prints the nine rows for this machine's places without opening the window.
+`npm run counts` prints the nine rows for this machine without opening the window, read with the settings' first values (a setting changed in the window is not applied).
 
 ## The server for agents
 
