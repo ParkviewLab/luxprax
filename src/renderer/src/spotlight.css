@@ -1,0 +1,114 @@
+/*
+SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+/* The Spotlighted list and the control to spotlight a matter, in the
+   approved look (display-look-draft-2, display-opened-row-draft-3), from the
+   named values of theme.css. */
+
+.spot-body {
+  border-top: 0;
+}
+
+.spot-group {
+  margin-top: 10px;
+}
+
+.spot-group:first-child {
+  margin-top: 0;
+}
+
+.spot-group > .project {
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 31px;
+  padding: 0 0 0 12px;
+  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+}
+
+.spot-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--size-title);
+}
+
+.spot-state {
+  flex: none;
+}
+
+.spot-remove {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-family: var(--face-text);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.spot-remove:hover,
+.spot-remove:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.spot-control {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.spot-done[aria-disabled='true'] {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: var(--paper);
+}
+
+.spot-form {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spot-input {
+  flex: 0 1 150px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  background: var(--paper);
+  border: var(--outline) solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--size-fact);
+  user-select: text;
+}
+
+.spot-input.spot-why {
+  flex: 1 1 200px;
+}
+
+.spot-form-message {
+  flex-basis: 100%;
+  margin-top: 0;
+}

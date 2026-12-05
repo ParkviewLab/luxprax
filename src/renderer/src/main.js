@@ -5,8 +5,9 @@
 // at the right either Spotlighted or the opened row's matters. It only shows;
 // the readings come from the main process through the preload, and nothing
 // here writes. A matter's title opens it in its right place, by the main
-// process. The answers, spotlighting and the settings come in 0.2.0, the
-// check in 0.4.0.
+// process. The Spotlighted list and the control to spotlight a matter are
+// spotlight.js's; they write to the Library's note through the main process.
+// The answers and the settings come in 0.2.0, the check in 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -22,6 +23,7 @@ import {
   whyText,
   whereText,
 } from './format.js'
+import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -114,11 +116,7 @@ function heading(name, figure) {
 }
 
 function renderSpotlighted(right) {
-  // The Spotlighted list comes in 0.2.0 (plan step 9).
-  right.append(heading('Spotlighted', el('span', 'heading-figure display', '')))
-  const body = el('div', 'right-body')
-  body.append(el('p', 'none-yet small', 'none yet'))
-  right.append(body)
+  right.append(heading('Spotlighted', el('span', 'heading-figure display', spotlightCount())), spotlightBody())
 }
 
 function factPair(label, value) {
@@ -127,7 +125,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts. Its answers and spotlighting come in 0.2.0. */
+/** One matter, with its facts and the control to spotlight it. Its answers come in 0.2.0. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -159,6 +157,7 @@ function matterItem(m, row) {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
   }
+  item.append(spotlightControl(m, row))
   return item
 }
 
@@ -198,7 +197,7 @@ function renderOpened(right, row) {
   const back = el('button', 'foot-link', '← Spotlighted')
   back.type = 'button'
   back.addEventListener('click', () => open(null))
-  foot.append(back, el('span', 'heading-figure display', ''))
+  foot.append(back, el('span', 'heading-figure display', spotlightCount()))
   right.append(foot)
 }
 
@@ -242,11 +241,18 @@ setInterval(() => {
 api.onReading((reading) => {
   view.reading = reading
   render()
+  refreshSpotlight()
 })
+
+initSpotlight(api, () => render())
+refreshSpotlight()
+// The note may be edited by hand elsewhere; it is read again on coming back.
+window.addEventListener('focus', refreshSpotlight)
 
 render()
 Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {
   if (reading && !view.reading) view.reading = reading
   if (openAtStart) view.opened = openAtStart
   render()
+  refreshSpotlight()
 })
