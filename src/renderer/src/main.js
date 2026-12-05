@@ -3,11 +3,13 @@
 //
 // The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
-// the readings come from the main process through the preload, and nothing
-// here writes. A matter's title opens it in its right place, by the main
-// process. The Spotlighted list and the control to spotlight a matter are
-// spotlight.js's; they write to the Library's note through the main process.
-// The answers and the settings come in 0.2.0, the check in 0.4.0.
+// the readings come from the main process through the preload. A matter's
+// title opens it in its right place, by the main process; a tangent, a
+// proposal or a plan carries the four answers (answers.js), which the main
+// process writes. The Spotlighted list and the control to spotlight a matter
+// are spotlight.js's; they write to the Library's note through the main
+// process. The settings (settings.js) take the place of the two columns
+// whilst open. The check comes in 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -23,7 +25,9 @@ import {
   whyText,
   whereText,
 } from './format.js'
-import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
+import { answerControls, noticeLine } from './answers.js'
+import { createSettingsView } from './settings.js'
+import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount, spotlightParts } from './spotlight.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -32,6 +36,7 @@ const view = {
   reading: null, // { rows, totalDue, today, home } from the main process
   opened: null, // the id of the opened category, or null for Spotlighted
   showRest: false, // the opened row's matters not due or undated are shown
+  settings: false, // the settings are shown in place of the two columns
 }
 
 /** An element with its classes and its text; text is never parsed as HTML. */
@@ -125,7 +130,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts and the control to spotlight it. Its answers come in 0.2.0. */
+/** One matter, with its facts, the answers where it takes them, and the control to spotlight it. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -153,11 +158,18 @@ function matterItem(m, row) {
   if (facts.childElementCount) item.append(facts)
   if (row.canBeDue) {
     item.append(factPair('Waits because', whyText(m.why)), factPair('Last said', lastSaidText(m.lastSaid)))
+    // The control to spotlight it stands at the right end of the answers' row
+    // (display-opened-row-draft-3), its form beneath them.
+    const answers = answerControls(m, row, api)
+    const spot = spotlightParts(m, row)
+    answers.querySelector('.answer-buttons').append(spot.control)
+    if (spot.form) answers.append(spot.form)
+    item.append(answers)
   } else {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
+    item.append(spotlightControl(m, row))
   }
-  item.append(spotlightControl(m, row))
   return item
 }
 
@@ -168,6 +180,7 @@ function renderOpened(right, row) {
   const problems = [row.error && `Not read: ${row.error}`, ...(row.reading?.problems ?? [])].filter(Boolean)
   if (row.notCurrent && !problems.length) problems.push('Not current: part of this could not be read.')
   for (const p of problems) body.append(el('p', 'problem', p))
+  body.append(noticeLine(row.id))
   if (!row.reading) {
     if (!row.error) body.append(el('p', 'none-yet small', 'not read yet'))
   } else {
@@ -221,9 +234,29 @@ function open(id) {
   render()
 }
 
-// The two controls of the bar are drawn and do nothing until their releases;
-// their titles say which.
-for (const control of document.querySelectorAll('.bar .control')) {
+const settingsView = createSettingsView({ api, container: $('settings'), home: () => view.reading?.home ?? null })
+
+/** Shows the settings in place of the two columns, or the columns again. */
+function showSettings(on) {
+  view.settings = on
+  $('settings-control').setAttribute('aria-pressed', String(on))
+  document.querySelector('.columns').hidden = on
+  $('settings').hidden = !on
+  if (on) settingsView.show()
+  else placePointer()
+}
+
+$('settings-control').addEventListener('click', () => showSettings(!view.settings))
+
+// A notification selected: the window with that category's row opened.
+api.onOpenCategory((category) => {
+  if (view.settings) showSettings(false)
+  open(category)
+})
+
+// The control of the bar not yet built is drawn and does nothing until its
+// release; its title says which.
+for (const control of document.querySelectorAll('.bar .control[aria-disabled="true"]')) {
   control.addEventListener('click', (e) => e.preventDefault())
 }
 

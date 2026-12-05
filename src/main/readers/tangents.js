@@ -34,7 +34,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
   const matters = []
   for (const name of await listNotes(folder, problems)) {
     const path = join(folder, name)
-    const { data, body } = await readNote(path, problems)
+    const { data, body, fingerprint } = await readNote(path, problems)
     const target = text(data.target)
     matters.push({
       category: 'tangents',
@@ -44,6 +44,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
       why: setAsideBecause(body),
       due: asDate(data.due),
       lastSaid: null,
+      fingerprint,
       facts: {
         project: target === 'none' ? null : target,
         origin: text(data.origin),

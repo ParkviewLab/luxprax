@@ -76,7 +76,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   margin-top: 8px;
 }
 
-.spot-done[aria-disabled='true'] {
+/* In the row of a matter's answers, the control stands at its right end. */
+.answer-buttons .spot-button {
+  margin-left: auto;
+}
+
+.answers > .spot-form {
+  margin-top: 8px;
+}
+
+/* Filled, not muted as a control that cannot be pressed: the matter is in the list. */
+.spot-control .control.spot-done[aria-disabled='true'],
+.answer-buttons .control.spot-done[aria-disabled='true'] {
   background: var(--slate);
   border-color: var(--slate);
   color: var(--paper);

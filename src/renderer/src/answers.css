@@ -1,0 +1,47 @@
+/*
+SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+/* The four answers beneath a matter in an opened row (answers.js), in the
+   look of display-opened-row-draft-3: outlined controls in a line. */
+
+.answers {
+  margin-top: 8px;
+}
+
+.answer-buttons,
+.answer-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.answer-form {
+  margin-top: 8px;
+}
+
+.answers .control[aria-disabled='true'] {
+  color: var(--muted);
+  border-color: var(--muted);
+  cursor: default;
+}
+
+.answer-words {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: var(--outline) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--size-fact);
+}
+
+.answer-confirm {
+  flex: 1;
+  font-size: var(--size-fact);
+  color: var(--mid);
+}

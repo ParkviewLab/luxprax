@@ -159,20 +159,21 @@ function askForm(m, row) {
 
 /**
  * The control to spotlight a matter of an opened row, and, once pressed, the
- * asking for its project (prefilled) and why.
+ * form that asks for its project (prefilled) and why; the form is null whilst
+ * it is not asked. Kept apart so that the control can stand in the row of a
+ * matter's answers.
+ * @returns {{control: HTMLElement, form: HTMLElement|null}}
  */
-export function spotlightControl(m, row) {
-  const wrap = el('div', 'spot-control')
+export function spotlightParts(m, row) {
   const key = keyOf(row.id, m.id)
   if (spotlightedMatters().has(key)) {
-    const done = el('button', 'control small-control spot-done', 'Spotlighted')
+    const done = el('button', 'control small-control spot-button spot-done', 'Spotlighted')
     done.type = 'button'
     done.setAttribute('aria-disabled', 'true')
-    wrap.append(done)
-    return wrap
+    return { control: done, form: null }
   }
   const writable = state?.exists && !state.conflicts?.length
-  const open = button('control small-control', 'Spotlight', () => {
+  const open = button('control small-control spot-button', 'Spotlight', () => {
     if (!writable) return
     form = { key, project: projectFor(m), why: '', message: null }
     changed()
@@ -181,7 +182,14 @@ export function spotlightControl(m, row) {
     open.setAttribute('aria-disabled', 'true')
     open.title = state?.conflicts?.length ? 'Syncthing has left a conflict copy of the note' : 'There is no Spotlighted note to write to'
   }
-  wrap.append(open)
-  if (form?.key === key) wrap.append(askForm(m, row))
+  return { control: open, form: form?.key === key ? askForm(m, row) : null }
+}
+
+/** The control to spotlight a matter standing alone, for the kinds that take no answers. */
+export function spotlightControl(m, row) {
+  const wrap = el('div', 'spot-control')
+  const { control, form: asking } = spotlightParts(m, row)
+  wrap.append(control)
+  if (asking) wrap.append(asking)
   return wrap
 }

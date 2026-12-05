@@ -37,6 +37,23 @@ describe('the readings', () => {
     expect(reads).toBe(1)
   })
 
+  it('reads afresh after a read already running, when asked to read again', async () => {
+    let reads = 0
+    const finishes = []
+    const r = createReadings({ read: () => (reads++, new Promise((res) => finishes.push(res))), onReading: () => {} })
+    const a = r.readNow()
+    const again = r.readAgain()
+    const twice = r.readAgain()
+    finishes[0]({ rows: [], totalDue: 0, last: {} })
+    await a
+    await Promise.resolve()
+    expect(reads).toBe(2)
+    finishes[1]({ rows: [], totalDue: 1, last: {} })
+    expect((await again).totalDue).toBe(1)
+    expect((await twice).totalDue).toBe(1)
+    expect(reads).toBe(2)
+  })
+
   it('carries the last good readings from one read to the next', async () => {
     const seen = []
     let n = 0

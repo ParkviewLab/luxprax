@@ -8,8 +8,14 @@
 // the application's own folder for its data; each reading goes to the window
 // over IPC through the preload. A matter is opened in its right place
 // (opening.js) when the window asks by its category and id alone, looked up
-// in the last reading. The one file written is the Library's Spotlighted
-// note, by the window's controls (spotlightIpc.js).
+// in the last reading; the Dashboard's window, for merges not yet released in
+// a ParkviewLab repository, is dashboardWindow.js's. An answer to a tangent or
+// a plan is written back to its note (answering.js, plan step 8). The settings
+// are changed from the window and written to that file (settings-ipc.js);
+// each reading sets the figure in the menu bar (tray.js) and is compared with
+// the last for what to announce (notify.js). The Library's Spotlighted note is
+// read and written by the window's controls (spotlightIpc.js). Nothing else
+// is written.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -27,10 +33,17 @@ import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
-import { defaultSettings, loadSettings } from './settings.js'
+import { defaultSettings } from './settings.js'
+import { createSettingsStore } from './settings-store.js'
+import { handleSettings } from './settings-ipc.js'
+import { isFigureWindow, showFigure } from './tray.js'
+import { createNotifier } from './notify.js'
+import { post } from './notify-show.js'
 import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
+import { answerById } from './answering.js'
+import { createDashboardOpener } from './dashboardWindow.js'
 import { registerSpotlight } from './spotlightIpc.js'
 
 // The window's least content size, at which no label runs onto a second line;
@@ -44,6 +57,16 @@ const openAtStart = fixture && CATEGORIES.some((c) => c.id === fixture) ? fixtur
 
 let settings = null
 let readings = null
+let dashboard = null
+
+/** Whether a window is other than the main one: About, the licences, the Dashboard, one hidden for drawing the figure. */
+const isOtherWindow = (w) => isAuxiliaryWindow(w) || !!dashboard?.isWindow(w) || isFigureWindow(w)
+const isMainWindow = (w) => !isOtherWindow(w)
+
+// macOS and Ubuntu keep Luxprax running when its last window closes, since
+// the figure in the bar brings the window back; it is quit from the menu's
+// Quit, and on Ubuntu from the figure's own menu too (tray.js). Elsewhere it quits with its last window.
+const keepsRunning = process.platform === 'darwin' || process.platform === 'linux'
 
 /** What the window is given: the rows, and the day and home they are read against. */
 function payload(result) {
@@ -52,18 +75,28 @@ function payload(result) {
 
 function startReading() {
   const deps = realDeps()
-  settings = loadSettings(join(app.getPath('userData'), 'settings.json'), defaultSettings({ env: deps.env, home: deps.home }))
+  const store = createSettingsStore(join(app.getPath('userData'), 'settings.json'), defaultSettings({ env: deps.env, home: deps.home }))
+  settings = store.get()
+  const notifier = createNotifier({
+    switches: () => settings,
+    today: () => localDate(new Date()),
+    announce: (note) => post(note, { showCategory: (category) => showWindow(category), openMatter: (category, id) => openById(category, id) }),
+  })
   const read = fixture ? async () => fixtureReading(new Date()) : (last) => readAll(settings, deps, last)
   readings = createReadings({
     read,
     onReading: (result) => {
-      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reading', payload(result))
+      for (const w of BrowserWindow.getAllWindows()) if (!dashboard?.isWindow(w)) w.webContents.send('reading', payload(result))
+      showFigure(result.totalDue, { onSelect: () => showWindow() })
+      notifier.onReading(result)
     },
     onError: (err) => console.error('Luxprax: a reading failed:', err),
   })
   ipcMain.handle('reading:get', () => payload(readings.latest()))
   ipcMain.handle('reading:openAtStart', () => openAtStart)
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
+  ipcMain.handle('matter:answer', (_event, category, id, shown, given) => answerById(readings, String(category), String(id), String(shown), given))
+  handleSettings({ store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
   registerSpotlight({
     ipcMain,
     settings: () => settings,
@@ -113,12 +146,13 @@ async function openById(category, id) {
 /** Opens a matter in its right place; says what could not be done. */
 async function openThis(matter) {
   const can = await scrinotiaInstalled()
-  const plan = howToOpen(matter, { scrinotia: can.open, find: can.find })
+  const plan = howToOpen(matter, { scrinotia: can.open, find: can.find, dashboard: settings?.dashboardAddress })
   try {
     return await openMatter(plan, {
       openExternal: (url) => shell.openExternal(url),
       openPath: (path) => shell.openPath(path),
       exists: (path) => existsSync(path),
+      openDashboard: (url) => dashboard.open(url),
     })
   } catch (err) {
     return { opened: false, message: `It could not be opened: ${err?.message ?? err}` }
@@ -148,6 +182,9 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   // Brought forward: read again, unless a read began in the last two minutes.
   win.on('focus', () => readings?.readOnFocus())
+  // The hidden Dashboard window would keep the application running unseen
+  // where it quits with its last window.
+  if (!keepsRunning) win.on('closed', () => dashboard?.destroy())
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else win.loadFile(join(__dirname, '../renderer/index.html'))
   return win
@@ -159,6 +196,22 @@ function focusWindow(win) {
   win.focus()
 }
 
+/**
+ * Brings the main window forward, making it where there is none; with a
+ * category, that row opened (a notification selected).
+ */
+function showWindow(category = null) {
+  const win = BrowserWindow.getAllWindows().find(isMainWindow) ?? createWindow()
+  // Selected from the menu bar or a notification, Luxprax is not the active
+  // application on macOS, and its window comes forward only if it becomes so.
+  if (process.platform === 'darwin') app.focus({ steal: true })
+  focusWindow(win)
+  if (!category) return
+  const send = () => win.webContents.send('open-category', category)
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send)
+  else send()
+}
+
 // Luxprax runs as one copy: a second launch brings the running copy's window
 // forward and quits.
 const gotLock = app.requestSingleInstanceLock()
@@ -167,7 +220,7 @@ let windowsReady = false
 
 app.on('second-instance', () => {
   if (!windowsReady) return
-  focusWindow(BrowserWindow.getAllWindows().find((w) => !isAuxiliaryWindow(w)) ?? createWindow())
+  showWindow()
 })
 
 app.whenReady().then(() => {
@@ -175,18 +228,20 @@ app.whenReady().then(() => {
   // A packaged app carries its icon; running from source, the Dock shows it too.
   if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
   buildMenu()
+  dashboard = createDashboardOpener({ BrowserWindow, app, shell }, { window: process.platform === 'linux' ? { icon: appIcon } : {} })
   startReading()
   createWindow()
+  showFigure(null, { onSelect: () => showWindow() })
   windowsReady = true
   // macOS keeps the app running without windows; a click on its Dock icon
-  // opens the window again (the About and licences windows aside).
+  // opens the window again (the About, licences and Dashboard windows aside).
   app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().some((w) => !isAuxiliaryWindow(w))) createWindow()
+    if (!BrowserWindow.getAllWindows().some(isMainWindow)) createWindow()
   })
 })
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+  if (!keepsRunning) app.quit()
 })
 
 app.on('before-quit', () => readings?.stop())

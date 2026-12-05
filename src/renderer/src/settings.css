@@ -1,0 +1,239 @@
+/*
+SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+/* The settings view, as display-settings-draft-1 draws it, in the values of
+   theme.css. */
+
+:root {
+  --settings-left: 426px; /* "This machine", as drawn */
+  --field-height: 22px;
+  --field-face: Menlo, Monaco, monospace;
+  --size-field: 11.5px;
+  --switch-cell: 50px;
+  --choice-width: 100px;
+  --preference-height: 33px;
+}
+
+/* The Settings control is shown filled whilst the view is open. */
+.control[aria-pressed='true'],
+.control[aria-pressed='true']:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.settings {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: var(--column-top);
+}
+
+.settings[hidden],
+.columns[hidden] {
+  display: none;
+}
+
+.settings-group {
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.settings-group.machine {
+  flex: none;
+  width: var(--settings-left);
+  margin-right: var(--gutter);
+}
+
+.settings-group.preferences {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--gutter);
+}
+
+.settings-heading {
+  margin: 0 0 8px;
+  font-weight: 400;
+  font-size: var(--size-heading);
+  letter-spacing: var(--track-heading);
+  line-height: var(--heading-height);
+}
+
+.setting {
+  margin-bottom: 12px;
+}
+
+.setting-label {
+  font-size: var(--size-column-head);
+  letter-spacing: var(--track-column-head);
+  margin-bottom: 5px;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  height: var(--field-height);
+  line-height: calc(var(--field-height) - 2px);
+  padding: 0 8px;
+  background: var(--opened);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--field-face);
+  font-size: var(--size-field);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+input.field,
+.minutes-input {
+  user-select: text;
+  cursor: text;
+  outline: none;
+}
+
+input.field:focus,
+.field:focus-within {
+  background: var(--paper);
+}
+
+.folder-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.folder-line .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-line .control {
+  flex: none;
+  width: 88px;
+  padding: 0;
+  height: var(--field-height);
+}
+
+.setting > .control {
+  margin-top: 4px;
+  height: var(--field-height);
+}
+
+.remove {
+  flex: none;
+  width: 22px;
+  height: var(--field-height);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--face-text);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.remove:hover {
+  color: var(--ink);
+}
+
+.preference-list {
+  border-top: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  margin-top: 28px;
+}
+
+.preference-wrap {
+  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+}
+
+.preference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--preference-height);
+}
+
+.preference-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--size-control);
+  letter-spacing: var(--track-row-label);
+}
+
+.switch {
+  flex: none;
+  display: flex;
+}
+
+.cell {
+  width: var(--switch-cell);
+  height: var(--field-height);
+  padding: 0;
+  background: none;
+  border: var(--outline) solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+  font-size: var(--size-control-small);
+  letter-spacing: var(--track-control);
+}
+
+.cell + .cell {
+  border-left: none;
+}
+
+.cell.in-force {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cell:not(.in-force):hover {
+  background: var(--opened);
+}
+
+.field.choice {
+  flex: none;
+  width: var(--choice-width);
+  font-family: var(--face-display);
+  font-size: var(--size-control-small);
+  letter-spacing: var(--track-control);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+select.field.choice {
+  appearance: none;
+  text-align-last: center;
+}
+
+.field.minutes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.minutes-input {
+  width: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ink);
+  font-size: var(--size-control-small);
+  letter-spacing: var(--track-control);
+  text-align: right;
+}
+
+.settings .problem {
+  margin: 4px 0 0;
+}
+
+.kept {
+  margin-top: auto;
+  padding-top: 12px;
+}

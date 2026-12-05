@@ -51,7 +51,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         continue
       }
       const note = join(folder, noteName)
-      const { data } = await readNote(note, problems)
+      const { data, fingerprint } = await readNote(note, problems)
       const status = text(data.status)
       if (!OUTSTANDING.includes(status)) continue
       matters.push({
@@ -62,6 +62,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         why: null,
         due: asDate(data.due),
         lastSaid: null,
+        fingerprint,
         facts: {
           collection,
           status,
