@@ -31,8 +31,9 @@ import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, versionAtLeast, SCRINOTIA_LEAST } from './opening.js'
 
-// The window's least content size, at which no label runs onto a second line
-// even when every row carries its notes (see theme.css).
+// The window's least content size, at which no label runs onto a second line;
+// a row's notes, or an opened row's heading name, that would not fit are cut
+// short and given in full on pointing (see theme.css).
 const MIN_WIDTH = 1090
 const MIN_HEIGHT = 480
 
@@ -91,7 +92,7 @@ async function openById(category, id) {
   const row = readings?.latest()?.rows.find((r) => r.id === category)
   const matter = row?.reading?.matters.find((m) => m.id === id)
   if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
-  const plan = howToOpen(matter, { reading: row.reading, settings, scrinotia: await scrinotiaInstalled() })
+  const plan = howToOpen(matter, { scrinotia: await scrinotiaInstalled() })
   try {
     return await openMatter(plan, {
       openExternal: (url) => shell.openExternal(url),

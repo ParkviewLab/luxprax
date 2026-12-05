@@ -68,8 +68,10 @@ function renderRows() {
     item.dataset.id = row.id
     const label = el('span', 'row-label')
     label.append(el('span', 'row-name display', row.label))
-    for (const note of rowNotes(row)) label.append(el('span', 'small', note))
-    if (row.error) item.title = `Not read: ${row.error}`
+    const notes = rowNotes(row)
+    for (const note of notes) label.append(el('span', 'small', note))
+    const said = [row.error && `Not read: ${row.error}`, notes.length && `${row.label}: ${notes.join(', ')}`].filter(Boolean)
+    if (said.length) item.title = said.join('\n')
     const due = dueCell(row)
     const dueWrap = el('span', 'due-cell')
     dueWrap.append(el('span', `figure${due.marked ? ' marked' : ''}${due.muted ? ' muted' : ''}`, due.text))
@@ -103,7 +105,10 @@ function placePointer() {
 
 function heading(name, figure) {
   const head = el('div', 'heading')
-  head.append(el('span', 'heading-name display', name))
+  // A name too long for the column is cut short and given in full on pointing.
+  const label = el('span', 'heading-name display', name)
+  label.title = name
+  head.append(label)
   if (figure) head.append(figure)
   return head
 }
@@ -224,6 +229,15 @@ for (const control of document.querySelectorAll('.bar .control')) {
 }
 
 window.addEventListener('resize', placePointer)
+
+// The age of the Dashboard's answers is shown beside their rows (design
+// section 2), so the rows are drawn again each minute to keep it true between
+// readings; a row that had the keyboard keeps it.
+setInterval(() => {
+  const focused = document.activeElement?.closest?.('#rows [data-id]')?.dataset.id
+  renderRows()
+  if (focused) $('rows').querySelector(`[data-id="${focused}"]`)?.focus()
+}, 60 * 1000)
 
 api.onReading((reading) => {
   view.reading = reading

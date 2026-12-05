@@ -63,11 +63,18 @@ function matters(today) {
 export function fixtureReading(now) {
   const today = localDate(now)
   const all = matters(today)
+  // The two rows the Dashboard answers carry its time of gathering; merges
+  // not yet released, read partly through gh, are approximate as well.
+  const gatheredAt = new Date(now.getTime() - 4 * 60 * 1000).toISOString()
+  const github = {
+    pullRequests: { source: 'dashboard', gatheredAt },
+    unreleased: { source: 'dashboard', gatheredAt, approximate: true },
+  }
   const rows = CATEGORIES.map((c) => {
     if (c.id === 'issues') {
       return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading: null, due: null, outstanding: null, notCurrent: true, error: 'invented failure (fixture)' }
     }
-    const reading = { matters: all[c.id] ?? [], ...(c.id === 'plans' ? { unclassified: 3 } : {}) }
+    const reading = { matters: all[c.id] ?? [], ...(c.id === 'plans' ? { unclassified: 3 } : {}), ...github[c.id] }
     const due = c.canBeDue ? reading.matters.filter((m) => isDue(m, today)).length : null
     return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading, due, outstanding: reading.matters.length, notCurrent: false, error: null }
   })

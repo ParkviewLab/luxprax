@@ -39,11 +39,43 @@ export function outstandingCell(row) {
   return { text: String(row.outstanding), muted: false }
 }
 
-/** The notes that sit beside a row's name. */
-export function rowNotes(row) {
+/**
+ * How old a gathered answer is, shortly enough to sit beside a row's name:
+ * '<1 min old', '4 min old', '2 h old', '3 d old'. A time ahead of `now` (the
+ * Dashboard's clock running ahead of this machine's) counts as nought; null
+ * where the time is missing or cannot be read.
+ * @param {string|null|undefined} gatheredAt  ISO time
+ * @param {number} now                        milliseconds
+ */
+export function ageText(gatheredAt, now) {
+  const at = gatheredAt ? Date.parse(gatheredAt) : NaN
+  if (Number.isNaN(at)) return null
+  const minutes = Math.floor(Math.max(0, now - at) / 60000)
+  if (minutes < 1) return '<1 min old'
+  if (minutes < 60) return `${minutes} min old`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 48) return `${hours} h old`
+  return `${Math.floor(hours / 24)} d old`
+}
+
+/**
+ * The notes that sit beside a row's name, in the order in which they matter:
+ * the plans counted apart; that the row is not current; that gh's figure is
+ * approximate; and the age of the Dashboard's answer (design section 2).
+ * Where the column has no room the last are cut short first.
+ * @param {Object} row
+ * @param {number} [now]  milliseconds, against which the age is taken
+ */
+export function rowNotes(row, now = Date.now()) {
   const notes = []
-  if (row.reading?.unclassified > 0) notes.push(`+${row.reading.unclassified} unclassified`)
+  const reading = row.reading
+  if (reading?.unclassified > 0) notes.push(`+${reading.unclassified} unclassified`)
   if (row.notCurrent) notes.push('not current')
+  if (reading?.approximate) notes.push('approximate')
+  if (reading?.source === 'dashboard') {
+    const age = ageText(reading.gatheredAt, now)
+    if (age) notes.push(age)
+  }
   return notes
 }
 

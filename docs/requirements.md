@@ -110,7 +110,7 @@ The tool keeps no file of dates of its own.
 
 - In the display of requirement 4, six of the nine rows show an outstanding count only.
 - The fourth of a matter's five facts (requirement 1), when it is due for another look, applies to three kinds; for the other six it is always "none".
-- The answer "look again on a date" (requirement 2) can be given only to a matter of the three kinds. What can be said of a matter of the other six is yet to be settled.
+- The answer "look again on a date" (requirement 2) can be given only to a matter of the three kinds. What can be said of a matter of the other six is yet to be settled. (Settled by requirement 7: the other six take no answers in the tool; pointer added 4 December 2026.)
 - The entry shape of a tangent, the description note of a proposal, and the head of a plan each gain a `due` property; the first and the third are written down in the handbook's skills, which will need the property added.
 
 ## 7. For the six kinds without due dates, the tool shows and opens
@@ -132,7 +132,7 @@ Settled 28 November 2026 ("Yes, reads them itself").
 When it starts, when the owner brings it forward, and at a regular interval whilst it runs, the tool looks at each of the nine places and builds its rows from what it finds at that moment.
 
 - **Files on the machine:** the tangents, the proposals and ideas, the plans, the in-flight files, the runbooks.
-- **GitHub, through `gh`:** pull requests and issues. Merges not yet released are read from the repositories' own clones. (Altered 29 November 2026: for the ParkviewLab organisation these three are read from the Engineering Dashboard's endpoints where it can be reached, and through `gh` otherwise; see section 2 of [the design](design.md).)
+- **GitHub, through `gh`:** pull requests and issues. Merges not yet released are read from the repositories' own clones. (Altered 29 November 2026: for the ParkviewLab organisation these three are read from the Engineering Dashboard's endpoints where it can be reached, and through `gh` otherwise; see section 2 of [the design](design.md).) Altered 4 December 2026: issues are read through `gh` for both accounts (see [decisions.md](decisions.md)); merges not yet released are read from the Dashboard and `gh`, not from the clones (design section 2).
 - **The desktop app:** the reports of scheduled runs.
 - **Nothing is remembered between readings** but the last result, kept for speed and thrown away at the next reading.
 
@@ -169,7 +169,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 
 - Whether an unattended run can write there was tried on 29 November 2026 and it can (see "Found out before design").
 - Where the reports are kept was settled on 29 November 2026 ("Yes, as proposed"): in a book of their own, `Luxprax/Weekly checks`, one note for each run named by its date, all of them kept. Ground: a report is short and a year of them is 52 small notes; the run of them is the record of how the backlog moved; and they are kept apart from `Ideas/Luxprax` because that book is the proposal, which will one day be closed, whereas the reports go on.
-- Whether the runs of other scheduled tasks still count under category 7 of requirement 3 was settled on 29 November 2026 ("Yes, keep both"): the row counts the weekly check's reports, which are notes in the Library, and the runs of every other scheduled task, which are sessions in the desktop app. Ground: the draft rule for dated deferrals brings a deferred step back by a one-time scheduled task, so a run of such a task left unread is a matter of exactly the kind the tool exists to catch. Not yet known: whether the tool can read from outside the app that a run's session has been opened; if it cannot, such runs are shown for a fixed period after they finish.
+- Whether the runs of other scheduled tasks still count under category 7 of requirement 3 was settled on 29 November 2026 ("Yes, keep both"): the row counts the weekly check's reports, which are notes in the Library, and the runs of every other scheduled task, which are sessions in the desktop app. Ground: the draft rule for dated deferrals brings a deferred step back by a one-time scheduled task, so a run of such a task left unread is a matter of exactly the kind the tool exists to catch. Not yet known: whether the tool can read from outside the app that a run's session has been opened; if it cannot, such runs are shown for a fixed period after they finish. (Settled in section 2 of [the design](design.md), 29 November 2026: it can, from the app's own record of the session.)
 - Whether its findings are good enough to act on. An agent judging "already done" from the state of a repository will sometimes be wrong; that is why it reports and the owner decides, and it is to be measured in the first weeks.
 
 ## 10. A system notification, once, for a matter falling due and for a report arriving
@@ -196,7 +196,7 @@ The tool has a control that starts the check of requirement 9 at once, without w
 
 **Established since** (see "Found out before design"; the paragraph after this one is kept as first written). No way was found for a separate program to ask the app to run a scheduled task, so the tool starts Claude Code itself for one run with the task's own prompt, under a limit of time. The report goes to the Library as requirement 9 now says, so nothing is lost by the run's absence from the app's list.
 
-**To be established before design.** How the tool starts it. The desktop app can run a scheduled task at once ("Run now", and the same from a session); whether a separate program can ask the app to do so is not known. Failing that, the tool can start Claude Code itself for one run with the task's own prompt, in which case the report would not appear among the app's scheduled runs and would need to be shown by the tool in some other way, which touches requirement 9's arrangement for reports.
+**To be established before design.** How the tool starts it. The desktop app can run a scheduled task at once ("Run now", and the same from a session); whether a separate program can ask the app to do so is not known. Failing that, the tool can start Claude Code itself for one run with the task's own prompt, in which case the report would not appear among the app's scheduled runs and would need to be shown by the tool in some other way, which touches requirement 9's arrangement for reports. (Settled in section 7 of [the design](design.md); pointer added 4 December 2026.)
 
 ## 12. Agents read the tool's lists, and a list of what needs immediate attention is shared
 
@@ -222,6 +222,8 @@ Settled 28 November 2026, in the owner's words: "the read only as you said, but 
 - What an entry holds beyond the matter it points to: who added it, when, and why it needs attention now.
 - Whether a person may add something that is not among the nine kinds of matter.
 - How the list appears beside the nine rows of requirement 4.
+
+These are settled in section 5 of [the design](design.md) (pointer added 4 December 2026).
 - What "only a person can remove" rests on, since the list will be a file that an agent could edit.
 
 ## 13. The Spotlighted list is a note in the Library, shown by project
@@ -271,7 +273,7 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 
 **Ground.** Scrinotia is the owner's vault client and a requirement of every workstation, and the owner observed that it can open the repositories' folder as a vault and so show the Markdown files of every repository. The description note is where a proposal is entered, since it says what the proposal is and lists its pages. A merge not yet released has no file, and the comparison page is the nearest thing to the matter itself.
 
-**Altered 29 November 2026** ("Yes, amend them"), for two rows. A merge not yet released in a repository of the ParkviewLab organisation opens the lab's Engineering Dashboard and not GitHub's comparison page; for a repository the Dashboard does not cover, the comparison page stands. And a weekly check's report, now a note in the Library (requirement 9), opens in Scrinotia. New ground for the first: the Dashboard, to which the owner is adding endpoints for other programs, shows whether a repository is ready to release and what fails, which the comparison page does not. The particulars are in section 8 of [the design](design.md).
+**Altered 29 November 2026** ("Yes, amend them"), for two rows. A merge not yet released in a repository of the ParkviewLab organisation opens the lab's Engineering Dashboard and not GitHub's comparison page; for a repository the Dashboard does not cover, the comparison page stands. And a weekly check's report, now a note in the Library (requirement 9), opens in Scrinotia. New ground for the first: the Dashboard, to which the owner is adding endpoints for other programs, shows whether a repository is ready to release and what fails, which the comparison page does not. The particulars are in section 8 of [the design](design.md). Altered 4 December 2026: merges not yet released now open GitHub's comparison page for every repository (design section 8, amended 4 December 2026).
 
 **How it was reached.** The agent first proposed an editor for files in repositories and the owner's Markdown application for plans. The owner's observation about Scrinotia removed the editor; the owner's thought of moving the plans into the Library was ruled to be no part of this work.
 
@@ -280,6 +282,8 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 - Whether another program can ask Scrinotia to open a given note, at a given heading, in a given vault. If it cannot today, that is a requirement on Scrinotia arising from this tool.
 - Whether Scrinotia can open `~/dev/plans` as a vault.
 - Whether the Claude desktop app can be asked to show a given session. If it cannot, the tool shows the report's text itself and says which session it came from.
+
+These are settled in section 8 of [the design](design.md) (pointer added 4 December 2026).
 
 ## 15. An entry removed from the list leaves a dated trace, and the list is called "Spotlighted"
 
