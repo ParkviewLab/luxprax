@@ -15,7 +15,7 @@
 // so that the note is at every moment either wholly as it was or wholly as it
 // is to be; the hidden name begins with a dot, which every reader passes over.
 
-import { readFile, writeFile, rename, rm, stat } from 'node:fs/promises'
+import { readFile, writeFile, rename, rm, lstat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { Refusal } from './note-text.js'
 import { fingerprint } from '../readers/fingerprint.js'
@@ -23,6 +23,8 @@ import { fingerprint } from '../readers/fingerprint.js'
 export { fingerprint }
 
 export const NOT_UTF8 = 'The note is not plain UTF-8 text, so it cannot be changed without altering other lines.'
+
+export const SYMLINK = 'The note is a symbolic link, and replacing it would leave an ordinary file in its place, so nothing was written.'
 
 const CHANGED = 'The note has changed since Luxprax read it, so nothing was written. Look at it again once the row has been read afresh.'
 
@@ -52,7 +54,10 @@ export async function readExpecting(path, expected) {
  */
 export async function replaceExpecting(path, expected, text) {
   await readExpecting(path, expected)
-  const { mode } = await stat(path)
+  // A rename would put an ordinary file where a link stood.
+  const own = await lstat(path)
+  if (own.isSymbolicLink()) throw new Refusal(SYMLINK)
+  const { mode } = own
   const temp = join(dirname(path), `.${basename(path)}.luxprax-${process.pid}-${Date.now()}`)
   await writeFile(temp, text, { mode, flag: 'wx' })
   try {

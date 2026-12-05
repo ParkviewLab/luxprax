@@ -21,9 +21,9 @@
 //   Spotlighted column, and whilst one is there nothing is written, since
 //   writing to either copy would be choosing between them.
 
-import { readFileSync, readdirSync, writeFileSync, statSync, renameSync, rmSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, lstatSync, renameSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { NOT_UTF8 } from './writers/guarded.js'
+import { NOT_UTF8, SYMLINK } from './writers/guarded.js'
 import {
   readNoteText,
   matchEntries,
@@ -134,7 +134,9 @@ const refused = (message) => ({ ok: false, message })
 function write(path, was, change) {
   let temp = null
   try {
-    const { mode } = statSync(path)
+    const own = lstatSync(path)
+    if (own.isSymbolicLink()) return refused(SYMLINK)
+    const { mode } = own
     temp = join(dirname(path), `.${basename(path)}.luxprax-${process.pid}-${Date.now()}`)
     writeFileSync(temp, change, { mode, flag: 'wx' })
     const now = readBytes(path)

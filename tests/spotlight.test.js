@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync, statSync, readdirSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync, statSync, lstatSync, readdirSync, symlinkSync, renameSync } from 'node:fs'
 import { CATEGORIES } from '../src/main/readers/matter.js'
 import {
   notePath,
@@ -335,6 +335,19 @@ describe('the note as a file', () => {
     const removed = removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version })
     expect(removed).toEqual({ ok: false, message: NOT_UTF8 })
     expect(readFileSync(path).equals(bytes)).toBe(true)
+  })
+
+  it('refuses to write a note that is a symbolic link, leaving link and target as they were', () => {
+    const target = join(dir, 'Luxprax', 'elsewhere.md')
+    renameSync(path, target)
+    symlinkSync(target, path)
+    const { version, groups } = spotlightState(path, reading([]), fctx())
+    const r = removeEntry(path, { index: groups[0].entries[0].index, by: 'Gary', date: '2026-12-04', version })
+    expect(r.ok).toBe(false)
+    expect(r.message).toMatch(/symbolic link/)
+    expect(lstatSync(path).isSymbolicLink()).toBe(true)
+    expect(readFileSync(target, 'utf-8')).toBe(text())
+    expect(readdirSync(join(dir, 'Luxprax')).sort()).toEqual(['Spotlighted.md', 'elsewhere.md'])
   })
 
   it('says so when Syncthing leaves a conflict copy, and writes to neither', () => {
