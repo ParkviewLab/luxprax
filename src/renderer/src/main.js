@@ -214,12 +214,22 @@ function renderOpened(right, row) {
   right.append(foot)
 }
 
+// What the right column last showed: an opened category's id, or '' for
+// Spotlighted. A redraw of the same list (a new reading, as on coming back to
+// the window) keeps how far it was scrolled; another list starts at its top.
+let drawn = null
+
 function renderRight() {
   const right = $('right')
-  right.replaceChildren()
   const row = view.opened && rows().find((r) => r.id === view.opened)
+  const showing = row ? row.id : ''
+  const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
+  right.replaceChildren()
   if (row) renderOpened(right, row)
   else renderSpotlighted(right)
+  drawn = showing
+  const body = right.querySelector('.right-body')
+  if (body && top) body.scrollTop = top
 }
 
 function render() {
