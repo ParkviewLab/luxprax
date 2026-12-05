@@ -133,6 +133,8 @@ Settled 28 November 2026 ("Yes, show and open").
 
 For a tangent, a proposal or a plan, the tool shows the matter and takes one of the four answers, writing it back to the note. For in-flight ideas, runbooks' open items, pull requests, reports of scheduled runs, issues and merges not yet released, the tool lists the outstanding matters of each kind, with what each is and where it lives, and opening one goes to it: the file at its line, the pull request or issue in the browser, the session of the report, the repository with the unreleased work. The answer is given there, by the means that place already has. The tool writes nothing to these.
 
+*Altered 5 December 2026: the first sentence above is overtaken. For a tangent, a proposal or a near-term plan the tool takes no answer and writes none back; it shows the matter's state in its kind's own terms, opens it in its home, and sets only its reassessment date (requirement 2, altered the same day).*
+
 When the matter is dealt with where it lives (the pull request merged, the issue closed, the release made, the entry removed), it is no longer outstanding and the row's figure falls at the next reading, with nothing told to the tool.
 
 **Ground.** Each of those places has its own proper way of being answered, and the tool repeating it would be a second and worse way of doing the same thing. Writing to a repository from the tool would go round the pull request the handbook requires. And it keeps the tool small: for three kinds it is where the owner decides, and for six it is where the owner sees.
