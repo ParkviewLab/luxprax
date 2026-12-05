@@ -25,7 +25,7 @@ npm run build:dist     # installers -> dist/
 
 ## Releasing
 
-Releases are tag-driven, as the ParkviewLab handbook's `releases.md` describes: a `v*` tag on `main` builds the macOS and Linux installers and attaches them to a GitHub Release. No Windows installer is built, though the handbook prescribes one for an Electron application: Luxprax is made for the machines of the ParkviewLab development lab, none of which runs Windows, and the difference is recorded in [`docs/decisions.md`](docs/decisions.md).
+Releases are tag-driven, as the ParkviewLab handbook's `releases.md` describes: a `v*` tag on `main` builds the macOS and Linux installers and attaches them to a GitHub Release. No Windows installer is built: Luxprax is made for the machines of the ParkviewLab development lab, none of which runs Windows, and the decision is recorded in [`docs/decisions.md`](docs/decisions.md).
 
 Luxprax is licensed under AGPL-3.0-or-later, and a commercial licence is available; see [`LICENSING.md`](LICENSING.md). The name Luxprax and its icon identify this project and are not covered by that licence.
 
