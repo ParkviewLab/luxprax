@@ -1,0 +1,228 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The window (design section 4): the bar, Everything with its nine rows, and
+// at the right either Spotlighted or the opened row's matters. It only shows;
+// the readings come from the main process through the preload, and nothing
+// here writes. Opening a matter in its place comes later (plan step 6), as do
+// the answers, spotlighting and the settings (0.2.0) and the check (0.4.0).
+
+import { CATEGORIES } from '../../main/readers/matter.js'
+import {
+  dueCell,
+  outstandingCell,
+  rowNotes,
+  totalCell,
+  openedMatters,
+  openedHeadingCell,
+  factLine,
+  projectOf,
+  lastSaidText,
+  whyText,
+  whereText,
+} from './format.js'
+
+const api = window.luxprax
+const $ = (id) => document.getElementById(id)
+
+const view = {
+  reading: null, // { rows, totalDue, today, home } from the main process
+  opened: null, // the id of the opened category, or null for Spotlighted
+  showRest: false, // the opened row's matters not due or undated are shown
+}
+
+/** An element with its classes and its text; text is never parsed as HTML. */
+function el(tag, className, text) {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  if (text != null) node.textContent = text
+  return node
+}
+
+/** The rows to draw: the reading's, or the nine categories not yet read. */
+function rows() {
+  if (view.reading) return view.reading.rows
+  return CATEGORIES.map((c) => ({ ...c, reading: null, due: null, outstanding: null, notCurrent: false, error: null }))
+}
+
+function renderTotal() {
+  const total = $('total')
+  if (!view.reading) {
+    total.textContent = ''
+    total.className = 'total block display'
+    return
+  }
+  const cell = totalCell(view.reading.totalDue, view.reading.rows)
+  total.textContent = cell.text
+  total.className = `total block display${cell.marked ? ' marked' : ''}`
+}
+
+function renderRows() {
+  const list = $('rows')
+  list.replaceChildren()
+  for (const row of rows()) {
+    const item = el('div', `row row-grid${row.id === view.opened ? ' opened' : ''}`)
+    item.setAttribute('role', 'listitem')
+    item.tabIndex = 0
+    item.dataset.id = row.id
+    const label = el('span', 'row-label')
+    label.append(el('span', 'row-name display', row.label))
+    for (const note of rowNotes(row)) label.append(el('span', 'small', note))
+    if (row.error) item.title = `Not read: ${row.error}`
+    const due = dueCell(row)
+    const dueWrap = el('span', 'due-cell')
+    dueWrap.append(el('span', `figure${due.marked ? ' marked' : ''}${due.muted ? ' muted' : ''}`, due.text))
+    const out = outstandingCell(row)
+    item.append(label, dueWrap, el('span', `figure${out.muted ? ' muted' : ''}`, out.text))
+    item.addEventListener('click', () => open(row.id))
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        open(row.id)
+      }
+    })
+    list.append(item)
+  }
+  placePointer()
+}
+
+/** The pointer on the rule between the columns, level with the opened row. */
+function placePointer() {
+  const pointer = $('pointer')
+  const row = view.opened && $('rows').querySelector(`[data-id="${view.opened}"]`)
+  if (!row) {
+    pointer.hidden = true
+    return
+  }
+  const divider = pointer.parentElement.getBoundingClientRect()
+  const box = row.getBoundingClientRect()
+  pointer.hidden = false
+  pointer.style.top = `${box.top - divider.top + box.height / 2 - pointer.offsetHeight / 2}px`
+}
+
+function heading(name, figure) {
+  const head = el('div', 'heading')
+  head.append(el('span', 'heading-name display', name))
+  if (figure) head.append(figure)
+  return head
+}
+
+function renderSpotlighted(right) {
+  // The Spotlighted list comes in 0.2.0 (plan step 9).
+  right.append(heading('Spotlighted', el('span', 'heading-figure display', '')))
+  const body = el('div', 'right-body')
+  body.append(el('p', 'none-yet small', 'none yet'))
+  right.append(body)
+}
+
+function factPair(label, value) {
+  const pair = el('div', 'fact-pair')
+  pair.append(el('span', 'small', label), el('span', 'value', value))
+  return pair
+}
+
+/** One matter, with its facts. Its answers and spotlighting come in 0.2.0. */
+function matterItem(m, row) {
+  const { today, home } = view.reading
+  const item = el('article', 'matter')
+  const title = el('div', 'title', m.what)
+  title.title = m.what
+  item.append(title)
+  const facts = el('div', 'facts')
+  const project = projectOf(m)
+  if (project) facts.append(el('span', 'project block display', project))
+  const line = factLine(m, today)
+  if (line) {
+    const span = el('span', null, line)
+    span.title = line
+    facts.append(span)
+  }
+  if (facts.childElementCount) item.append(facts)
+  if (row.canBeDue) {
+    item.append(factPair('Waits because', whyText(m.why)), factPair('Last said', lastSaidText(m.lastSaid)))
+  } else {
+    const where = whereText(m.where, home)
+    if (where) item.append(factPair('Where', where))
+  }
+  return item
+}
+
+function renderOpened(right, row) {
+  const cell = openedHeadingCell(row)
+  right.append(heading(row.label, el('span', `total opened-figure block display${cell.marked ? ' marked' : ''}`, cell.text)))
+  const body = el('div', 'right-body')
+  const problems = [row.error && `Not read: ${row.error}`, ...(row.reading?.problems ?? [])].filter(Boolean)
+  if (row.notCurrent && !problems.length) problems.push('Not current: part of this could not be read.')
+  for (const p of problems) body.append(el('p', 'problem', p))
+  if (!row.reading) {
+    if (!row.error) body.append(el('p', 'none-yet small', 'not read yet'))
+  } else {
+    const { due, rest } = openedMatters(row, view.reading.today)
+    for (const m of due) body.append(matterItem(m, row))
+    if (row.canBeDue) {
+      if (rest.length) {
+        const line = el('div', 'count-line')
+        line.append(el('span', 'display', `${rest.length} not due or undated`))
+        const toggle = el('button', 'control small-control', view.showRest ? 'Hide them' : 'Show them')
+        toggle.type = 'button'
+        toggle.addEventListener('click', () => {
+          view.showRest = !view.showRest
+          render()
+        })
+        line.append(toggle)
+        body.append(line)
+        if (view.showRest) for (const m of rest) body.append(matterItem(m, row))
+      }
+    } else {
+      for (const m of rest) body.append(matterItem(m, row))
+    }
+    if (!due.length && !rest.length) body.append(el('p', 'none-yet small', 'none outstanding'))
+  }
+  right.append(body)
+  const foot = el('div', 'foot')
+  const back = el('button', 'foot-link', '← Spotlighted')
+  back.type = 'button'
+  back.addEventListener('click', () => open(null))
+  foot.append(back, el('span', 'heading-figure display', ''))
+  right.append(foot)
+}
+
+function renderRight() {
+  const right = $('right')
+  right.replaceChildren()
+  const row = view.opened && rows().find((r) => r.id === view.opened)
+  if (row) renderOpened(right, row)
+  else renderSpotlighted(right)
+}
+
+function render() {
+  renderTotal()
+  renderRows()
+  renderRight()
+}
+
+function open(id) {
+  if (id !== view.opened) view.showRest = false
+  view.opened = id
+  render()
+}
+
+// The two controls of the bar are drawn and do nothing until their releases;
+// their titles say which.
+for (const control of document.querySelectorAll('.bar .control')) {
+  control.addEventListener('click', (e) => e.preventDefault())
+}
+
+window.addEventListener('resize', placePointer)
+
+api.onReading((reading) => {
+  view.reading = reading
+  render()
+})
+
+render()
+Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {
+  if (reading && !view.reading) view.reading = reading
+  if (openAtStart) view.opened = openAtStart
+  render()
+})

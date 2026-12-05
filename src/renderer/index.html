@@ -11,5 +11,34 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <title>Luxprax</title>
     <link rel="stylesheet" href="/src/theme.css" />
   </head>
-  <body></body>
+  <body>
+    <div class="window">
+      <header class="bar">
+        <div class="name display">Luxprax</div>
+        <span class="bar-space"></span>
+        <!-- The date of the last report, which opens it: from 0.4.0. -->
+        <span id="last-report" class="last-report small"></span>
+        <button type="button" class="control" aria-disabled="true" title="from 0.4.0">Run the check now</button>
+        <button type="button" class="control" aria-disabled="true" title="from 0.2.0">Settings</button>
+      </header>
+      <div class="bar-rule"></div>
+      <div class="columns">
+        <section class="everything" aria-labelledby="everything-name">
+          <div class="heading">
+            <span id="everything-name" class="heading-name display">Everything</span>
+            <span id="total" class="total block display"></span>
+          </div>
+          <div class="column-heads row-grid">
+            <span></span>
+            <span class="small">Due</span>
+            <span class="small">Outstanding</span>
+          </div>
+          <div id="rows" role="list"></div>
+        </section>
+        <div class="divider"><span id="pointer" class="pointer" hidden></span></div>
+        <section id="right" class="right" aria-live="polite"></section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
