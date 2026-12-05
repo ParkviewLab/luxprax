@@ -1,0 +1,328 @@
+<!--
+SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
+# Luxprax: design
+
+The design of Luxprax, begun on 29 November 2026 on the owner's word ("Yes, begin design"). It follows from [the requirements](requirements.md) and from "Found out before design" (in the Library's `Ideas/Luxprax/`). It is put to the owner a section at a time; each section says whether it is proposed or approved, and an approved section carries its date and ground. Nothing here is built, and a plan for the build is written only after the whole design is approved.
+
+Altered 4 December 2026: the build began on 4 December 2026, by a plan written after the whole design was approved, so the sentence above no longer holds.
+
+**All eight sections were approved by the owner on 29 November 2026.** What remains open, none of it a decision about what Luxprax does:
+
+- The opened row and the settings were drawn in the approved look and approved on 30 November 2026; the menu-bar figure was settled on 4 December 2026 ("let's go with this for now"). The owner expects to adjust the look.
+- The Claude app's link is untried on Ubuntu; section 8 states what Luxprax does if it fails there.
+- The port of the server for agents is fixed when Luxprax is built.
+
+## 1. What Luxprax is built with
+
+Approved by the owner on 29 November 2026 ("Yes, Electron").
+
+- **Electron, with electron-vite and electron-builder,** in plain JavaScript, with vitest for tests and eslint for checks. Scrinotia and garnet-scoping are both built so (read in their `package.json` on the day).
+- **No interface framework.** The display is nine rows, two lists and a few controls; it is written directly, as Scrinotia's is.
+- **One copy, kept running.** A second launch brings the running copy forward, by the single-instance arrangement Scrinotia gained in 0.27.0. Starting at login is offered and is off until turned on.
+- **A repository of its own,** `ParkviewLab/luxprax`, in the handbook's layout, with the handbook's checks and the legal-notices scripts the two sister applications already carry.
+- **Packaged for macOS and Ubuntu** as those two are, which is requirement 16.
+- **It reaches the network only through `gh` and the Engineering Dashboard,** for pull requests, issues and unreleased merges; everything else it reads is a file on the machine. (Corrected 4 December 2026: the Dashboard, read over HTTP since 29 November, was not named here.)
+
+**Ground.** Two of the owner's applications already build, package and release on both systems with exactly these means, so the build, the checks and the release procedure are known and need not be worked out again; what Luxprax must do (read files, run `gh` and `git`, show a small window, post a system notification, open a link, serve agents on the same machine) is all within what those applications already do.
+
+**Set aside** (for section 1).
+
+- Tauri with Rust: a smaller program, but a second way of building desktop applications to keep up beside the first.
+- A panel inside the Claude desktop app: it would vanish when that app is closed, and requirement 16 settles a separate application.
+- A program without a window, living only in the menu bar: requirement 4 asks for rows that are always visible, and a menu bar shows a number at most. A menu-bar figure beside the window is left for the section on the display.
+
+## 2. How each of the nine places is read
+
+Approved by the owner on 29 November 2026 ("Yes, approved"), as amended to refer to the settings of section 3.
+
+Luxprax reads when it starts, when it is brought forward, and every fifteen minutes whilst it runs (requirement 8). Each category has a reader, a small piece of the program that returns that category's matters and nothing else, so that one can be corrected without touching the others. Each matter a reader returns carries the five facts of requirement 1 so far as its home states them.
+
+**Amended 4 December 2026, in building the window:** a read for Luxprax being brought forward is made only when two minutes or more have passed since the last read began; the read at start and the read every fifteen minutes are unchanged. Ground: three of the nine readers (pull requests, issues and unreleased merges) may call `gh`, which counts against GitHub's rate limits, and switching back to the window several times a minute would otherwise read everything each time; two minutes keeps a figure seen on coming back at most that old.
+
+| Category | Read from | One matter is | Outstanding when | Can be due |
+|---|---|---|---|---|
+| Tangents | the notes in the Library's `Tangents/Discovered Tangents` | one note | the note is in that folder | yes, by `due` |
+| In-flight ideas | `docs/in-flight_ideas.md` and `docs/*_ideas.md` in each repository's `main` worktree | one heading at the file's entry level | the heading is present | no |
+| Plans | the head of each Markdown file in `~/dev/plans`; and the description note of each book in the Library's `Near-term Plans` (added 4 December 2026, requirement 21) | one file whose `kind` is `plan`; or one book whose description note has `form: "Plan"` (altered 4 December 2026) | for a file, `status` is anything but `complete` or `withdrawn`, a status outside the rule being named among the reading's problems (altered 4 December 2026; first, `status` is `awaiting go-ahead`, `in execution`, `waiting` or `unknown`), a file with no head being counted apart, as unclassified; for a book, `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
+| Proposals and ideas | the description note of each folder in the Library's `Proposals` and `Ideas` | one folder | `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
+| Runbooks' open items | the "Open items" section of each runbook in Development-Lab's `main` worktree | one item of that section's list | the item is present | no |
+| Pull requests | the Dashboard's endpoint for ParkviewLab; `gh` for the owner's own account, and for ParkviewLab when the Dashboard cannot be reached | one pull request | it is open | no |
+| Reports of scheduled runs | the notes in the Library's `Luxprax/Weekly checks`; and the Claude app's records of sessions started by a scheduled task | one report, or one run | not yet opened by the owner | no |
+| Issues | `gh`, for both accounts | one issue | it is open | no |
+| Merges not yet released | the Dashboard's endpoint for ParkviewLab; `gh` otherwise, as for pull requests | one repository | by the Dashboard's rule: merged pull requests no release carries, back-merges left out | no |
+
+**Particulars.**
+
+- **Which repositories.** Every repository laid out as the handbook says in any of the folders listed in the settings (section 3); the list begins with `~/dev/github/ParkviewLab` and `~/dev/github/garycoding`.
+- **The Library, the plans folder, the repository holding the runbooks and the GitHub accounts** named in the table are likewise settings, with the values the table gives as their first.
+- **The entry level of an in-flight file** is the shallowest heading level below the file's title that occurs more than once. This is the rule requirement 19 left to design.
+- **"The owner's repositories", for `gh`,** are those of the owner's own account and of the ParkviewLab organization. Offline, or where `gh` fails, the three rows (pull requests, issues and merges not yet released) show their last figures, marked as not current; where only part of a read fails, as when one account is read and the other is not, the row shows the partial figure, marked as not current. (Altered 4 December 2026: "the two rows", and the partial failure unstated.)
+- **The Engineering Dashboard is asked first** for pull requests and unreleased merges (amended 29 November 2026, "Yes, amend them", after the owner began adding endpoints to it for other programs). Its answers state when they were gathered, and Luxprax shows that age. Its scope is the ParkviewLab organisation alone, by the owner's ruling in that work, so the owner's own account is read through `gh`; and when the Dashboard cannot be reached, `gh` reads ParkviewLab as well and the figure is marked as not from the Dashboard. The endpoints were released in hazel-tracking 0.2.0 and deployed to trixie on 29 November 2026; their authority is `docs/endpoints.md` in ParkviewLab/hazel-tracking, and what follows was confirmed against the running service the same day by the agent in the Luxprax session. Altered 4 December 2026: issues are read through `gh` for both accounts, because the Dashboard gives open issues only as a count for each repository (the owner: "Through gh").
+  - **Pull requests:** `GET <the Dashboard's address>/api/v1/pull-requests`, gathered afresh on every request. `pull_requests` is a fact whose value is the list of open pull requests into the integration trunks, back-merges left out, each with its repository, number, title, address and status.
+  - **Unreleased merges:** `GET <the Dashboard's address>/api/v1/repositories`, shared for up to 300 seconds whilst the last full gather was wholly successful, and otherwise gathered afresh, which takes 6 to 15 seconds. For each repository, `unreleased.pull_requests` gives the merged pull requests no release carries; a repository is a matter under "merges not yet released" when that value is above nought.
+  - **Every fact has one of three forms:** `{"state": "gathered", "value": …}`; `{"state": "not_gathered"}`, which Luxprax shows as "not current" and never as nought; or `null`, where the fact does not apply.
+  - **Every answer carries** `gathered_at`, `age_seconds` and `problems`. The service answers 200 for any answer, a partial one included, and 503 only where the gather itself failed, in which case Luxprax falls back to `gh`.
+  - **Luxprax allows these requests 20 seconds,** since a fresh gather may take 15.
+- **Merges not yet released are no longer read from the clones,** as first approved. A clone that is behind its remote would have given a figure different from the Dashboard's for the same repository, and the Dashboard's would have been the true one. Where `gh` is the source, Luxprax applies the Dashboard's written rule as nearly as `gh` allows and says that the figure is approximate.
+- **Whether a weekly report has been opened** is a property in the report's own note, written when the owner opens it through Luxprax.
+- **Whether a run of another scheduled task has been opened** is read from the Claude app's own record of the session, which holds the task's name, when the run last did anything, and when the session was last looked at; a run looked at after it finished counts as opened. This was found in the app's files on the owner's Mac on the day and answers the question requirement 9 left open. It is the app's private record, which may change without notice; should it stop being readable, such runs are shown for fourteen days after they finish.
+
+**Ground.** One reader for each category keeps a fault in one from hiding the rest, and makes each rule of counting a thing that can be read in one place and tested by itself. Every rule in the table is one already settled in the requirements; the particulars are the choices of means the requirements left open.
+
+**Not read by Luxprax:** anything that needs judgement (whether a plan's step was quietly done, whether a tangent is overtaken). That is the weekly check's, in its own section.
+
+## 3. Settings
+
+Approved by the owner on 29 November 2026 ("Yes, write it in"), after the owner proposed that the folders holding repositories be a list kept in Luxprax's settings and asked what else belonged there.
+
+A thing is a setting only if it differs from one machine to another, or is a preference the requirements or the design give the owner. There are ten.
+
+| Setting | First value |
+|---|---|
+| Folders that contain repositories, a list to which folders are added and from which they are removed | `~/dev/github/ParkviewLab`, `~/dev/github/garycoding` |
+| The Library's folder | `$PARKVIEWLAB_LIBRARY` if set, otherwise `~/dev/ObsidianVaults/LibraryVault` |
+| The plans folder | `~/dev/plans` |
+| The repository holding the runbooks | Development-Lab |
+| GitHub accounts read through `gh` | the owner's own account, and ParkviewLab |
+| Notifications: a matter falling due; a report arriving (requirement 10) | each off |
+| Start at login | off |
+| The Engineering Dashboard's address (added 29 November 2026) | `http://trixie.local:35850` |
+| Stay above other windows (added 29 November 2026, "Yes, a setting") | off |
+| The weekly check's model, and the limit of time for a run started by the button | Sonnet; the limit to be fixed when the check's section is written |
+
+**Where they are kept.** In a file on each machine, in the place the operating system gives an application for its settings, and not in the Library, since the paths differ from machine to machine. This is a store of settings and not of matters, so requirement 8 stands.
+
+**Deliberately not settings.**
+
+- How often Luxprax reads: fifteen minutes, fixed, until there is a reason to vary it.
+- The rules of counting: they are requirements, and a setting would let two machines disagree about what is outstanding.
+- Which program opens a matter: fixed by requirement 14.
+
+**Ground.** Every setting is a thing that can be wrong and must be looked after, so there are as few as the two machines' differences and the owner's settled preferences require.
+
+## 4. The display
+
+The arrangement of the window at rest was approved by the owner on 29 November 2026 ("Yes, keep Everything"). The parts marked below as not yet put to the owner await their word.
+
+One window in landscape, about twice as wide as it is tall, meant to be left open.
+
+```
+Luxprax                         last report 24 Nov  [ Run the check now ] [ Settings ]
+---------------------------------------------------------------------------------------
+Everything                        3 due | Spotlighted                                4
+                      due  outstanding  |   garnet-scoping
+Tangents                2          102  |     Operating-system notifications ...     x
+In-flight ideas         -           91  |     Sessions as tabs ...                   x
+Plans +52 unclassified  1           12  |   handbook
+Proposals and ideas     0           19  |     Whether the handling of tangents ...   x
+Runbooks' open items    -            7  |   no project
+Pull requests           -            2  |     Session notes kept by ...              x
+Reports of scheduled runs -          1  |
+Issues  not current     -           21  |
+Merges not yet released -            6  |
+```
+
+The figures and entries in the sketch are illustrations, not counts.
+
+- **One bar across the top:** the name at the left; at the right the date of the last report, which opens that report, the control "Run the check now", and the settings.
+- **Two columns beneath it,** each with a heading that carries its figure on the same line: "Everything" with the total due, and "Spotlighted" with its count.
+- **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current") sits beside the row's name on the same line.
+- **Spotlighted** holds the list, grouped by project in alphabetical order with the entries that have no project last, and scrolls by itself when it is longer than its space. Each entry has a control to remove it, which moves it to the dated record (requirement 15); nothing but that control removes one.
+- **No label runs onto a second line.** A title too long for its space is cut short with an ellipsis and shown in full when pointed at.
+- **Nothing that judges** (requirement 4): no colour for the size of a backlog, no trend, no target. A due figure above nought is marked, and that is the only emphasis; how it is marked is in "The look" below, which replaced the heavier type first written here.
+
+**How it was reached.** The agent first drew a tall, narrow window with the total at the top, the rows, the list beneath them and the controls at the foot. The owner judged it "terrible", cut the drawing into its four parts on the session's board and laid them out as above: the bar across the top, the rows at the left, the list at the right. At that width the first drawing had also let labels run onto two lines and a button's text out of its box. The owner then moved the total due onto the left column's heading line, to match the count on Spotlighted's. For that column's heading the owner had written "Everything" and asked whether a better word existed; the agent proposed "Waiting" and, asked whether it was really better, withdrew it.
+
+**Ground for "Everything".** Beside "Spotlighted" it states the relation between the two columns at a glance, the whole and what has been picked out of it; and it cannot be read as the program's own state, as "Waiting" could.
+
+### An opened row
+
+Approved by the owner on 29 November 2026 ("Yes, approved"), from a drawing placed on the session's board.
+
+![An opened row, draft 1](images/display-opened-row-draft-1.png)
+
+- **The Everything column stays where it is,** with the opened row marked. Selecting another row opens that one; the counts are never out of sight, as requirement 4 asks.
+- **The right column shows the opened category** in place of the Spotlighted list, under a heading that names the category and gives its figure.
+- **For tangents, proposals and plans** the matters due come first, most overdue first. Each has its title, three lines of facts (its project and dates; why it waits; what was last said of it), the four answers as buttons, and a control to spotlight it, which asks for the project name, prefilled where it can be. "Look again" asks for the date and the reason, and is also how a due date is first set or moved.
+- **A line beneath them gives the number not due or undated,** with a control that shows them, oldest first.
+- **For the other six kinds** the outstanding matters are listed, oldest first, each with what it is, where it lives and the control to spotlight it; they have no answers, as requirement 7 says.
+- **A line at the foot, "Spotlighted" with its count,** returns the right column to the list.
+
+**How it was reached.** The design first said that opening a row would replace both columns. Drawing it for the landscape window showed that the rows could stay, which keeps to requirement 4 and lets one category be left for another with one selection. Its cost, which the agent pointed out and the owner accepted: whilst a row is open the Spotlighted list is reduced to the one line at the foot.
+
+### The figure in the menu bar
+
+Approved by the owner on 29 November 2026 ("Yes, in the menu bar").
+
+In the menu bar on macOS and the top bar on Ubuntu, Luxprax shows its symbol, a radiant eye, always; whilst anything is due, the total due beside it. Selecting it brings the window forward. (Until 4 December 2026 this said that nothing at all was shown at nought; the symbol replaced that, so that Luxprax can always be reached from the bar.)
+
+**Ground.** The window will often be covered by other work, and this is the one figure that says whether anything needs the owner; showing no count when nothing is due, it adds no noise. Its cost: the two systems make this differently, so it is built and tried on each.
+
+### The look
+
+Approved by the owner on 29 November 2026 ("Yes, we can tweak it later"), from a drawing placed on the session's board. It is a first version and is expected to be adjusted.
+
+![The look, draft 2: the window at rest](images/display-look-draft-2.png)
+
+**Red removed, 4 December 2026,** on the owner's word on the board: "I do not like red", and of the total due, "This should not be red. It is not a critical state." Red stays in the palette, reserved for more critical states (the owner, 4 December 2026: "Red did not leave, it is reserved for more critical states"); which states those are is not yet settled, and none is so marked. Draft 1, with red on the total due, is superseded.
+
+The owner refused the agent's first recommendation (the dark base Scrinotia and garnet-scoping share, with an amber accent) and asked for the manner of the computer sequence in the film The Incredibles.
+
+- **What is taken is the manner:** a pale aqua ground; near-black wide capitals; dark slate label blocks with white lettering; thin rules; a warm yellow, `#F1B935`, for the total due; a red reserved for more critical states (until 4 December 2026 it marked the total due).
+- **Nothing of the film's own is taken:** none of its screens, figures, words or marks. A look in that style is the owner's to use; a copy of the film's artwork is not, and nothing in Luxprax is to be one.
+- **The typeface is Michroma,** the lab's own brand face, openly licensed and already used on the lab's sites and its Dashboard. It is a relative of the Eurostile Extended the film is reported to use, so the look and the lab's brand agree, and no typeface is bought.
+- **Titles of matters are in an ordinary sans,** since whole sentences in wide capitals are hard to read. Names of categories, headings, labels, figures and controls are in the wide face.
+- **What is due is marked by blocks:** the total due as ink lettering on a warm yellow block, `#F1B935`, chosen by the owner on 4 December 2026 ("This is the one") from steps between amber and yellow; each row's due figure above nought as white lettering on a black block. The total's block was red until 4 December 2026, then briefly black, which the owner judged did not stand out enough. This replaces "heavier type" as the one emphasis. It states a fact the owner set and judges nothing, so requirement 4 stands: there is still no colour for the size of a backlog, no trend and no target.
+- **Project names in the Spotlighted list** are slate label blocks.
+
+**Drawn in this manner on 30 November 2026, at the owner's request, and approved by the owner that day ("Yes, approved"):** the opened row and the settings.
+
+![An opened row in the approved look, draft 3](images/display-opened-row-draft-3.png)
+
+Draft 3 differs from the approved draft 2 only in having no red (4 December 2026).
+
+![The settings in the approved look, draft 1](images/display-settings-draft-1.png)
+
+Choices in these two drawings that were the agent's, put to the owner with the drawings and approved with them:
+
+- **The opened row is marked** by a paler band, a black bar at its left end and a pointer on the rule between the columns; and not by a colour.
+- **The opened category's due figure** is white on a black block, as a row's is.
+- **The settings take the place of both columns,** beneath the same bar, with the "Settings" control shown filled whilst they are open; selecting it again returns to the two columns.
+- **The ten settings are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
+- **A switch is a pair of cells, "Off" and "On",** the one in force filled.
+- **A change takes effect when it is made;** there is no control to save.
+
+**The menu-bar figure, settled by the owner on 4 December 2026 ("let's go with this for now"),** after a series of drawings on the session's board:
+
+![The menu-bar figure, final draft 2](images/display-menu-bar-final-draft-2.png)
+
+- **The symbol is an open eye with eight rays centred on its pupil** (draft T2): "see what's due", and the light of "lux". With nothing due it stands alone, in the bar's own colour, as macOS draws its menu-bar items.
+- **Whilst anything is due, one warm yellow block, `#F1B935`, holds the eye and the count,** both in ink, on a light bar and a dark one alike. The block is 20 points high in the bar's 24, so that the eye and its rays sit wholly inside it, centred (option C of [`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png), chosen by the owner on 4 December 2026: "this one.").
+- **The count is in a bold plain sans,** the system's own face (San Francisco on macOS), not Michroma, which is too wide to read at this size (the owner: "perhaps microma is not good for tiny text"). Above 99 it reads "99+".
+- **Colour in the menu bar is a deliberate departure** from the convention that its items are monochrome; the yellow is meant to be seen.
+
+**How it was reached.** A plain figure in a block (refused: "I do not like red", then wanting "some kind of symbol or icon, something memorable"); a beam, a light, an eye; the light and the eye combined, made rounder away from the Eye of Providence, then smiling, then opened; a magnifying lens with the figure inside, set aside as macOS's own sign for search; a corner frame with the figure inside, from a suggestion the owner brought from another assistant, in which Michroma proved too wide; and last the eye, with its pupil enlarged, its outline thinner and taller, and the count beside it on one yellow block. The drawings are in the Library's `attachments/Ideas/Luxprax/` as `display-menu-bar-*`.
+
+**The fit, settled 4 December 2026.** In final draft 2 the top and bottom rays reached past a 16-point block and the eye sat low; of five ways of fitting them ([`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png)), the owner chose a taller block with the eye unchanged and centred.
+
+**Covered elsewhere.** Selecting a matter opens it in its right place, as section 8 gives it. "Run the check now" shows that the check is running and cannot be pressed again until the run has finished or reached its limit of time (section 7).
+
+## 5. The Spotlighted note
+
+Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to requirements 12, 13 and 15.
+
+- **Where.** One note, `Luxprax/Spotlighted.md`, in the same collection of the Library as the book of weekly reports.
+- **Two sections.** "Spotlighted" holds the entries in force. "Removed" holds those taken off, newest first.
+- **One entry is one line,** a list item with its parts in a fixed order, so that a person can read and write it in Scrinotia and the program can read it without guessing:
+
+```
+- [[Operating-system notifications in garnet-scoping, beside speech]] · project: garnet-scoping · added 2026-11-29 by Gary · why: wanted before the tabs work
+- [pensa-grex#14](https://github.com/ParkviewLab/pensa-grex/issues/14) · project: pensa-grex · added 2026-11-30 by an agent (session "PensaForma spec") · why: blocks the importer
+```
+
+- **What names the matter** is the link at the head of the line: a link to the note, for a matter in the Library; the file's path with its heading, for a matter in a repository or in the plans folder; the address on GitHub, for a pull request, an issue or unreleased merges. Luxprax matches an entry to a matter by that link.
+- **"By"** is the owner's name where a person added it, and "an agent" with its session's title where an agent did.
+- **Removing** moves the line to "Removed" with the date put before it and "removed by" after. Only the control in Luxprax's window does this; the server gives agents a way to add and none to remove (requirement 12).
+- **An entry whose matter is no longer outstanding** (dealt with where it lives) stays in the list, marked as no longer outstanding, until a person removes it. Luxprax never removes an entry by itself.
+- **An entry Luxprax cannot match to any matter** (a line written by hand with a link it does not know) is shown as written, under its project, and opens its link.
+- **Writing.** Luxprax adds a line or moves one and changes nothing else in the note. Should Syncthing leave a conflict copy of the note, Luxprax says so in the Spotlighted column and does not choose between the copies.
+
+**Ground.** A line for each entry is the smallest form that carries the five things requirement 13 asks (the link, who, when, why and the project), can be corrected by hand, and keeps the trace requirement 15 asks without a second file. Adding lines and moving lines, and nothing else, is the kind of change least likely to collide between two machines.
+
+## 6. The server for agents
+
+Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to requirement 12.
+
+- **An MCP server inside the running application,** answering over HTTP on the machine itself and nowhere else, at a fixed port taken from the lab's range. PensaGrex and phonorheos, the lab's other desktop applications that serve agents, do exactly this (read in the owner's registrations on the day: `http://127.0.0.1:35899/mcp` and `http://127.0.0.1:35861/mcp`). The port is fixed when Luxprax is built, against the lab's record of ports in use.
+- **Registered once on each workstation** as the other servers are. When Luxprax is not running its tools are absent, which is the plain truth of the matter and is what happens with PensaGrex.
+- **Four tools, and no more.**
+
+| Tool | What it gives or does |
+|---|---|
+| `counts` | The nine rows: for each category, how many are due and how many outstanding, with a note where a figure is not current. |
+| `list_waiting` | The matters of one category, or of all, optionally only those due and optionally only those of a named project or repository; each with its five facts and the link that names it. |
+| `list_spotlighted` | The Spotlighted entries, optionally of one project. |
+| `spotlight` | Adds one entry: the matter's link as `list_waiting` gave it, the project, why, and the title of the session adding it. |
+
+- **What an agent cannot do through it:** remove a Spotlighted entry, give a matter any of the four answers, set or move a due date, or start the weekly check. There is no tool for any of these.
+- **Every answer is read at the moment of asking,** by the same readers the window uses (section 2), so the server and the window cannot disagree.
+- **The server's instructions to an agent** say three things: that what it reads may have changed the moment after and is to be read again before being relied on; that a waiting matter is a question for the owner and is not to be acted on silently; and that an entry is spotlighted because it bears on the work in hand, with the reason given, not to draw attention to the agent's own work.
+- **`spotlight` refuses** a link that names no outstanding matter, and an entry already in the list, saying which.
+
+**Ground.** The form follows the two applications that already serve agents on the owner's machines, so nothing new is asked of a workstation's set-up. Four tools are what requirement 12 names: reading the lists, reading the spotlight, and adding to it. Whatever a tool does not offer cannot be done by mistake, which is how "only a person removes" is kept without relying on an agent's obedience.
+
+**For the workstation runbook, not for this design:** Luxprax becomes one more application and one more MCP registration that a workstation needs. That belongs to the workstation plan's list of requirements and is to be raised with the session that holds it once Luxprax exists.
+
+## 7. The weekly check
+
+Approved by the owner on 29 November 2026, with the day and hour changed: "yes, but not on Monday at 08:30, do it on Friday at 18:00." It gives form to requirements 9 and 11, as requirement 9 was altered on 29 November.
+
+**How it is started.**
+
+- **By the timetable:** a scheduled task of the Claude desktop app, `luxprax-weekly-check`, on Friday at 18:00 (the owner's choice; the agent had proposed Monday at 08:30), its file carrying `model: sonnet` from the moment it is made (the lesson of the trial in "Found out before design").
+- **By the button:** Luxprax starts Claude Code for one run with the same task's prompt, the same model, the Library as its folder, and a limit of twenty minutes, after which Luxprax stops it and says so. The exact options that let such a run read freely and write only its report are fixed by a trial when it is built.
+- Either way the run is the same check and leaves the same kind of report in the same place.
+
+**What a run does, in order.**
+
+1. Reads the reports of the last eight runs in `Luxprax/Weekly checks`, for what each examined and what it could not settle.
+2. Asks Luxprax's server (section 6) for every waiting matter, so that the check and the window mean the same things by "a matter". If the server does not answer, the run writes a report saying only that, and stops.
+3. Chooses what to examine, in every category: each matter that is new or has changed since the last report; each matter the last report could not settle; and then the ten in that category that have gone longest unexamined.
+4. Examines each chosen matter against the world it concerns: the repository's history and state, the pull request or issue on GitHub, the service or machine a plan's step speaks of, the note itself. It reads only.
+5. Says one of four things of each (requirement 9): still as recorded; already done, with the evidence; overtaken, with what overtook it; cannot tell, with what would settle it.
+6. Writes its report, and nothing else. It gives no answer to any matter, sets no date and spotlights nothing.
+
+**The report.** One note for each run, `Luxprax/Weekly checks/<date>.md`, with a second run on the same day taking `<date> (2)`.
+
+- **Its head:** the date and time, the model, whether the timetable or the button started it, and `opened: false`, which Luxprax changes when the owner opens the report through it.
+- **"Not as recorded":** by category, each matter found already done or overtaken, with its link and the evidence in a line or two. This is the part the owner reads.
+- **"Could not tell":** each such matter with what would settle it.
+- **"Still as recorded":** a count for each category and no more.
+- **"Examined":** at the foot, the link of every matter examined in this run, by category. It is there for the next run to read and is not meant for the owner.
+
+**Ground.** The last eight reports give the check its memory with nothing kept by Luxprax (requirement 8). Asking the server for the matters keeps one definition of each category in one place, section 2's readers. The three rules of choosing keep to requirement 9, every category in every run, whilst bounding a run at what is new, what was left unsettled and ninety others; at that rate every matter of today's backlog is looked at within about three months, and the oldest first. A report that lists only what is not as recorded can be read in a minute.
+
+**To be learned in the first weeks, as requirement 9 says:** how often "already done" and "overtaken" are right. Until that is known the report is advice and the owner decides.
+
+**Fixed by this section:** the limit of time left open in section 3, twenty minutes.
+
+## 8. Notifications, and opening a matter
+
+Approved by the owner on 29 November 2026 ("Yes, approved"), as amended the same day for the Dashboard. It gives form to requirements 10 and 14.
+
+**Notifications.**
+
+- **Two kinds, each with its own switch, each off until turned on** (section 3): a matter has fallen due; a report has arrived.
+- **How "once" is kept without a store.** Luxprax compares each reading with the one before it, which is all it remembers (requirement 8). A matter that was not due at the last reading and is due at this one is announced; so is a report or a run that was not there at the last reading. What was already due or already there when Luxprax started is not announced; it is in the figures and in the menu bar.
+- **Several at one reading** make one notification that gives the number.
+- **Selecting a notification** brings the window forward with that matter's category opened, or opens the report.
+- **Nothing else is ever announced:** not a change in an outstanding count, not anything about the six kinds without due dates.
+
+**Opening a matter,** by its kind:
+
+| Kind | Opened with | Where it lands |
+|---|---|---|
+| Tangent | Scrinotia | the note |
+| Proposal or idea | Scrinotia | the folder's description note |
+| Plan | Scrinotia | the file, the plans folder being opened as a vault; for a book in `Near-term Plans`, its description note in the Library |
+| In-flight idea | Scrinotia | the file in the repository's `main` worktree, at the idea's heading, its words found and marked (amended 4 December 2026) |
+| Runbook's open item | Scrinotia | the runbook in the `main` worktree, at the item's own line (amended 4 December 2026 at the owner's wish: first at its "Open items" heading; Scrinotia goes to a heading in preference to a line, so the heading is no longer sent; its first sentence is now found and marked, amended again the same day) |
+| Weekly report | Scrinotia | the report's note |
+| Pull request, issue | the browser | its page on GitHub |
+| Merges not yet released | the browser | GitHub's comparison of `main` with `develop`, for every repository (amended 4 December 2026; until then the Engineering Dashboard, for a ParkviewLab repository read from it) |
+| Run of another scheduled task | the Claude desktop app | the run's session |
+
+- **Scrinotia is asked by its link,** `scrinotia://open?path=…` with `heading=…` or `line=…` where there is one, handed to the system (`open` on macOS, `xdg-open` on Ubuntu), as Scrinotia 0.27.0 provides; from Scrinotia 0.30.0, with `find=…` for a matter that is a place within a note. Where no Scrinotia of that version or later is installed, the file is handed to the system to open with whatever it uses for Markdown. On Ubuntu only whether a program takes the `scrinotia://` link is checked, not Scrinotia's version (altered 4 December 2026).
+- **The Claude app is asked by its link,** `claude://claude.ai/epitaxy/<session>`, tried on macOS on 29 November and found to show the session. On Ubuntu it is untried; should it fail there, Luxprax shows the run's own closing summary, which the app's record holds, and says which task it came from.
+- **A matter whose place has gone** (the file moved, the heading renamed) opens the file at its top, or its folder, and says what was not found.
+
+**Ground.** Comparing one reading with the next gives "once" for nothing and keeps requirement 8 whole; its cost is that a matter falling due whilst Luxprax is shut is never announced, only shown, which the menu-bar figure covers. The table is requirement 14 with the two means that have since been established.
+
+**Amended 29 November 2026** ("Yes, amend them"): unreleased merges in a ParkviewLab repository open the Dashboard, which shows whether the repository is ready to release and what fails. Pull requests and issues still open on GitHub, where they are answered. As read on the day the Dashboard is one address with three tabs, so it opens at its overview and not at the repository; landing on the repository would be a small addition to the Dashboard and is the owner's to ask for in that work.
+
+**Amended 4 December 2026,** on the owner's word ("yes, its own window, in 0.2.0"): merges not yet released open GitHub's comparison page for every repository, ParkviewLab's included, and not the Dashboard. Ground: the Dashboard's address opened in the browser reloads the Dashboard each time, which takes seconds, and cannot point at the repository's row. Decided for 0.2.0: Luxprax opens the Dashboard in a window of its own, created on first use and hidden rather than closed, so that later openings are immediate; it asks the page to select and mark the repository's row by a means the Dashboard provides (a change to hazel-tracking, to be made for 0.2.0); and the window is sandboxed and loads only the Dashboard's address from the settings.
+
+**Amended 4 December 2026,** on the owner's word that matters "should use the new scrinotia open-search as soon as it is available", and Scrinotia's owner's approval the same day of a text to find in its open link (Scrinotia 0.30.0, its requirement R2.11). For each kind whose matter is a place within a note, the link carries `find=` with the matter's words as they read on the page: for a runbook's open item, its first sentence, taken from the item's own Markdown by the reader (the date with which it may open included, since that too is on the page); for an in-flight idea, its heading. Scrinotia then opens the note's own Find with that text, marks every match and makes current the one nearest the line, or, with a heading, the first at or below it; the line and heading are sent as before, so that a text not found still leaves the note at the place. The words are sent without Markdown syntax (code spans keep their content, links their text; emphasis, strikethrough, highlight, comments, images, tags, escapes and a task box go; the sentence is sent whole, not shortened as the window shows it), because the preview's Find matches the rendered text exactly; a sentence with no syntax matches in the Source mode as well. Whole-note kinds (tangents, proposals, plans, books, weekly reports) send no `find`. On macOS, where the installed Scrinotia's version is read and is older than 0.30.0, no `find` is sent; where the version cannot be read, and on Ubuntu, where it is not, `find` is sent, an older Scrinotia ignoring a parameter it does not know. The Scrinotia installed on the day is older than 0.30.0, so until it is updated the link is as before. **Ground.** The line alone shows the place but not the matter in it; Find marks the words without Luxprax writing anything into the note. Its limit: the preview's Find does not join lines, so an item whose first sentence is wrapped across source lines is not found and opens at its line only, as before; the runbooks as read on the day keep each item on one line.

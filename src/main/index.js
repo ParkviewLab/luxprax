@@ -1,0 +1,176 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The main process: one window, and Luxprax running as one copy. The nine
+// places are read here, at start, when the window is brought forward and every
+// fifteen minutes (reading.js; a read for being brought forward waits two
+// minutes from the last), with the settings loaded from settings.json in
+// the application's own folder for its data; each reading goes to the window
+// over IPC through the preload. A matter is opened in its right place
+// (opening.js) when the window asks by its category and id alone, looked up
+// in the last reading. Nothing is written anywhere.
+//
+// For development only, and never in a packaged app:
+//   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
+//                              of the readers, so that rows with matters, and a
+//                              category that failed, can be seen.
+//   LUXPRAX_FIXTURE=<category> the same, with that category's row opened at
+//                              start (a CATEGORIES id, e.g. tangents).
+
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { homedir } from 'node:os'
+import appIcon from '../../build/icon.png?asset'
+import { readAll, realDeps } from './readers/index.js'
+import { buildMenu } from './menu.js'
+import { isAuxiliaryWindow } from './licences.js'
+import { CATEGORIES, localDate } from './readers/matter.js'
+import { defaultSettings, loadSettings } from './settings.js'
+import { createReadings } from './reading.js'
+import { fixtureReading } from './fixture.js'
+import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
+
+// The window's least content size, at which no label runs onto a second line;
+// a row's notes, or an opened row's heading name, that would not fit are cut
+// short and given in full on pointing (see theme.css).
+const MIN_WIDTH = 1090
+const MIN_HEIGHT = 480
+
+const fixture = !app.isPackaged ? process.env.LUXPRAX_FIXTURE || null : null
+const openAtStart = fixture && CATEGORIES.some((c) => c.id === fixture) ? fixture : null
+
+let settings = null
+let readings = null
+
+/** What the window is given: the rows, and the day and home they are read against. */
+function payload(result) {
+  return result && { ...result, today: localDate(new Date()), home: homedir() }
+}
+
+function startReading() {
+  const deps = realDeps()
+  settings = loadSettings(join(app.getPath('userData'), 'settings.json'), defaultSettings({ env: deps.env, home: deps.home }))
+  const read = fixture ? async () => fixtureReading(new Date()) : (last) => readAll(settings, deps, last)
+  readings = createReadings({
+    read,
+    onReading: (result) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reading', payload(result))
+    },
+    onError: (err) => console.error('Luxprax: a reading failed:', err),
+  })
+  ipcMain.handle('reading:get', () => payload(readings.latest()))
+  ipcMain.handle('reading:openAtStart', () => openAtStart)
+  ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
+  readings.start()
+}
+
+/**
+ * What the installed Scrinotia answers: the open link, and a text to find in
+ * it (opening.js, scrinotiaCan). On macOS its version is read from the
+ * application's Info.plist; on Linux only whether a program takes the link can
+ * be known, and that is taken as enough for both.
+ * @returns {Promise<{open: boolean, find: boolean}>}
+ */
+async function scrinotiaInstalled() {
+  const link = 'scrinotia://open'
+  const none = { open: false, find: false }
+  if (process.platform !== 'darwin') return app.getApplicationNameForProtocol(link) ? scrinotiaCan(null) : none
+  let path
+  try {
+    path = (await app.getApplicationInfoForProtocol(link)).path
+  } catch {
+    return none
+  }
+  let version = null
+  try {
+    version = plistVersion(readFileSync(join(path, 'Contents/Info.plist'), 'utf-8'))
+  } catch {
+    // An unreadable Info.plist leaves the version unknown.
+  }
+  return scrinotiaCan(version)
+}
+
+/** Opens the matter of that category and id as last read; says what could not be done. */
+async function openById(category, id) {
+  const row = readings?.latest()?.rows.find((r) => r.id === category)
+  const matter = row?.reading?.matters.find((m) => m.id === id)
+  if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
+  const can = await scrinotiaInstalled()
+  const plan = howToOpen(matter, { scrinotia: can.open, find: can.find })
+  try {
+    return await openMatter(plan, {
+      openExternal: (url) => shell.openExternal(url),
+      openPath: (path) => shell.openPath(path),
+      exists: (path) => existsSync(path),
+    })
+  } catch (err) {
+    return { opened: false, message: `It could not be opened: ${err?.message ?? err}` }
+  }
+}
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: MIN_WIDTH,
+    height: 520,
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
+    useContentSize: true,
+    title: 'Luxprax',
+    backgroundColor: '#bdd5d6', // the ground, --ground in theme.css
+    alwaysOnTop: !!settings?.stayAbove,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+    },
+    // Linux takes the window icon from here; macOS and Windows from the package.
+    ...(process.platform === 'linux' ? { icon: appIcon } : {}),
+  })
+  // No page may open windows of its own.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  // Brought forward: read again, unless a read began in the last two minutes.
+  win.on('focus', () => readings?.readOnFocus())
+  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
+  else win.loadFile(join(__dirname, '../renderer/index.html'))
+  return win
+}
+
+function focusWindow(win) {
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+}
+
+// Luxprax runs as one copy: a second launch brings the running copy's window
+// forward and quits.
+const gotLock = app.requestSingleInstanceLock()
+if (!gotLock) app.quit()
+let windowsReady = false
+
+app.on('second-instance', () => {
+  if (!windowsReady) return
+  focusWindow(BrowserWindow.getAllWindows().find((w) => !isAuxiliaryWindow(w)) ?? createWindow())
+})
+
+app.whenReady().then(() => {
+  if (!gotLock) return
+  // A packaged app carries its icon; running from source, the Dock shows it too.
+  if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
+  buildMenu()
+  startReading()
+  createWindow()
+  windowsReady = true
+  // macOS keeps the app running without windows; a click on its Dock icon
+  // opens the window again (the About and licences windows aside).
+  app.on('activate', () => {
+    if (!BrowserWindow.getAllWindows().some((w) => !isAuxiliaryWindow(w))) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('before-quit', () => readings?.stop())
