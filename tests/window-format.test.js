@@ -1,0 +1,116 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, it, expect } from 'vitest'
+import {
+  dueCell,
+  outstandingCell,
+  rowNotes,
+  totalCell,
+  dueText,
+  shortDate,
+  openedMatters,
+  openedHeadingCell,
+  factLine,
+  lastSaidText,
+  whereText,
+  oldestFirst,
+} from '../src/renderer/src/format.js'
+import { fixtureReading } from '../src/main/fixture.js'
+
+const row = (o) => ({ id: 'x', label: 'X', canBeDue: true, reading: { matters: [] }, due: 0, outstanding: 0, notCurrent: false, error: null, ...o })
+const matter = (o) => ({ category: 'x', id: o.what, what: 'm', where: null, why: null, due: null, lastSaid: null, facts: {}, ...o })
+
+describe('a row of Everything', () => {
+  it('shows a dash where the category cannot be due', () => {
+    expect(dueCell(row({ canBeDue: false, due: null }))).toEqual({ text: '–', marked: false, muted: true })
+  })
+  it('marks a due figure above nought, and not nought', () => {
+    expect(dueCell(row({ due: 2 })).marked).toBe(true)
+    expect(dueCell(row({ due: 0 }))).toEqual({ text: '0', marked: false, muted: false })
+  })
+  it("shows '?' for figures never read", () => {
+    expect(dueCell(row({ reading: null, due: null })).text).toBe('?')
+    expect(outstandingCell(row({ reading: null, outstanding: null })).text).toBe('?')
+  })
+  it('carries "+N unclassified" and "not current" beside the name', () => {
+    expect(rowNotes(row({ reading: { matters: [], unclassified: 52 }, notCurrent: true }))).toEqual(['+52 unclassified', 'not current'])
+    expect(rowNotes(row({ reading: { matters: [], unclassified: 0 } }))).toEqual([])
+  })
+  it('marks the total only above nought', () => {
+    expect(totalCell(3)).toEqual({ text: '3 due', marked: true })
+    expect(totalCell(0).marked).toBe(false)
+  })
+})
+
+describe('dates', () => {
+  it('says how far a due date lies from today', () => {
+    expect(shortDate('2026-11-22')).toBe('22 Nov')
+    expect(dueText('2026-11-22', '2026-11-29')).toBe('due 22 Nov, 7 days ago')
+    expect(dueText('2026-11-28', '2026-11-29')).toBe('due 28 Nov, 1 day ago')
+    expect(dueText('2026-11-29', '2026-11-29')).toBe('due 29 Nov, today')
+    expect(dueText('2026-12-04', '2026-11-29')).toBe('due 4 Dec, in 5 days')
+  })
+})
+
+describe('an opened row', () => {
+  const today = '2026-11-29'
+  const tangents = row({
+    reading: {
+      matters: [
+        matter({ what: 'later', due: '2026-12-10', facts: { discovered: '2026-10-01' } }),
+        matter({ what: 'today', due: '2026-11-29' }),
+        matter({ what: 'undated', facts: { discovered: '2026-09-01' } }),
+        matter({ what: 'overdue', due: '2026-11-22' }),
+      ],
+    },
+    due: 2,
+  })
+  it('lists the matters due most overdue first, and the rest oldest first', () => {
+    const { due, rest } = openedMatters(tangents, today)
+    expect(due.map((m) => m.what)).toEqual(['overdue', 'today'])
+    expect(rest.map((m) => m.what)).toEqual(['undated', 'later'])
+  })
+  it('lists every matter of a kind that cannot be due, oldest first, undated last', () => {
+    const issues = row({ canBeDue: false, reading: { matters: [matter({ what: 'none' }), matter({ what: 'new', facts: { opened: '2026-11-20' } }), matter({ what: 'old', facts: { opened: '2026-01-02' } })] } })
+    const { due, rest } = openedMatters(issues, today)
+    expect(due).toEqual([])
+    expect(rest.map((m) => m.what)).toEqual(['old', 'new', 'none'])
+  })
+  it('keeps the readers order among matters with no date', () => {
+    expect(oldestFirst([matter({ what: 'a' }), matter({ what: 'b' })]).map((m) => m.what)).toEqual(['a', 'b'])
+  })
+  it('heads the opened category with its due figure, or its outstanding one', () => {
+    expect(openedHeadingCell(row({ due: 2 }))).toEqual({ text: '2 due', marked: true })
+    expect(openedHeadingCell(row({ canBeDue: false, due: null, outstanding: 91 }))).toEqual({ text: '91', marked: false })
+  })
+})
+
+describe('a matter’s facts', () => {
+  it('gives its facts, the project apart, then its due date', () => {
+    const m = matter({ due: '2026-11-22', facts: { project: 'handbook', discovered: '2026-09-30' } })
+    expect(factLine(m, '2026-11-29')).toBe('discovered 30 Sep  ·  due 22 Nov, 7 days ago')
+  })
+  it('turns a fact’s name into words and leaves out empty facts', () => {
+    expect(factLine(matter({ facts: { gatheredAt: 'trixie', status: null } }), '2026-11-29')).toBe('gathered at trixie')
+  })
+  it('says what was last said', () => {
+    expect(lastSaidText(null)).toBe('nothing yet')
+    expect(lastSaidText({ answer: 'look again', date: '2026-11-08', reason: 'after the release' })).toBe('look again, 8 Nov, “after the release”')
+  })
+  it('says where it lives, shortly', () => {
+    expect(whereText({ kind: 'url', url: 'https://github.com/o/r/pull/7' }, '/Users/u')).toBe('github.com/o/r/pull/7')
+    expect(whereText({ kind: 'file', path: '/Users/u/dev/r/docs/in-flight_ideas.md', heading: 'An idea' }, '/Users/u')).toBe('~/dev/r/docs/in-flight_ideas.md › An idea')
+    expect(whereText({ kind: 'file', path: '/Users/uv/x.md', line: 3 }, '/Users/u')).toBe('/Users/uv/x.md:3')
+  })
+})
+
+describe('the development fixture', () => {
+  it('has nine rows, one failed and shown beside the other eight', () => {
+    const { rows, totalDue } = fixtureReading(new Date('2026-11-29T12:00:00'))
+    expect(rows).toHaveLength(9)
+    expect(rows.filter((r) => r.error)).toHaveLength(1)
+    expect(rows.filter((r) => r.reading)).toHaveLength(8)
+    expect(totalDue).toBe(3)
+  })
+})

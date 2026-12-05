@@ -3,6 +3,11 @@ SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 SPDX-License-Identifier: AGPL-3.0-or-later
 */
 
+/* The look (design section 4, "The look"), as one stylesheet of named values
+   taken from the approved drawings: display-look-draft-2 (the window at rest)
+   and display-opened-row-draft-3 (an opened row). An adjustment of the look is
+   a change to a value in :root. */
+
 /* Michroma, the display face, shipped with the app so that nothing is fetched
    from the network; see LICENSING.md. */
 @font-face {
@@ -14,15 +19,467 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 }
 
 :root {
-  --display: 'Michroma', system-ui, sans-serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif;
-  --background: #17181a;
+  /* Colours. Red is reserved for more critical states and none is so marked
+     yet (5 December 2026), so it is named here and used nowhere. */
+  --ground: #bdd5d6; /* the pale aqua ground */
+  --ink: #10181b; /* lettering, rules, outlines, a row's due block */
+  --slate: #2b3a41; /* the name block and project label blocks */
+  --mid: #33474d; /* facts beneath a matter's title */
+  --muted: #5d7479; /* small labels, dashes, notes */
+  --paper: #f4fbfb; /* lettering on a dark block */
+  --opened: #dcebec; /* the band behind the opened row */
+  --due: #f1b935; /* the total due's block, lettered in ink */
+  --reserved-critical: #c8281e; /* not used: reserved; display-look-draft-1's red */
+
+  /* Faces: the wide display face for names, headings, figures and controls;
+     an ordinary sans for titles of matters and for the small labels. */
+  --face-display: 'Michroma', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --face-text: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* Sizes, in the drawings' points. */
+  --size-name: 16px;
+  --size-heading: 17px;
+  --size-total: 12px;
+  --size-control: 9.5px;
+  --size-control-small: 8.5px;
+  --size-row-label: 10.5px;
+  --size-figure: 13px;
+  --size-column-head: 9px;
+  --size-note: 8.5px;
+  --size-bar-label: 10.5px;
+  --size-project: 8.5px;
+  --size-title: 13.5px;
+  --size-fact: 11.5px;
+  --size-fact-label: 8px;
+
+  /* Tracking. */
+  --track-name: 1px;
+  --track-heading: 1.5px;
+  --track-control: 1px;
+  --track-row-label: 0.8px;
+  --track-small: 1.5px;
+  --track-column-head: 2px;
+
+  /* Lines. */
+  --rule-heavy: 2px;
+  --rule-thin: 0.6px;
+  --rule-row: 0.5px;
+  --rule-row-opacity: 0.55;
+  --outline: 1.5px;
+
+  /* Geometry. */
+  --margin: 22px;
+  --margin-top: 18px;
+  --gutter: 22px; /* each side of the rule between the columns */
+  --name-width: 170px;
+  --name-height: 36px;
+  --control-height: 28px;
+  --control-pad: 30px;
+  --bar-gap: 12px;
+  --bar-rule-gap: 14px;
+  --column-top: 18px;
+  --heading-height: 28px;
+  --total-width: 104px;
+  --left-min: 426px; /* the Everything column at least as drawn; wider where a label needs it */
+  --due-width: 56px;
+  --outstanding-width: 112px;
+  --row-height: 33px;
+  --due-block-width: 34px;
+  --due-block-height: 22px;
+  --note-gap: 12px;
+  --opened-bar: 6px;
+  --opened-reach: 12px; /* how far the opened band reaches left of the rows */
+  --pointer: 10px;
+  --project-height: 20px;
+  --fact-label-width: 97px;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html,
 body {
   margin: 0;
   height: 100%;
-  background: var(--background);
-  font-family: var(--sans);
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--face-text);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  user-select: none;
+}
+
+/* No label runs onto a second line (design section 4). */
+.display,
+.small,
+button {
+  white-space: nowrap;
+}
+
+.display {
+  font-family: var(--face-display);
+  text-transform: uppercase;
+}
+
+.small {
+  font-family: var(--face-text);
+  font-size: var(--size-note);
+  font-weight: 500;
+  letter-spacing: var(--track-small);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--margin-top) var(--margin) var(--margin);
+}
+
+/* ---- the bar ---- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  flex: none;
+}
+
+.name {
+  width: var(--name-width);
+  height: var(--name-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--slate);
+  color: var(--paper);
+  font-size: var(--size-name);
+  letter-spacing: var(--track-name);
+}
+
+.bar-space {
+  flex: 1;
+}
+
+.last-report {
+  font-size: var(--size-bar-label);
+  margin-right: 4px;
+}
+
+.control {
+  height: var(--control-height);
+  padding: 0 var(--control-pad);
+  background: none;
+  border: var(--outline) solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--face-display);
+  font-size: var(--size-control);
+  letter-spacing: var(--track-control);
+  text-transform: uppercase;
+}
+
+.control.small-control {
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--size-control-small);
+}
+
+.control:not([aria-disabled='true']):hover {
+  background: var(--opened);
+}
+
+.bar-rule {
+  flex: none;
+  margin-top: var(--bar-rule-gap);
+  border-top: var(--rule-heavy) solid var(--ink);
+  border-bottom: var(--rule-thin) solid var(--ink);
+  height: calc(var(--rule-heavy) + 2px + var(--rule-thin));
+}
+
+/* ---- the two columns ---- */
+
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: var(--column-top);
+}
+
+.everything {
+  flex: none;
+  width: max-content;
+  min-width: var(--left-min);
+  margin-right: var(--gutter);
+}
+
+.divider {
+  flex: none;
+  width: 0;
+  border-left: var(--rule-thin) solid var(--ink);
+  position: relative;
+}
+
+.right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--gutter);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--heading-height);
+  flex: none;
+}
+
+.heading-name {
+  font-size: var(--size-heading);
+  letter-spacing: var(--track-heading);
+}
+
+.heading-figure {
+  font-size: var(--size-heading);
+}
+
+.block {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.total {
+  width: var(--total-width);
+  height: var(--heading-height);
+  font-size: var(--size-total);
+  letter-spacing: var(--track-name);
+}
+
+.total.marked {
+  background: var(--due);
+  color: var(--ink);
+}
+
+.opened-figure:not(.marked) {
+  width: auto;
+  font-size: var(--size-heading);
+}
+
+.opened-figure.marked {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---- Everything's rows ---- */
+
+.row-grid {
+  display: grid;
+  grid-template-columns: 1fr var(--due-width) var(--outstanding-width);
+  align-items: center;
+}
+
+.column-heads {
+  margin-top: 14px;
+  height: 18px;
+  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+}
+
+.column-heads span {
+  font-size: var(--size-column-head);
+  letter-spacing: var(--track-column-head);
+  text-align: right;
+  align-self: start;
+}
+
+.row {
+  position: relative;
+  height: var(--row-height);
+  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+}
+
+.row-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--note-gap);
+}
+
+.row-name {
+  font-size: var(--size-row-label);
+  letter-spacing: var(--track-row-label);
+}
+
+.figure {
+  font-family: var(--face-display);
+  font-size: var(--size-figure);
+  text-align: right;
+}
+
+.figure.muted {
+  color: var(--muted);
+}
+
+.due-cell {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.due-cell .figure {
+  min-width: var(--due-block-width);
+  padding-right: 4px;
+}
+
+.due-cell .figure.marked {
+  height: var(--due-block-height);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The opened row: a paler band, a black bar at its left end, a pointer on the
+   rule between the columns. */
+.row.opened::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--opened-reach));
+  background: var(--opened);
+  border-left: var(--opened-bar) solid var(--ink);
+  z-index: -1;
+}
+
+.everything {
+  position: relative;
+  z-index: 0;
+}
+
+.pointer {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-top: calc(var(--pointer) * 0.75) solid transparent;
+  border-bottom: calc(var(--pointer) * 0.75) solid transparent;
+  border-left: var(--pointer) solid var(--ink);
+}
+
+/* ---- the right column ---- */
+
+.right-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 12px;
+  border-top: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+}
+
+.none-yet {
+  margin-top: 14px;
+}
+
+.matter {
+  padding: 10px 0 12px;
+  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+}
+
+.title {
+  font-size: var(--size-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: var(--size-fact);
+  color: var(--mid);
+  min-width: 0;
+}
+
+.facts > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project {
+  flex: none;
+  height: var(--project-height);
+  padding: 0 11px;
+  background: var(--slate);
+  color: var(--paper);
+  font-size: var(--size-project);
+  letter-spacing: var(--track-control);
+}
+
+.fact-pair {
+  display: grid;
+  grid-template-columns: var(--fact-label-width) 1fr;
+  align-items: baseline;
+  margin-top: 4px;
+}
+
+.fact-pair .small {
+  font-size: var(--size-fact-label);
+}
+
+.fact-pair .value {
+  font-size: var(--size-fact);
+  color: var(--mid);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.count-line .display {
+  font-size: var(--size-control);
+  letter-spacing: var(--track-control);
+  color: var(--mid);
+}
+
+.problem {
+  margin: 10px 0 0;
+  font-size: var(--size-fact);
+  color: var(--mid);
+}
+
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  border-top: var(--rule-heavy) solid var(--ink);
+}
+
+.foot-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--mid);
+  font-family: var(--face-display);
+  font-size: var(--size-row-label);
+  letter-spacing: var(--track-control);
+  text-transform: uppercase;
+}
+
+.foot-link:hover {
+  color: var(--ink);
 }
