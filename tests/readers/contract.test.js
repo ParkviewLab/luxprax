@@ -12,6 +12,9 @@ describe('readAll', () => {
     const { rows, totalDue } = await readAll({}, deps)
     expect(rows.map((r) => r.id)).toEqual(CATEGORIES.map((c) => c.id))
     expect(totalDue).toBe(0)
+    expect(rows).toHaveLength(9)
+    expect(CATEGORIES.map((c) => c.label)[2]).toBe('Near-term Plans')
+    expect(CATEGORIES.some((c) => c.id === 'plans')).toBe(false)
   })
 })
 

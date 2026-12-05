@@ -27,7 +27,6 @@ function matter({ repository, number, title, url, status, opened }, now) {
     where: { kind: 'url', url },
     why: status ? (STATUS_WORDS[status] ?? status) : null,
     due: null,
-    lastSaid: null,
     facts: { repository, number, status, opened: opened ? opened.slice(0, 10) : null, age: ageDays(opened, now) },
   }
 }

@@ -3,10 +3,14 @@
 //
 // The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
-// the readings come from the main process through the preload, and nothing
-// here writes. A matter's title opens it in its right place, by the main
-// process. The answers, spotlighting and the settings come in 0.2.0, the
-// check in 0.4.0.
+// the readings come from the main process through the preload. A matter's
+// title opens it in its right place, by the main process. A tangent, a
+// proposal or a plan shows its own state and takes a due date (due.js), which
+// the main process writes; no matter is answered or otherwise changed here,
+// each kind's own home having its own way of changing a matter's state. The Spotlighted list and the control to spotlight a matter
+// are spotlight.js's; they write to the Library's note through the main
+// process. The settings (settings.js) take the place of the two columns
+// whilst open. The check comes in 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -18,10 +22,13 @@ import {
   openedHeadingCell,
   factLine,
   projectOf,
-  lastSaidText,
+  stateText,
   whyText,
   whereText,
 } from './format.js'
+import { dueControl } from './due.js'
+import { createSettingsView } from './settings.js'
+import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -30,6 +37,7 @@ const view = {
   reading: null, // { rows, totalDue, today, home } from the main process
   opened: null, // the id of the opened category, or null for Spotlighted
   showRest: false, // the opened row's matters not due or undated are shown
+  settings: false, // the settings are shown in place of the two columns
 }
 
 /** An element with its classes and its text; text is never parsed as HTML. */
@@ -114,11 +122,7 @@ function heading(name, figure) {
 }
 
 function renderSpotlighted(right) {
-  // The Spotlighted list comes in 0.2.0 (plan step 9).
-  right.append(heading('Spotlighted', el('span', 'heading-figure display', '')))
-  const body = el('div', 'right-body')
-  body.append(el('p', 'none-yet small', 'none yet'))
-  right.append(body)
+  right.append(heading('Spotlighted', el('span', 'heading-figure display', spotlightCount())), spotlightBody())
 }
 
 function factPair(label, value) {
@@ -127,7 +131,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts. Its answers and spotlighting come in 0.2.0. */
+/** One matter, with its facts, the control to set its due date where it takes one, and the control to spotlight it. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -146,7 +150,8 @@ function matterItem(m, row) {
   const facts = el('div', 'facts')
   const project = projectOf(m)
   if (project) facts.append(el('span', 'project block display', project))
-  const line = factLine(m, today)
+  // Where the state is given on a line of its own, the fact line does not repeat it.
+  const line = factLine(m, today, row.canBeDue ? ['status'] : [])
   if (line) {
     const span = el('span', null, line)
     span.title = line
@@ -154,10 +159,17 @@ function matterItem(m, row) {
   }
   if (facts.childElementCount) item.append(facts)
   if (row.canBeDue) {
-    item.append(factPair('Waits because', whyText(m.why)), factPair('Last said', lastSaidText(m.lastSaid)))
+    item.append(factPair('State', stateText(m)), factPair('Waits because', whyText(m.why)))
   } else {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
+  }
+  if (row.canBeDue) {
+    const actions = el('div', 'matter-actions')
+    actions.append(dueControl(m, row, api), spotlightControl(m, row))
+    item.append(actions)
+  } else {
+    item.append(spotlightControl(m, row))
   }
   return item
 }
@@ -198,16 +210,26 @@ function renderOpened(right, row) {
   const back = el('button', 'foot-link', '← Spotlighted')
   back.type = 'button'
   back.addEventListener('click', () => open(null))
-  foot.append(back, el('span', 'heading-figure display', ''))
+  foot.append(back, el('span', 'heading-figure display', spotlightCount()))
   right.append(foot)
 }
 
+// What the right column last showed: an opened category's id, or '' for
+// Spotlighted. A redraw of the same list (a new reading, as on coming back to
+// the window) keeps how far it was scrolled; another list starts at its top.
+let drawn = null
+
 function renderRight() {
   const right = $('right')
-  right.replaceChildren()
   const row = view.opened && rows().find((r) => r.id === view.opened)
+  const showing = row ? row.id : ''
+  const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
+  right.replaceChildren()
   if (row) renderOpened(right, row)
   else renderSpotlighted(right)
+  drawn = showing
+  const body = right.querySelector('.right-body')
+  if (body && top) body.scrollTop = top
 }
 
 function render() {
@@ -222,9 +244,29 @@ function open(id) {
   render()
 }
 
-// The two controls of the bar are drawn and do nothing until their releases;
-// their titles say which.
-for (const control of document.querySelectorAll('.bar .control')) {
+const settingsView = createSettingsView({ api, container: $('settings'), home: () => view.reading?.home ?? null })
+
+/** Shows the settings in place of the two columns, or the columns again. */
+function showSettings(on) {
+  view.settings = on
+  $('settings-control').setAttribute('aria-pressed', String(on))
+  document.querySelector('.columns').hidden = on
+  $('settings').hidden = !on
+  if (on) settingsView.show()
+  else placePointer()
+}
+
+$('settings-control').addEventListener('click', () => showSettings(!view.settings))
+
+// A notification selected: the window with that category's row opened.
+api.onOpenCategory((category) => {
+  if (view.settings) showSettings(false)
+  open(category)
+})
+
+// The control of the bar not yet built is drawn and does nothing until its
+// release; its title says which.
+for (const control of document.querySelectorAll('.bar .control[aria-disabled="true"]')) {
   control.addEventListener('click', (e) => e.preventDefault())
 }
 
@@ -242,11 +284,18 @@ setInterval(() => {
 api.onReading((reading) => {
   view.reading = reading
   render()
+  refreshSpotlight()
 })
+
+initSpotlight(api, () => render())
+refreshSpotlight()
+// The note may be edited by hand elsewhere; it is read again on coming back.
+window.addEventListener('focus', refreshSpotlight)
 
 render()
 Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {
   if (reading && !view.reading) view.reading = reading
   if (openAtStart) view.opened = openAtStart
   render()
+  refreshSpotlight()
 })

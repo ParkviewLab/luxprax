@@ -10,8 +10,8 @@
 //    checks` (design section 7), outstanding unless its head says
 //    `opened: true`, the property Luxprax writes when the owner opens it
 //    (design section 2). A report with no `opened` property, or no head, is
-//    outstanding. The book does not exist until release 0.2.0 makes it, and
-//    a missing book gives no matters.
+//    outstanding. The book does not exist until the weekly check, planned
+//    for release 0.4.0, makes it, and a missing book gives no matters.
 //
 // 2. A run of any other scheduled task: one session in the Claude desktop
 //    app's own records, `claude-code-sessions/<account>/<organisation>/
@@ -80,7 +80,6 @@ async function readReports(library, problems) {
       where: { kind: 'file', path },
       why: null,
       due: null,
-      lastSaid: null,
       facts: { kind: 'weekly check', date: asDate(title.slice(0, 10)), model: text(data.model) },
     })
   }
@@ -126,7 +125,6 @@ async function readRuns(deps, problems) {
       where: { kind: 'run', url: `claude://claude.ai/epitaxy/${record.sessionId}` },
       why: null,
       due: null,
-      lastSaid: null,
       facts: {
         kind: 'scheduled run',
         task,

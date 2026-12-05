@@ -24,7 +24,7 @@ describe('issues', () => {
     expect(r.matters.find((m) => m.id === 'ParkviewLab/pensa-grex#96')).toMatchObject({
       category: 'issues', what: "Change the on-disk status enum 'cancelled' to the US spelling 'canceled'",
       where: { kind: 'url', url: 'https://github.com/ParkviewLab/pensa-grex/issues/96' },
-      due: null, lastSaid: null, facts: { repository: 'ParkviewLab/pensa-grex', number: 96, status: 'open', opened: '2026-07-28', age: 129 },
+      due: null, facts: { repository: 'ParkviewLab/pensa-grex', number: 96, status: 'open', opened: '2026-07-28', age: 129 },
     })
   })
 

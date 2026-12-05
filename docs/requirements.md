@@ -23,6 +23,8 @@ A matter is one waiting thing, whatever its kind and wherever it lives: an unfin
 
 **Left out on purpose:** priority, an owner, labels, estimates. Each is something a task manager has and each would need keeping up to date. One is added only on evidence that it is needed; the owner's "for now" leaves that open.
 
+**Altered 5 December 2026.** The second fact no longer serves to write an answer back, and the fifth, what was last said, is not shown: the answer is given in the matter's home, by its kind's own rules (requirement 2, as altered). An opened tangent, proposal or plan shows its state in its kind's own terms in its place.
+
 ## 2. A matter can be given one of four answers
 
 Settled 28 November 2026.
@@ -40,13 +42,17 @@ Whichever is chosen is written back to the matter's own home, in a form the next
 
 **Left out:** "not mine to decide" or "ask someone else". The owner works alone with agents, so there is no present need of it.
 
+**Altered 5 December 2026.** The tool gives no answers. The owner ruled, on being asked what status Done and Drop should set on a proposal: "why are we forcing luxprax term into matters that already have their own? we should never do that. if a type of matter has its own possible states then luxprax should use those. and if a matter has its own way of having its state changed, then luxprax should not change its state. the user should follow the rules for that type of matter. luxprax is a way to find these things, not a way to control them." The four answers remain a description of what the owner may decide of a matter; each is given in the matter's home, by that kind's own rules (the tangent procedure, a plan's status rule, the Library's vocabulary), and the tool shows each matter's state in that kind's own terms. Ground: every kind that takes a date also has its own rules for changing its state, so a second way of changing it in the tool would go round those rules, as requirement 7 already said of the other six; and the purposes say the tool does not own the matters and does not act. The answering built in step 8 of the build (ParkviewLab/luxprax#17) is taken out. Whether the tool may still set a `due` date (requirements 5 and 6) is put to the owner separately.
+
 ## 3. The tool looks at nine categories of waiting matter
 
 Settled 28 November 2026 ("All nine"), after each had been put to the owner with its figures and its dates.
 
+*Altered 5 December 2026: the plans in `~/dev/plans` are set aside for now and the books of the Library's `Near-term Plans` are a category of their own, in the third place; the categories remain nine (requirement 21).*
+
 1. Tangents, in the Library's Discovered Tangents.
 2. In-flight ideas, in each repository's `docs/in-flight_ideas.md` and its topic files.
-3. Plans with unfinished steps, in `~/dev/plans`, and the plans kept as books in the Library's `Near-term Plans` (added 4 December 2026; requirement 21).
+3. Plans with unfinished steps, in `~/dev/plans`, and the plans kept as books in the Library's `Near-term Plans` (added 4 December 2026; requirement 21). *Altered 5 December 2026: this category is the Library's Near-term Plans alone, named so; `~/dev/plans` is not read (requirement 21).*
 4. Proposals and ideas, in the Library's Proposals and Ideas collections.
 5. Runbooks' open items, in the Development-Lab repository's runbooks.
 6. Pull requests awaiting the owner, on GitHub.
@@ -76,6 +82,8 @@ Settled 28 November 2026 ("Yes, a row each").
 
 **Left out:** anything that judges. No trend, no target, no measure of how fast matters are answered. The counts state what is so.
 
+**Altered 5 December 2026.** The matters due are shown with their facts and the control to set the date on which each is to be reassessed, not with the four answers (requirement 2, as altered).
+
 ## 5. A due date is set by the owner, on any outstanding matter
 
 Settled 28 November 2026, in the owner's words: "we are showing the outstanding counts. the due counts are for things that do have a set due date. we should make it possible for the user to set a due date for any of the outstanding things. that of course may mean adding the ability for all of these to contain a due date where they live."
@@ -97,7 +105,7 @@ No rule gives a matter a date. A matter with no date is outstanding and never du
 
 Settled 28 November 2026, in the owner's words: "the simple answer is that some things can not and do not have due dates. tangents, proposals, and plans can be given due dates, the rest can not. simple."
 
-- **Can be given a due date:** tangents; proposals and ideas; plans. Each is a note with properties, and the date is a `due` property in it.
+- **Can be given a due date:** tangents; proposals and ideas; plans. Each is a note with properties, and the date is a `due` property in it. *Altered 5 December 2026: the plans are the books of the Library's Near-term Plans, whose description note takes the date; `~/dev/plans` is not read (requirement 21).*
 - **Cannot:** in-flight ideas, runbooks' open items, pull requests, reports of scheduled runs, issues, merges not yet released. For these the tool shows the outstanding count and no due count; a matter of these kinds is never due.
 
 The tool keeps no file of dates of its own.
@@ -113,6 +121,10 @@ The tool keeps no file of dates of its own.
 - The answer "look again on a date" (requirement 2) can be given only to a matter of the three kinds. What can be said of a matter of the other six is yet to be settled. (Settled by requirement 7: the other six take no answers in the tool; pointer added 4 December 2026.)
 - The entry shape of a tangent, the description note of a proposal, and the head of a plan each gain a `due` property; the first and the third are written down in the handbook's skills, which will need the property added.
 
+**Altered 5 December 2026.** The tool reads a `due` date but no longer sets one; requirement 5's "through the tool" no longer holds. The date is set in the matter's home, by that kind's own rules. The owner: "let's limit luxprax to being a tool to find and goto matters, not to change them. each matter should already have its own way to change its status. Luxprax is a new tool so lets limit it in this way for now. after i've used it for a while then I'll be better able to judge if it should be allowed to participate in changing the states of some types of matters or not." Ground: the same as the alteration under requirement 2; and, Luxprax being new, the owner will judge from use whether it should change any kind's state. The limit is to be looked at again once the owner has used Luxprax for a while.
+
+**Altered again 5 December 2026.** The tool does set and move a `due` date after all; the paragraph above holds for everything else. The owner, asked whether the date counts as changing a matter: "yes, keep due dates". Ground: the `due` property exists only for the tool, and no kind of matter has its own rule for it ("A rule for dated deferrals" is a draft), so setting it goes round no kind's rules. It is the one thing the tool writes into a matter.
+
 ## 7. For the six kinds without due dates, the tool shows and opens
 
 Settled 28 November 2026 ("Yes, show and open").
@@ -125,13 +137,15 @@ When the matter is dealt with where it lives (the pull request merged, the issue
 
 **Set aside:** the tool starting a session to take a matter up, and the tool giving answers for some of the six.
 
+**Altered 5 December 2026.** Show and open now applies to all nine kinds: tangents, proposals and plans are shown and opened like the rest, and the tool writes no answer to them. See the alteration under requirement 2 for the owner's words and the ground.
+
 ## 8. The tool reads the nine places itself and keeps no store of matters
 
 Settled 28 November 2026 ("Yes, reads them itself").
 
 When it starts, when the owner brings it forward, and at a regular interval whilst it runs, the tool looks at each of the nine places and builds its rows from what it finds at that moment.
 
-- **Files on the machine:** the tangents, the proposals and ideas, the plans, the in-flight files, the runbooks.
+- **Files on the machine:** the tangents, the proposals and ideas, the plans, the in-flight files, the runbooks. *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 - **GitHub, through `gh`:** pull requests and issues. Merges not yet released are read from the repositories' own clones. (Altered 29 November 2026: for the ParkviewLab organisation these three are read from the Engineering Dashboard's endpoints where it can be reached, and through `gh` otherwise; see section 2 of [the design](design.md).) Altered 4 December 2026: issues are read through `gh` for both accounts (see [decisions.md](decisions.md)); merges not yet released are read from the Dashboard and `gh`, not from the clones (design section 2).
 - **The desktop app:** the reports of scheduled runs.
 - **Nothing is remembered between readings** but the last result, kept for speed and thrown away at the next reading.
@@ -140,7 +154,7 @@ When it starts, when the owner brings it forward, and at a regular interval whil
 
 **Limits.**
 
-- The figures for plans and for in-flight ideas will be rough until two things are dealt with: plans carrying a status a program can read (the draft rule gives it to new plans, not to the 64 that exist), and an agreed way of telling where one in-flight idea ends.
+- The figures for plans and for in-flight ideas will be rough until two things are dealt with: plans carrying a status a program can read (the draft rule gives it to new plans, not to the 64 that exist), and an agreed way of telling where one in-flight idea ends. *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 - The GitHub figures need the network; offline, those rows show their last known figure, marked as such.
 - This covers what a program can read. Checking the record against the world, the second purpose, needs an agent and is a separate requirement.
 
@@ -257,7 +271,7 @@ Settled 28 November 2026 ("Yes, as revised"). It governs opening a matter from t
 |---|---|---|
 | Tangent | the tangent's note | Scrinotia, the Library vault |
 | Proposal or idea | the folder's description note, which lists its pages | Scrinotia, the Library vault |
-| Plan | the plan's file; for a book in `Near-term Plans`, its description note | Scrinotia, with `~/dev/plans` opened as a vault; the Library vault for a book |
+| Plan | the plan's file; for a book in `Near-term Plans`, its description note | Scrinotia, with `~/dev/plans` opened as a vault; the Library vault for a book (altered 5 December 2026: only the book is a matter now) |
 | In-flight idea | the ideas file, at that entry's heading | Scrinotia, with the repositories' folder opened as a vault |
 | Runbook's open item | the runbook, at that item's line | Scrinotia, likewise |
 | Pull request | the pull request's page | the browser |
@@ -269,7 +283,7 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 
 - **Which copy of a file in a repository:** the one in the `main` worktree, which is the released state and always present.
 - **Which folders are vaults:** 34 of the 37 ideas files are under `~/dev/github/ParkviewLab`; the other three, and the Development-Lab runbooks with every open item, are under `~/dev/github/garycoding`. Both are to be vaults Scrinotia knows, or one vault over `~/dev/github`.
-- **Plans:** read and opened where they are, in `~/dev/plans`, on the assumption that Scrinotia can open that folder as a vault. Should the proposal to move the plans into the Library be approved, the plan's row becomes "the Library vault".
+- **Plans:** read and opened where they are, in `~/dev/plans`, on the assumption that Scrinotia can open that folder as a vault. Should the proposal to move the plans into the Library be approved, the plan's row becomes "the Library vault". *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 
 **Ground.** Scrinotia is the owner's vault client and a requirement of every workstation, and the owner observed that it can open the repositories' folder as a vault and so show the Markdown files of every repository. The description note is where a proposal is entered, since it says what the proposal is and lists its pages. A merge not yet released has no file, and the comparison page is the nearest thing to the matter itself.
 
@@ -280,7 +294,7 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 **To be established before design.**
 
 - Whether another program can ask Scrinotia to open a given note, at a given heading, in a given vault. If it cannot today, that is a requirement on Scrinotia arising from this tool.
-- Whether Scrinotia can open `~/dev/plans` as a vault.
+- Whether Scrinotia can open `~/dev/plans` as a vault. *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 - Whether the Claude desktop app can be asked to show a given session. If it cannot, the tool shows the report's text itself and says which session it came from.
 
 These are settled in section 8 of [the design](design.md) (pointer added 4 December 2026).
@@ -363,6 +377,8 @@ In a repository's `docs/in-flight_ideas.md` and its topic files, each heading at
 
 Settled 29 November 2026, in the owner's words: "An agent alone. And be ready for me to sometimes say I also do not know."
 
+**Altered 5 December 2026: set aside with the row,** on the owner's word, "ok, let's drop ~/dev/plans from Luxprax for now". The one-time pass over `~/dev/plans`, the figure for files with no head, and the status `unknown` of a file there are not needed whilst the folder is not read, and the pass is not to be begun. It is to be taken up again, in whatever form is then settled, when the folder returns (requirement 21).
+
 - **A one-time pass over the documents in `~/dev/plans`.** An agent reads each and writes its kind and status into the head of the file, as "A rule for a plan's status (draft)" (in the Library's `Ideas/Luxprax/`) describes. The files are edited in place and none is moved.
 - **The owner is asked only about those the agent cannot settle.** No list of the whole is put to the owner for confirmation.
 - **Where the owner does not know either,** the plan takes the status `unknown`. A plan so marked stays outstanding and is shown as such, so that it is not hidden, and it is the weekly check's to look into.
@@ -379,6 +395,12 @@ Settled 29 November 2026, in the owner's words: "An agent alone. And be ready fo
 ## 21. The Library's Near-term Plans are counted in the Plans row
 
 Settled 4 December 2026, in the owner's words: "Yes, in the Plans row".
+
+**Altered 5 December 2026, in two steps,** after the owner tried a development build. First: "i expected to see plans and near-term plans in the left list", and then "split them into two rows". Near-term Plans became a category of its own, directly after Plans. Then, the same day: "ok, let's drop ~/dev/plans from Luxprax for now". The Plans category, the files of `~/dev/plans`, is removed altogether, together with its setting, and Near-term Plans takes its place in the order, third, so that the rows stay nine. Every rule below holds for the Near-term Plans row as it did for the books within the Plans row; the heading above names the first settlement.
+
+*Ground.* The owner looked for the two kinds apart and did not find them; they live in different homes and carry different statuses, which each kind shows in its own terms, and the single row had hidden how little of the folder is classified. Then, as to the folder: of the 71 files in the folder, one carries a head that a program can read; most of the rest are finished work or are not plans at all; and how the folder is to be handled has to be worked out first. The row returns when that is settled.
+
+*What follows.* No reader of the plans folder, no figure for unclassified files, no Plans row and no setting for the folder; a value stored for it by an earlier build is ignored. A due date is written for tangents, proposals and Near-term Plans books only. A Spotlighted entry that links to a file in `~/dev/plans` is shown as written and opens its link, as does any entry that Luxprax cannot match to a matter (design section 5).
 
 - **One matter** is one book in the Library's `Near-term Plans`, entered by its description note (`00 - <name>.md`).
 - **Outstanding** whilst that note's `status` is `proposal`, `ruled` or `deferred`, the rule of requirement 18, since these are the Library's statuses and not those of a file in `~/dev/plans`.

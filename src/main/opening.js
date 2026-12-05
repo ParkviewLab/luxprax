@@ -10,6 +10,7 @@
 
 import { dirname } from 'node:path'
 import { findText } from './readers/files-markdown.js'
+import { dashboardUrl, isDashboardRepository } from './dashboardWindow.js'
 
 /** The least Scrinotia that answers scrinotia://open (design section 8). */
 export const SCRINOTIA_LEAST = '0.27.0'
@@ -90,18 +91,20 @@ function findFor(matter) {
  * @param {Object} ctx
  * @param {boolean} ctx.scrinotia     whether a Scrinotia of SCRINOTIA_LEAST or later is installed
  * @param {boolean} [ctx.find]        whether that Scrinotia takes a text to find (SCRINOTIA_FIND or later)
- * @returns {{how: 'scrinotia'|'file'|'browser'|'claude', target: string, place?: Object, fallback?: string}|{how: 'none', reason: string}}
+ * @param {string} [ctx.dashboard]    the Dashboard's address, from the settings
+ * @returns {{how: 'scrinotia'|'file'|'browser'|'claude'|'dashboard', target: string, place?: Object, fallback?: string}|{how: 'none', reason: string}}
  *   scrinotia: hand `target` (a scrinotia:// link) to the system; `place` is the file it names
  *   file:      hand the file `target` to the system, which opens it with its program for Markdown
  *   browser:   hand the https address `target` to the system
  *   claude:    hand the claude:// link `target` to the system; `fallback` is said where that fails
+ *   dashboard: open the Dashboard's address `target` in its own window; `fallback` is the https address opened where that fails
  */
-export function howToOpen(matter, { scrinotia = false, find = false } = {}) {
+export function howToOpen(matter, { scrinotia = false, find = false, dashboard = null } = {}) {
   const w = matter?.where ?? {}
   switch (matter?.category) {
     case 'tangents':
     case 'proposals':
-    case 'plans':
+    case 'nearTermPlans':
     case 'inflight':
     case 'runbooks':
     case 'scheduledRuns': {
@@ -117,10 +120,15 @@ export function howToOpen(matter, { scrinotia = false, find = false } = {}) {
     case 'pullRequests':
     case 'issues':
       return https(w.url)
-    case 'unreleased':
-      // GitHub's comparison of the repository's trunks, for every repository
-      // (design section 8, amended 4 December 2026).
-      return https(w.url)
+    case 'unreleased': {
+      // A ParkviewLab repository opens at its row in the Dashboard's window,
+      // GitHub's comparison of the trunks being the fallback; any other at
+      // that comparison (design section 8, amended 4 December 2026).
+      const page = https(w.url)
+      const repository = matter.facts?.repository ?? matter.id
+      const target = dashboard && page.how === 'browser' && isDashboardRepository(repository) ? dashboardUrl(dashboard, repository) : null
+      return target ? { how: 'dashboard', target, fallback: page.target } : page
+    }
     default:
       return { how: 'none', reason: 'This kind of matter cannot be opened.' }
   }
@@ -146,10 +154,20 @@ function claudeRun(matter) {
  * @param {(url: string) => Promise<void>} sys.openExternal   hands a link to the system
  * @param {(path: string) => Promise<string>} sys.openPath    hands a file or folder to the system; resolves '' or an error
  * @param {(path: string) => boolean} sys.exists
+ * @param {(url: string) => Promise<void>} [sys.openDashboard]   opens the Dashboard's window at that address; rejects where it cannot
  * @returns {Promise<{opened: boolean, message: string|null}>}
  */
 export async function openMatter(plan, sys) {
   if (plan.how === 'none') return { opened: false, message: plan.reason }
+  if (plan.how === 'dashboard') {
+    try {
+      await sys.openDashboard(plan.target)
+      return { opened: true, message: null }
+    } catch {
+      await sys.openExternal(plan.fallback)
+      return { opened: true, message: "The Dashboard could not be reached; GitHub's comparison page was opened." }
+    }
+  }
   if (plan.how === 'browser') {
     await sys.openExternal(plan.target)
     return { opened: true, message: null }

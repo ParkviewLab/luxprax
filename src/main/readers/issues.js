@@ -38,7 +38,6 @@ export async function read(settings, deps) {
         where: { kind: 'url', url: issue.url },
         why: null,
         due: null,
-        lastSaid: null,
         facts: { repository: issue.repository.nameWithOwner, number: issue.number, status: 'open', opened: issue.createdAt?.slice(0, 10) ?? null, age: ageDays(issue.createdAt, now) },
       })
     }

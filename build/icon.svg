@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A PLACEHOLDER for the Luxprax icon, to be replaced by the designed icon. -->
+<!-- The Luxprax icon: the menu-bar eye, enlarged, on teal, its eye filled with yellow. Approved 4 December 2026. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="#17181a"/>
-  <path d="M232 512 C352 352 672 352 792 512 C672 672 352 672 232 512 Z" fill="none" stroke="#f2c230" stroke-width="40" stroke-linejoin="round"/>
-  <circle cx="512" cy="512" r="88" fill="#f2c230"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#bdd5d6"/>
+  <g transform="translate(242 291.95) scale(27)">
+    <clipPath id="lid"><path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z"/></clipPath>
+    <path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z" fill="#f1b935"/>
+    <circle cx="10" cy="8.15" r="4.1" fill="#10181b" clip-path="url(#lid)"/>
+    <circle cx="11.6" cy="6.6" r="1.05" fill="#f4fbfb"/>
+    <path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z" fill="none" stroke="#10181b" stroke-width="1.7" stroke-linejoin="round"/>
+    <g fill="#10181b">
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(0 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(45 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(90 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(135 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(180 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(225 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(270 10 8.15)"/>
+      <rect x="9.0" y="-4.75" width="2.0" height="3.3" transform="rotate(315 10 8.15)"/>
+    </g>
+  </g>
 </svg>

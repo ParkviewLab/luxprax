@@ -6,10 +6,11 @@
 //
 // A folder that does not exist gives an empty listing, not an error: design
 // section 2 has a missing place give no matters (the book `Luxprax/Weekly
-// checks`, for one, does not exist until release 0.2.0 makes it).
+// checks`, for one, does not exist until the weekly check, planned for release 0.4.0, makes it).
 
 import { readdir, readFile } from 'node:fs/promises'
 import { parseNote } from './frontmatter.js'
+import { fingerprint } from './fingerprint.js'
 
 /** Syncthing's name for a conflict copy: `<name>.sync-conflict-<date>-<time>-<device>.<ext>`. */
 export const isConflictCopy = (name) => /\.sync-conflict-/.test(name)
@@ -49,9 +50,13 @@ export async function listNotes(path, problems) {
   return names.sort((a, b) => a.localeCompare(b))
 }
 
-/** Reads and parses a note; a head that is not valid YAML is named in `problems`. */
+/**
+ * Reads and parses a note, with the fingerprint of its text; a head that is
+ * not valid YAML is named in `problems`.
+ */
 export async function readNote(path, problems) {
-  const note = parseNote(await readFile(path, 'utf-8'))
+  const text = await readFile(path, 'utf-8')
+  const note = { ...parseNote(text), fingerprint: fingerprint(text) }
   if (note.error) problems.push(`The head of ${path} could not be read: ${note.error}`)
   return note
 }

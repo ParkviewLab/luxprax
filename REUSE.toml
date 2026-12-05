@@ -24,8 +24,7 @@ SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 # The app icon is a mark: all rights reserved, not relicensed by the
-# repository. The present icon is a PLACEHOLDER, to be replaced by the
-# designed one; the replacement keeps this annotation.
+# repository.
 [[annotations]]
 path = ["build/icon.png", "build/icon.svg", "build/icon.icns", "build/icons/**", "brand/**"]
 precedence = "override"
