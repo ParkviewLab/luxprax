@@ -42,7 +42,7 @@ export function dueControl(matter, row, api) {
   const st = kept.get(key) ?? { open: false, date: matter.due ?? '', message: null, at: 0 }
   kept.set(key, st)
   const box = el('div', 'due-box')
-  const open = button('Set due date')
+  const open = button('Set reassessment date')
   const form = el('form', 'due-form')
   form.hidden = true
   const said = el('p', 'problem due-message')
@@ -58,7 +58,7 @@ export function dueControl(matter, row, api) {
   const date = el('input', 'due-date')
   date.type = 'date'
   date.value = st.date
-  date.setAttribute('aria-label', 'Due date')
+  date.setAttribute('aria-label', 'Reassessment date')
   date.addEventListener('input', () => {
     st.date = date.value
   })

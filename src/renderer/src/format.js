@@ -93,7 +93,7 @@ export function totalCell(totalDue, rows = []) {
 export function dueText(due, today) {
   const n = daysBetween(due, today)
   const when = n === 0 ? 'today' : n > 0 ? `${n} ${n === 1 ? 'day' : 'days'} ago` : `in ${-n} ${n === -1 ? 'day' : 'days'}`
-  return `due ${shortDate(due)}, ${when}`
+  return `reassess on ${shortDate(due)}, ${when}`
 }
 
 /**
