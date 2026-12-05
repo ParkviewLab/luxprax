@@ -9,7 +9,7 @@ This northstar is the canonical statement of Luxprax's purpose. It is here to gu
 
 ## What it is
 
-Luxprax ("See what's due and what matters now.", pronounced LUKS-praks) is a small desktop application for macOS and Ubuntu that shows, for ParkviewLab's kinds of waiting matter, how many are due and how many outstanding; holds a shared list, Spotlighted, of what matters to the work in hand; serves agents; and has a weekly check that compares the record with the world. A matter is one waiting thing, whatever its kind and wherever it lives, such as an unfinished step of a plan, a runbook's open item, an entry in Discovered Tangents, an entry in an in-flight ideas file, an undecided proposal or idea in the Library, a pull request awaiting the owner, a report of a scheduled run, an issue, or merges not yet released. Each matter stays in its own home; Luxprax reads the homes and keeps no store of matters ([requirements](requirements.md) 1, 3 and 8).
+Luxprax ("See what's due and what matters now.", pronounced LUKS-praks) is a small desktop application for macOS and Ubuntu that shows, for ParkviewLab's kinds of waiting matter, how many are due and how many outstanding; holds a shared list, Spotlighted, of what matters to the work in hand; serves agents; and has a weekly check that compares the record with the world. A matter is one waiting thing, whatever its kind and wherever it lives, such as a near-term plan in the Library not yet carried out, a runbook's open item, an entry in Discovered Tangents, an entry in an in-flight ideas file, an undecided proposal or idea in the Library, a pull request awaiting the owner, a report of a scheduled run, an issue, or merges not yet released. Each matter stays in its own home; Luxprax reads the homes and keeps no store of matters ([requirements](requirements.md) 1, 3 and 8).
 
 ## Why it exists
 
@@ -49,7 +49,7 @@ A program can count what a note says; it cannot tell that a plan's step was quie
 
 ### 4. Review is small, and done together
 
-Luxprax gives no answers. For every kind it shows the matter, with its state in its kind's own terms, and opens it where it lives, to be answered there by that kind's own rules: the tangent procedure, a plan's status rule, the Library's vocabulary, a pull request or an issue (requirements 2 and 7). For a tangent, a proposal or a plan it also sets or moves the date on which the matter is to be reassessed; that is the one thing it writes into a matter, because the `due` property exists only for Luxprax and no kind has its own rule for it. The limit was set on 5 December 2026 "for now", to be judged again once the owner has used Luxprax for a while ([decisions](decisions.md), 5 December 2026).
+Luxprax gives no answers. For every kind it shows the matter, with its state in its kind's own terms, and opens it where it lives, to be answered there by that kind's own rules: the tangent procedure, the Library's vocabulary, a pull request or an issue (requirements 2 and 7). For a tangent, a proposal or a near-term plan it also sets or moves the date on which the matter is to be reassessed; that is the one thing it writes into a matter, because the `due` property exists only for Luxprax and no kind has its own rule for it. The limit was set on 5 December 2026 "for now", to be judged again once the owner has used Luxprax for a while ([decisions](decisions.md), 5 December 2026).
 
 ### 5. What bears on the work in hand is kept in view
 
@@ -73,7 +73,7 @@ The same axioms support all the intents, from different angles.
 
 3. **The answer is the owner's, and its grounds are recorded.** Luxprax, and the agents that use it, report and propose; an answer is a person's act in the matter's home; a date or a removal from the spotlight is likewise a person's act; and an agent can raise a matter but never quietly lower one (requirements 2, 5 and 12).
 
-4. **Each kind is answered by its own means.** Every kind of matter has its own way of having its state changed (a tangent's procedure, a plan's status rule, the Library's vocabulary, a pull request, an issue, a file in a repository); Luxprax opens the matter there, uses that kind's own terms for its state, and does not provide a second and worse way (requirements 2 and 7).
+4. **Each kind is answered by its own means.** Every kind of matter has its own way of having its state changed (a tangent's procedure, the Library's vocabulary, a pull request, an issue, a file in a repository); Luxprax opens the matter there, uses that kind's own terms for its state, and does not provide a second and worse way (requirements 2 and 7).
 
 5. **The counts state what is so.** Due and outstanding figures, and nothing that judges; a figure that could not be read is marked as not current and never shown as nought (requirement 4; design section 2).
 

@@ -11,7 +11,7 @@ The requirements of the attention tool, taken one at a time with the owner, each
 
 Settled 28 November 2026, "for now".
 
-A matter is one waiting thing, whatever its kind and wherever it lives: an unfinished step of a plan, a runbook's open item, an entry in Discovered Tangents, an entry in an in-flight ideas file, an undecided proposal or idea in the Library, a pull request awaiting the owner. Five things are known of a matter, and nothing else:
+A matter is one waiting thing, whatever its kind and wherever it lives: a near-term plan in the Library not yet carried out, a runbook's open item, an entry in Discovered Tangents, an entry in an in-flight ideas file, an undecided proposal or idea in the Library, a pull request awaiting the owner. Five things are known of a matter, and nothing else:
 
 - **What it is:** a line or two, in words that can be read without opening anything.
 - **Where it lives:** the file and the place in it, or the pull request, so that it can be opened and an answer written back.
@@ -24,6 +24,8 @@ A matter is one waiting thing, whatever its kind and wherever it lives: an unfin
 **Left out on purpose:** priority, an owner, labels, estimates. Each is something a task manager has and each would need keeping up to date. One is added only on evidence that it is needed; the owner's "for now" leaves that open.
 
 **Altered 5 December 2026.** The second fact no longer serves to write an answer back, and the fifth, what was last said, is not shown: the answer is given in the matter's home, by its kind's own rules (requirement 2, as altered). An opened tangent, proposal or plan shows its state in its kind's own terms in its place.
+
+*Altered again 5 December 2026, on the owner's word ("Yes, that wording"): in the list of kinds above, "an unfinished step of a plan" became "a near-term plan in the Library not yet carried out", as in the northstar.*
 
 ## 2. A matter can be given one of four answers
 
