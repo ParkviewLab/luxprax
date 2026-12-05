@@ -75,7 +75,7 @@ When making a decision, these are the questions to keep answering:
 
 ## What Luxprax is not, and must never do
 
-- **It does not own the matters.** Each stays in its one home (its plan, its runbook, its tangent, its in-flight file), and every answer given in the tool is written back there. The tool is not a seventh place.
+- **It does not own the matters.** Each stays in its one home (its plan, its runbook, its tangent, its in-flight file), and every answer given in the tool is written back there. The tool is not another place that owns matters; it only finds and points out matters.
 - **It does not act.** It reports and proposes. It never closes a tangent, retires a service or reschedules a plan of its own accord; those are done by the owner and an agent together.
 - **It does not turn a date into a deadline.** "Look again on" means look again. A matter looked at and deferred once more, for a reason, has been dealt with properly.
 - **It does not treat an earlier answer as fixed.** A matter dropped or deferred may be taken up again when something new bears on it.
