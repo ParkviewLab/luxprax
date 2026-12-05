@@ -396,6 +396,25 @@ button {
   white-space: nowrap;
 }
 
+.title-open {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-family: var(--face-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.title-open:hover,
+.title-open:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
 .facts {
   display: flex;
   align-items: center;
