@@ -23,7 +23,7 @@ import {
   whyText,
   whereText,
 } from './format.js'
-import { answerControls } from './answers.js'
+import { answerControls, noticeLine } from './answers.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -172,6 +172,7 @@ function renderOpened(right, row) {
   const problems = [row.error && `Not read: ${row.error}`, ...(row.reading?.problems ?? [])].filter(Boolean)
   if (row.notCurrent && !problems.length) problems.push('Not current: part of this could not be read.')
   for (const p of problems) body.append(el('p', 'problem', p))
+  body.append(noticeLine(row.id))
   if (!row.reading) {
     if (!row.error) body.append(el('p', 'none-yet small', 'not read yet'))
   } else {
