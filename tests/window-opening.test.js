@@ -20,8 +20,7 @@ const M = {
   unreleasedOrg: { category: 'unreleased', id: 'ParkviewLab/x', where: { kind: 'repository', url: 'https://github.com/ParkviewLab/x/compare/main...develop' }, facts: { repository: 'ParkviewLab/x' } },
   unreleasedOwn: { category: 'unreleased', id: 'garycoding/y', where: { kind: 'repository', url: 'https://github.com/garycoding/y/compare/main...develop' }, facts: { repository: 'garycoding/y' } },
 }
-const settings = { dashboardAddress: 'http://trixie.local:35850' }
-const withScrinotia = { settings, scrinotia: true }
+const withScrinotia = { scrinotia: true }
 
 describe('the program and the place for each kind', () => {
   it('opens a tangent’s note in Scrinotia', () => {
@@ -51,15 +50,15 @@ describe('the program and the place for each kind', () => {
     expect(howToOpen(M.pr, withScrinotia)).toEqual({ how: 'browser', target: M.pr.where.url })
     expect(howToOpen(M.issue, withScrinotia)).toEqual({ how: 'browser', target: M.issue.where.url })
   })
-  it('opens unreleased merges of ParkviewLab at the Dashboard when it was read from there', () => {
-    expect(howToOpen(M.unreleasedOrg, { ...withScrinotia, reading: { source: 'dashboard' } })).toEqual({ how: 'browser', target: settings.dashboardAddress })
+  it('opens unreleased merges at GitHub’s comparison of the trunks, for ParkviewLab as for any account', () => {
+    expect(howToOpen(M.unreleasedOrg, withScrinotia)).toEqual({ how: 'browser', target: M.unreleasedOrg.where.url })
+    expect(howToOpen(M.unreleasedOwn, withScrinotia)).toEqual({ how: 'browser', target: M.unreleasedOwn.where.url })
   })
-  it('opens GitHub’s comparison for another account, or when the Dashboard could not be reached', () => {
-    expect(howToOpen(M.unreleasedOwn, { ...withScrinotia, reading: { source: 'dashboard' } }).target).toBe(M.unreleasedOwn.where.url)
-    expect(howToOpen(M.unreleasedOrg, { ...withScrinotia, reading: { source: 'gh' } }).target).toBe(M.unreleasedOrg.where.url)
+  it('never opens the Dashboard, even for a reading taken from it', () => {
+    expect(howToOpen(M.unreleasedOrg, { ...withScrinotia, reading: { source: 'dashboard' } }).target).toBe(M.unreleasedOrg.where.url)
   })
   it('hands the file to the system where no Scrinotia is installed', () => {
-    expect(howToOpen(M.idea, { settings, scrinotia: false })).toMatchObject({ how: 'file', target: M.idea.where.path })
+    expect(howToOpen(M.idea, { scrinotia: false })).toMatchObject({ how: 'file', target: M.idea.where.path })
   })
   it('refuses an address that is not https, and a matter with no place', () => {
     expect(howToOpen({ ...M.pr, where: { kind: 'url', url: 'file:///etc/passwd' } }, withScrinotia).how).toBe('none')
@@ -98,7 +97,7 @@ describe('carrying it out', () => {
   })
   it('hands a file to the system’s Markdown program without Scrinotia', async () => {
     const s = sys([M.planFile.where.path])
-    await openMatter(howToOpen(M.planFile, { settings, scrinotia: false }), s)
+    await openMatter(howToOpen(M.planFile, { scrinotia: false }), s)
     expect(s.calls).toEqual([['path', M.planFile.where.path]])
   })
 })

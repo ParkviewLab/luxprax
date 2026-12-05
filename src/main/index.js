@@ -91,7 +91,7 @@ async function openById(category, id) {
   const row = readings?.latest()?.rows.find((r) => r.id === category)
   const matter = row?.reading?.matters.find((m) => m.id === id)
   if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
-  const plan = howToOpen(matter, { reading: row.reading, settings, scrinotia: await scrinotiaInstalled() })
+  const plan = howToOpen(matter, { scrinotia: await scrinotiaInstalled() })
   try {
     return await openMatter(plan, {
       openExternal: (url) => shell.openExternal(url),

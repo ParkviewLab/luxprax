@@ -31,8 +31,6 @@ export function scrinotiaLink(path, { heading = null, line = null } = {}) {
   return `scrinotia://open?${q.toString()}`
 }
 
-const DASHBOARD_ORGANISATION = 'parkviewlab'
-
 /**
  * Where a matter of a Markdown kind lands: the file, with a heading or a line
  * where the matter is one of several in it; for a book, its description note.
@@ -58,8 +56,6 @@ function markdownPlace(matter) {
  * How a matter is opened.
  * @param {Object} matter     the matter as the main process last read it
  * @param {Object} ctx
- * @param {Object|null} ctx.reading   the category's reading (its `source` decides the unreleased rule)
- * @param {Object} ctx.settings       uses dashboardAddress
  * @param {boolean} ctx.scrinotia     whether a Scrinotia of SCRINOTIA_LEAST or later is installed
  * @returns {{how: 'scrinotia'|'file'|'browser'|'claude', target: string, place?: Object, fallback?: string}|{how: 'none', reason: string}}
  *   scrinotia: hand `target` (a scrinotia:// link) to the system; `place` is the file it names
@@ -67,7 +63,7 @@ function markdownPlace(matter) {
  *   browser:   hand the https address `target` to the system
  *   claude:    hand the claude:// link `target` to the system; `fallback` is said where that fails
  */
-export function howToOpen(matter, { reading = null, settings = {}, scrinotia = false } = {}) {
+export function howToOpen(matter, { scrinotia = false } = {}) {
   const w = matter?.where ?? {}
   switch (matter?.category) {
     case 'tangents':
@@ -85,22 +81,17 @@ export function howToOpen(matter, { reading = null, settings = {}, scrinotia = f
     case 'pullRequests':
     case 'issues':
       return https(w.url)
-    case 'unreleased': {
-      const repository = String(matter.facts?.repository ?? matter.id ?? '')
-      const ofOrganisation = repository.toLowerCase().startsWith(`${DASHBOARD_ORGANISATION}/`)
-      if (ofOrganisation && reading?.source === 'dashboard' && settings.dashboardAddress) {
-        // The Dashboard opens at its overview (design section 8, amended 29 November 2026).
-        return https(settings.dashboardAddress, { allowHttp: true })
-      }
+    case 'unreleased':
+      // GitHub's comparison of the repository's trunks, for every repository
+      // (design section 8, amended 4 December 2026).
       return https(w.url)
-    }
     default:
       return { how: 'none', reason: 'This kind of matter cannot be opened.' }
   }
 }
 
-function https(url, { allowHttp = false } = {}) {
-  const ok = typeof url === 'string' && (/^https:\/\//i.test(url) || (allowHttp && /^http:\/\//i.test(url)))
+function https(url) {
+  const ok = typeof url === 'string' && /^https:\/\//i.test(url)
   return ok ? { how: 'browser', target: url } : { how: 'none', reason: 'The reading gives no web address for this matter.' }
 }
 
