@@ -6,7 +6,7 @@ See what's due and what matters now. Luxprax is a small desktop application for 
 
 ## Status
 
-The first release, 0.1.0 ("seeing"), reads the nine places and shows them: the window with Everything and its nine rows, an opened row listing a category's matters with their facts, and each matter opened in its right place. It writes nothing anywhere. Answers and due dates, Spotlighted, the menu-bar figure, notifications and the settings come in 0.2.0; the server for agents in 0.3.0; the weekly check in 0.4.0. Intent, requirements and design are in [`docs/`](docs/northstar.md).
+The first release, 0.1.0 ("seeing"), reads the nine places and shows them: the window with Everything and its nine rows, an opened row listing a category's matters with their facts, and each matter opened in its right place. It writes nothing anywhere. Spotlighted, the menu-bar figure, notifications, the settings and the setting of a due date come in 0.2.0; Luxprax finds matters and opens them where they live, and changes none of them but their `due` date, the owner having ruled so on 5 December 2026 (see [`docs/decisions.md`](docs/decisions.md)); the server for agents in 0.3.0; the weekly check in 0.4.0. Intent, requirements and design are in [`docs/`](docs/northstar.md).
 
 `npm run counts` prints the nine rows for this machine's places without opening the window.
 
