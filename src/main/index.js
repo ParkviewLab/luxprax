@@ -29,7 +29,7 @@ import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings, loadSettings } from './settings.js'
 import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
-import { howToOpen, openMatter, plistVersion, versionAtLeast, SCRINOTIA_LEAST } from './opening.js'
+import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -66,25 +66,29 @@ function startReading() {
 }
 
 /**
- * Whether a Scrinotia that answers scrinotia://open is installed. On macOS its
- * version is read from the application's Info.plist; on Linux only whether a
- * program takes the link can be known, and that is taken as enough.
+ * What the installed Scrinotia answers: the open link, and a text to find in
+ * it (opening.js, scrinotiaCan). On macOS its version is read from the
+ * application's Info.plist; on Linux only whether a program takes the link can
+ * be known, and that is taken as enough for both.
+ * @returns {Promise<{open: boolean, find: boolean}>}
  */
 async function scrinotiaInstalled() {
   const link = 'scrinotia://open'
-  if (process.platform !== 'darwin') return !!app.getApplicationNameForProtocol(link)
+  const none = { open: false, find: false }
+  if (process.platform !== 'darwin') return app.getApplicationNameForProtocol(link) ? scrinotiaCan(null) : none
   let path
   try {
     path = (await app.getApplicationInfoForProtocol(link)).path
   } catch {
-    return false
+    return none
   }
+  let version = null
   try {
-    const version = plistVersion(readFileSync(join(path, 'Contents/Info.plist'), 'utf-8'))
-    return version == null || versionAtLeast(version, SCRINOTIA_LEAST)
+    version = plistVersion(readFileSync(join(path, 'Contents/Info.plist'), 'utf-8'))
   } catch {
-    return true
+    // An unreadable Info.plist leaves the version unknown.
   }
+  return scrinotiaCan(version)
 }
 
 /** Opens the matter of that category and id as last read; says what could not be done. */
@@ -92,7 +96,8 @@ async function openById(category, id) {
   const row = readings?.latest()?.rows.find((r) => r.id === category)
   const matter = row?.reading?.matters.find((m) => m.id === id)
   if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
-  const plan = howToOpen(matter, { scrinotia: await scrinotiaInstalled() })
+  const can = await scrinotiaInstalled()
+  const plan = howToOpen(matter, { scrinotia: can.open, find: can.find })
   try {
     return await openMatter(plan, {
       openExternal: (url) => shell.openExternal(url),

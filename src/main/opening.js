@@ -9,9 +9,13 @@
 // no path or address is ever taken from it.
 
 import { dirname } from 'node:path'
+import { findText } from './readers/files-markdown.js'
 
 /** The least Scrinotia that answers scrinotia://open (design section 8). */
 export const SCRINOTIA_LEAST = '0.27.0'
+
+/** The least Scrinotia whose open link takes a text to find (design section 8, amended 4 December 2026). */
+export const SCRINOTIA_FIND = '0.30.0'
 
 /** Whether version a is at least version b, both 'X.Y.Z' (a pre-release suffix is ignored). */
 export function versionAtLeast(a, b) {
@@ -23,11 +27,25 @@ export function versionAtLeast(a, b) {
   return true
 }
 
-/** The link that asks Scrinotia to open a file, at a heading or a line where one is given. */
-export function scrinotiaLink(path, { heading = null, line = null } = {}) {
+/**
+ * What the installed Scrinotia answers, from its version: `open`, the open
+ * link; `find`, a text to find in it. A version that cannot be read (null) is
+ * taken to answer both, as on Linux, where it is not read: an older Scrinotia
+ * ignores a `find` it does not know and still opens at the heading or line.
+ * @param {string|null} version
+ * @returns {{open: boolean, find: boolean}}
+ */
+export function scrinotiaCan(version) {
+  if (version == null) return { open: true, find: true }
+  return { open: versionAtLeast(version, SCRINOTIA_LEAST), find: versionAtLeast(version, SCRINOTIA_FIND) }
+}
+
+/** The link that asks Scrinotia to open a file, at a heading or a line, and with a text to find, where given. */
+export function scrinotiaLink(path, { heading = null, line = null, find = null } = {}) {
   const q = new URLSearchParams({ path })
   if (heading) q.set('heading', heading)
   if (line) q.set('line', String(line))
+  if (find) q.set('find', find)
   return `scrinotia://open?${q.toString()}`
 }
 
@@ -53,17 +71,32 @@ function markdownPlace(matter) {
 }
 
 /**
+ * The words to find where the matter is a place within a note (design section
+ * 8, amended 4 December 2026): a runbook's item by its first sentence, which
+ * its reader gives as `where.find` from the item's own Markdown; an in-flight
+ * idea by its heading; null for a kind that opens a whole note.
+ */
+function findFor(matter) {
+  const w = matter.where ?? {}
+  if (w.kind !== 'file') return null
+  if (matter.category === 'runbooks') return typeof w.find === 'string' && w.find ? w.find : null
+  if (matter.category === 'inflight') return typeof w.heading === 'string' ? findText(w.heading) || null : null
+  return null
+}
+
+/**
  * How a matter is opened.
  * @param {Object} matter     the matter as the main process last read it
  * @param {Object} ctx
  * @param {boolean} ctx.scrinotia     whether a Scrinotia of SCRINOTIA_LEAST or later is installed
+ * @param {boolean} [ctx.find]        whether that Scrinotia takes a text to find (SCRINOTIA_FIND or later)
  * @returns {{how: 'scrinotia'|'file'|'browser'|'claude', target: string, place?: Object, fallback?: string}|{how: 'none', reason: string}}
  *   scrinotia: hand `target` (a scrinotia:// link) to the system; `place` is the file it names
  *   file:      hand the file `target` to the system, which opens it with its program for Markdown
  *   browser:   hand the https address `target` to the system
  *   claude:    hand the claude:// link `target` to the system; `fallback` is said where that fails
  */
-export function howToOpen(matter, { scrinotia = false } = {}) {
+export function howToOpen(matter, { scrinotia = false, find = false } = {}) {
   const w = matter?.where ?? {}
   switch (matter?.category) {
     case 'tangents':
@@ -75,7 +108,10 @@ export function howToOpen(matter, { scrinotia = false } = {}) {
       if (matter.category === 'scheduledRuns' && w.kind === 'run') return claudeRun(matter)
       const place = markdownPlace(matter)
       if (!place) return { how: 'none', reason: 'The reading gives no file for this matter.' }
-      if (scrinotia) return { how: 'scrinotia', target: scrinotiaLink(place.path, place), place }
+      if (scrinotia) {
+        const words = find ? findFor(matter) : null
+        return { how: 'scrinotia', target: scrinotiaLink(place.path, words ? { ...place, find: words } : place), place }
+      }
       return { how: 'file', target: place.path, place }
     }
     case 'pullRequests':

@@ -64,10 +64,14 @@ export function plain(s) {
 
 /** The first sentence of a text, or its first `max` characters, whichever is shorter. */
 export function firstSentence(s, max = 200) {
-  const t = plain(s)
-  const m = /^(.+?[.!?])(?:\s|$)/.exec(t)
-  const one = m && !/\b(?:e\.g|i\.e|etc|cf|vs)\.$/i.test(m[1]) ? m[1] : t
+  const one = sentence(plain(s))
   return one.length > max ? one.slice(0, max - 1).trimEnd() + '…' : one
+}
+
+/** The first sentence of a text already plain, whole. */
+export function sentence(t) {
+  const m = /^(.+?[.!?])(?:\s|$)/.exec(t)
+  return m && !/\b(?:e\.g|i\.e|etc|cf|vs)\.$/i.test(m[1]) ? m[1] : t
 }
 
 /**
@@ -120,4 +124,53 @@ export function firstParagraph(ls, after = 0) {
     para.push(t)
   }
   return para.length ? plain(para.join(' ')) : null
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+
+/**
+ * Markdown as its words read on Scrinotia's preview, for its Find, which
+ * matches the rendered text exactly: code spans keep their content and lose
+ * their backticks; links and wikilinks become the text shown for them; images,
+ * comments (%%…%%) and HTML tags go; the marks of emphasis, strikethrough and
+ * highlight go; escapes and the common entities become their characters; a
+ * task box goes. The preview's Find (Scrinotia 0.30.0, R4.7) does not join
+ * lines, so text wrapped across source lines is not found there.
+ */
+export function findText(markdown) {
+  const escaped = (c) => String.fromCharCode(0xe000 + c.charCodeAt(0))
+  const words = String(markdown ?? '')
+    .split(/(?<!\\)(`[^`]*`)/)
+    .map((part, i) => (i % 2 ? part.slice(1, -1) : part
+      .replace(/\\([!-/:-@[-`{-~])/g, (_, c) => escaped(c))
+      .replace(/%%[\s\S]*?%%/g, '')
+      .replace(/!\[\[[^\]]*\]\]/g, '')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[\[([^\]]*)\]\]/g, (_, body) => wikilinkLabel(body))
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+      .replace(/\*\*(?!\s)(.+?)(?<!\s)\*\*/g, '$1')
+      .replace(/(^|[^\p{L}\p{N}_])__(?!\s)(.+?)(?<!\s)__(?![\p{L}\p{N}_])/gu, '$1$2')
+      .replace(/\*(?![\s*])(.+?)(?<![\s*])\*/g, '$1')
+      .replace(/(^|[^\p{L}\p{N}_])_(?![\s_])(.+?)(?<![\s_])_(?![\p{L}\p{N}_])/gu, '$1$2')
+      .replace(/(~~?)(?![\s~])(.+?)(?<![\s~])\1/g, '$2')
+      .replace(/==(?!\s)(.+?)(?<!\s)==/g, '$1')
+      .replace(/&(amp|lt|gt|quot|apos|nbsp);/g, (_, e) => ENTITIES[e])))
+    .join('')
+    .replace(/[\ue000-\ue07f]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000))
+  return words
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\[[ xX]\]\s+/, '')
+}
+
+/** The text Scrinotia shows for a wikilink's body: its alias, else its target with its heading. */
+function wikilinkLabel(body) {
+  const bar = body.indexOf('|')
+  if (bar >= 0) return body.slice(bar + 1)
+  const hash = body.indexOf('#')
+  const target = (hash < 0 ? body : body.slice(0, hash)).trim()
+  const sub = hash < 0 ? null : body.slice(hash + 1).trim()
+  if (!target) return `#${sub ?? ''}`
+  return sub ? `${target} › ${sub}` : target
 }

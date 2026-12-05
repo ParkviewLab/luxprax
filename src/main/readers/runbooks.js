@@ -20,13 +20,13 @@
 // as written. A date with which an item opens (`2026-12-03: …`) is given as
 // the fact `noted`.
 //
-// Opened at the section's heading (design section 8); `line` is the item's.
+// Opened at the item's line, its first sentence found there (design section 8).
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { parseNote } from './frontmatter.js'
 import { findRepositories } from './files-repos.js'
-import { lines, headings, listItems, plain, firstSentence } from './files-markdown.js'
+import { lines, headings, listItems, plain, firstSentence, findText, sentence } from './files-markdown.js'
 
 const OPEN_ITEMS = /^open items$/i
 
@@ -96,7 +96,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         category: 'runbooks',
         id: `${path}:${item.line}`,
         what,
-        where: { kind: 'file', path, line: item.line, heading: item.heading },
+        where: { kind: 'file', path, line: item.line, heading: item.heading, find: sentence(findText(item.text)) || null },
         why: null,
         due: null,
         lastSaid: null,
