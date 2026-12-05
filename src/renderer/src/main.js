@@ -4,8 +4,9 @@
 // The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
 // the readings come from the main process through the preload, and nothing
-// here writes. Opening a matter in its place comes later (plan step 6), as do
-// the answers, spotlighting and the settings (0.2.0) and the check (0.4.0).
+// here writes. A matter's title opens it in its right place, by the main
+// process. The answers, spotlighting and the settings come in 0.2.0, the
+// check in 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -125,9 +126,18 @@ function factPair(label, value) {
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
-  const title = el('div', 'title', m.what)
-  title.title = m.what
-  item.append(title)
+  // The title opens the matter in its right place (design section 8).
+  const title = el('button', 'title title-open', m.what)
+  title.type = 'button'
+  title.title = `${m.what}\nOpen it`
+  const said = el('p', 'problem')
+  said.hidden = true
+  title.addEventListener('click', async () => {
+    const result = await api.openMatter(row.id, m.id)
+    said.textContent = result?.message ?? ''
+    said.hidden = !result?.message
+  })
+  item.append(title, said)
   const facts = el('div', 'facts')
   const project = projectOf(m)
   if (project) facts.append(el('span', 'project block display', project))

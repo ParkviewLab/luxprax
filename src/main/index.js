@@ -3,9 +3,12 @@
 //
 // The main process: one window, and Luxprax running as one copy. The nine
 // places are read here, at start, when the window is brought forward and every
-// fifteen minutes (reading.js), with the settings loaded from settings.json in
+// fifteen minutes (reading.js; a read for being brought forward waits two
+// minutes from the last), with the settings loaded from settings.json in
 // the application's own folder for its data; each reading goes to the window
-// over IPC through the preload. Nothing is written anywhere.
+// over IPC through the preload. A matter is opened in its right place
+// (opening.js) when the window asks by its category and id alone, looked up
+// in the last reading. Nothing is written anywhere.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -14,7 +17,8 @@
 //   LUXPRAX_FIXTURE=<category> the same, with that category's row opened at
 //                              start (a CATEGORIES id, e.g. tangents).
 
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
@@ -25,6 +29,7 @@ import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings, loadSettings } from './settings.js'
 import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
+import { howToOpen, openMatter, plistVersion, versionAtLeast, SCRINOTIA_LEAST } from './opening.js'
 
 // The window's least content size, at which no label runs onto a second line
 // even when every row carries its notes (see theme.css).
@@ -55,7 +60,47 @@ function startReading() {
   })
   ipcMain.handle('reading:get', () => payload(readings.latest()))
   ipcMain.handle('reading:openAtStart', () => openAtStart)
+  ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
   readings.start()
+}
+
+/**
+ * Whether a Scrinotia that answers scrinotia://open is installed. On macOS its
+ * version is read from the application's Info.plist; on Linux only whether a
+ * program takes the link can be known, and that is taken as enough.
+ */
+async function scrinotiaInstalled() {
+  const link = 'scrinotia://open'
+  if (process.platform !== 'darwin') return !!app.getApplicationNameForProtocol(link)
+  let path
+  try {
+    path = (await app.getApplicationInfoForProtocol(link)).path
+  } catch {
+    return false
+  }
+  try {
+    const version = plistVersion(readFileSync(join(path, 'Contents/Info.plist'), 'utf-8'))
+    return version == null || versionAtLeast(version, SCRINOTIA_LEAST)
+  } catch {
+    return true
+  }
+}
+
+/** Opens the matter of that category and id as last read; says what could not be done. */
+async function openById(category, id) {
+  const row = readings?.latest()?.rows.find((r) => r.id === category)
+  const matter = row?.reading?.matters.find((m) => m.id === id)
+  if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
+  const plan = howToOpen(matter, { reading: row.reading, settings, scrinotia: await scrinotiaInstalled() })
+  try {
+    return await openMatter(plan, {
+      openExternal: (url) => shell.openExternal(url),
+      openPath: (path) => shell.openPath(path),
+      exists: (path) => existsSync(path),
+    })
+  } catch (err) {
+    return { opened: false, message: `It could not be opened: ${err?.message ?? err}` }
+  }
 }
 
 function createWindow() {
@@ -79,8 +124,8 @@ function createWindow() {
   })
   // No page may open windows of its own.
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  // Brought forward: read again (a read already running is joined).
-  win.on('focus', () => readings?.readNow())
+  // Brought forward: read again, unless a read began in the last two minutes.
+  win.on('focus', () => readings?.readOnFocus())
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else win.loadFile(join(__dirname, '../renderer/index.html'))
   return win

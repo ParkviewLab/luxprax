@@ -38,6 +38,8 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended to refer
 
 Luxprax reads when it starts, when it is brought forward, and every fifteen minutes whilst it runs (requirement 8). Each category has a reader, a small piece of the program that returns that category's matters and nothing else, so that one can be corrected without touching the others. Each matter a reader returns carries the five facts of requirement 1 so far as its home states them.
 
+**Amended 4 December 2026, in building the window:** a read for Luxprax being brought forward is made only when two minutes or more have passed since the last read began; the read at start and the read every fifteen minutes are unchanged. Ground: three of the nine readers (pull requests, issues and unreleased merges) may call `gh`, which counts against GitHub's rate limits, and switching back to the window several times a minute would otherwise read everything each time; two minutes keeps a figure seen on coming back at most that old.
+
 | Category | Read from | One matter is | Outstanding when | Can be due |
 |---|---|---|---|---|
 | Tangents | the notes in the Library's `Tangents/Discovered Tangents` | one note | the note is in that folder | yes, by `due` |

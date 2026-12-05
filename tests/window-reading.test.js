@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest'
-import { createReadings, INTERVAL_MS } from '../src/main/reading.js'
+import { createReadings, INTERVAL_MS, FOCUS_GAP_MS } from '../src/main/reading.js'
 
 function fakeTimers() {
   const t = { calls: [], setInterval: (fn, ms) => (t.calls.push({ fn, ms }), 1), clearInterval: () => (t.cleared = true) }
@@ -62,5 +62,22 @@ describe('the readings', () => {
     await r.readNow()
     expect(r.latest()).toEqual({ rows: ['a'], totalDue: 1 })
     expect(errors).toEqual(['down'])
+  })
+
+  it('reads for being brought forward only two minutes or more after the last read began', async () => {
+    let t = 0
+    let reads = 0
+    const r = createReadings({ read: async () => (reads++, { rows: [], totalDue: 0, last: {} }), onReading: () => {}, now: () => t })
+    expect(FOCUS_GAP_MS).toBe(2 * 60 * 1000)
+    await r.readNow()
+    t = FOCUS_GAP_MS - 1
+    await r.readOnFocus()
+    expect(reads).toBe(1)
+    t = FOCUS_GAP_MS
+    await r.readOnFocus()
+    expect(reads).toBe(2)
+    t += 1000
+    await r.readNow() // the start and fifteen-minute reads are not held back
+    expect(reads).toBe(3)
   })
 })
