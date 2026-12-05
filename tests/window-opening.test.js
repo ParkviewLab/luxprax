@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest'
-import { howToOpen, openMatter, scrinotiaLink, scrinotiaCan, findText, versionAtLeast, plistVersion } from '../src/main/opening.js'
+import { howToOpen, openMatter, scrinotiaLink, scrinotiaCan, versionAtLeast, plistVersion } from '../src/main/opening.js'
+import { findText, sentence } from '../src/main/readers/files-markdown.js'
 
 // Matters in the shapes the readers give them.
 const lib = '/home/u/Library'
@@ -12,7 +13,7 @@ const M = {
   planFile: { category: 'plans', id: '/home/u/dev/plans/2026-11-29-x.md', where: { kind: 'file', path: '/home/u/dev/plans/2026-11-29-x.md' }, facts: {} },
   planBook: { category: 'plans', id: `${lib}/Near-term Plans/B`, where: { kind: 'book', path: `${lib}/Near-term Plans/B` }, facts: { note: `${lib}/Near-term Plans/B/00 - B.md` } },
   idea: { category: 'inflight', id: '/r/x-main/docs/in-flight_ideas.md#An idea', where: { kind: 'file', path: '/r/x-main/docs/in-flight_ideas.md', line: 12, heading: 'An idea' }, facts: {} },
-  runbookItem: { category: 'runbooks', id: '/r/dl-main/runbooks/a.md:40', what: 'The stack runs postgres:16, *cached* in June.', where: { kind: 'file', path: '/r/dl-main/runbooks/a.md', line: 40, heading: 'Open items' }, facts: {} },
+  runbookItem: { category: 'runbooks', id: '/r/dl-main/runbooks/a.md:40', what: 'The stack runs postgres:16, cached in June.', where: { kind: 'file', path: '/r/dl-main/runbooks/a.md', line: 40, heading: 'Open items', find: '2026-12-03: The stack runs postgres:16, cached in June.' }, facts: {} },
   report: { category: 'scheduledRuns', id: `${lib}/Luxprax/Weekly checks/2026-12-04 report.md`, where: { kind: 'file', path: `${lib}/Luxprax/Weekly checks/2026-12-04 report.md` }, facts: {} },
   run: { category: 'scheduledRuns', id: 's1', where: { kind: 'run', url: 'claude://claude.ai/epitaxy/s1' }, facts: { task: 'nightly-sweep', summary: 'Swept three folders.' } },
   pr: { category: 'pullRequests', id: 'ParkviewLab/x#7', where: { kind: 'url', url: 'https://github.com/ParkviewLab/x/pull/7' }, facts: {} },
@@ -64,7 +65,7 @@ describe('the program and the place for each kind', () => {
     expect(params(howToOpen(idea, withFind))).toEqual({ path: M.idea.where.path, heading: idea.where.heading, line: '12', find: 'Open matters with find in Scrinotia' })
   })
   it('finds a runbook item’s first sentence beside its line', () => {
-    expect(params(howToOpen(M.runbookItem, withFind))).toEqual({ path: M.runbookItem.where.path, line: '40', find: 'The stack runs postgres:16, cached in June.' })
+    expect(params(howToOpen(M.runbookItem, withFind))).toEqual({ path: M.runbookItem.where.path, line: '40', find: M.runbookItem.where.find })
   })
   it('sends nothing to find for a kind that opens a whole note', () => {
     for (const m of [M.tangent, M.proposal, M.planFile, M.planBook, M.report]) {
@@ -154,8 +155,10 @@ describe('the words to find, as they read on the page', () => {
   it('turns escapes and entities into their characters, and drops tags', () => {
     expect(findText('Not \\*emphasis\\* &amp; <b>bold</b>')).toBe('Not *emphasis* & bold')
   })
-  it('drops a task box, and the ellipsis that ends a shortened text', () => {
+  it('drops a task box', () => {
     expect(findText('[ ] Check the backups')).toBe('Check the backups')
-    expect(findText('A long first sentence cut short…')).toBe('A long first sentence cut short')
+  })
+  it('keeps what a code span holds that would otherwise read as Markdown', () => {
+    expect(sentence(findText('Run `<repo>-main` over `**/*.md` and `__init__.py`. More.'))).toBe('Run <repo>-main over **/*.md and __init__.py.')
   })
 })

@@ -9,6 +9,7 @@
 // no path or address is ever taken from it.
 
 import { dirname } from 'node:path'
+import { findText } from './readers/files-markdown.js'
 
 /** The least Scrinotia that answers scrinotia://open (design section 8). */
 export const SCRINOTIA_LEAST = '0.27.0'
@@ -48,56 +49,6 @@ export function scrinotiaLink(path, { heading = null, line = null, find = null }
   return `scrinotia://open?${q.toString()}`
 }
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-
-/**
- * Markdown as its words read on Scrinotia's preview, for its Find, which
- * matches the rendered text exactly: code spans keep their content and lose
- * their backticks; links and wikilinks become the text shown for them; images,
- * comments (%%…%%) and HTML tags go; the marks of emphasis, strikethrough and
- * highlight go; escapes and the common entities become their characters; a
- * task box and a trailing ellipsis (the cut of a shortened text) go, what
- * precedes the ellipsis being still a part of the page's text.
- */
-export function findText(markdown) {
-  const escaped = (c) => String.fromCharCode(0xe000 + c.charCodeAt(0))
-  const words = String(markdown ?? '')
-    .split(/(?<!\\)(`[^`]*`)/)
-    .map((part, i) => (i % 2 ? part.slice(1, -1) : part
-      .replace(/\\([!-/:-@[-`{-~])/g, (_, c) => escaped(c))
-      .replace(/%%[\s\S]*?%%/g, '')
-      .replace(/!\[\[[^\]]*\]\]/g, '')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-      .replace(/\[\[([^\]]*)\]\]/g, (_, body) => wikilinkLabel(body))
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/<\/?[a-zA-Z][^>]*>/g, '')
-      .replace(/\*\*(?!\s)(.+?)(?<!\s)\*\*/g, '$1')
-      .replace(/(^|[^\p{L}\p{N}_])__(?!\s)(.+?)(?<!\s)__(?![\p{L}\p{N}_])/gu, '$1$2')
-      .replace(/\*(?![\s*])(.+?)(?<![\s*])\*/g, '$1')
-      .replace(/(^|[^\p{L}\p{N}_])_(?![\s_])(.+?)(?<![\s_])_(?![\p{L}\p{N}_])/gu, '$1$2')
-      .replace(/(~~?)(?![\s~])(.+?)(?<![\s~])\1/g, '$2')
-      .replace(/==(?!\s)(.+?)(?<!\s)==/g, '$1')
-      .replace(/&(amp|lt|gt|quot|apos|nbsp);/g, (_, e) => ENTITIES[e])))
-    .join('')
-    .replace(/[\ue000-\ue07f]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000))
-  return words
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^\[[ xX]\]\s+/, '')
-    .replace(/\s*…$/, '')
-}
-
-/** The text Scrinotia shows for a wikilink's body: its alias, else its target with its heading. */
-function wikilinkLabel(body) {
-  const bar = body.indexOf('|')
-  if (bar >= 0) return body.slice(bar + 1)
-  const hash = body.indexOf('#')
-  const target = (hash < 0 ? body : body.slice(0, hash)).trim()
-  const sub = hash < 0 ? null : body.slice(hash + 1).trim()
-  if (!target) return `#${sub ?? ''}`
-  return sub ? `${target} › ${sub}` : target
-}
-
 /**
  * Where a matter of a Markdown kind lands: the file, with a heading or a line
  * where the matter is one of several in it; for a book, its description note.
@@ -121,14 +72,16 @@ function markdownPlace(matter) {
 
 /**
  * The words to find where the matter is a place within a note (design section
- * 8, amended 4 December 2026): a runbook's item by its first sentence, an
- * in-flight idea by its heading; null for a kind that opens a whole note.
+ * 8, amended 4 December 2026): a runbook's item by its first sentence, which
+ * its reader gives as `where.find` from the item's own Markdown; an in-flight
+ * idea by its heading; null for a kind that opens a whole note.
  */
 function findFor(matter) {
   const w = matter.where ?? {}
   if (w.kind !== 'file') return null
-  const source = matter.category === 'runbooks' ? matter.what : matter.category === 'inflight' ? w.heading : null
-  return typeof source === 'string' ? findText(source) || null : null
+  if (matter.category === 'runbooks') return typeof w.find === 'string' && w.find ? w.find : null
+  if (matter.category === 'inflight') return typeof w.heading === 'string' ? findText(w.heading) || null : null
+  return null
 }
 
 /**

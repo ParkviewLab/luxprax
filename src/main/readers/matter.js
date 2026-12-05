@@ -39,6 +39,7 @@ export const CATEGORIES = [
  * @property {string} [path]     absolute path of the file, or of the book's folder
  * @property {number} [line]     1-based line where the matter starts, for a matter within a file
  * @property {string} [heading]  the heading text, for an in-flight idea
+ * @property {string} [find]     the words to find in Scrinotia, as they read on the page, for a runbook's item
  * @property {string} [url]      for a pull request, an issue, a repository or a run
  */
 

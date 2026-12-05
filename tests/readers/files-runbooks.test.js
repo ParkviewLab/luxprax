@@ -28,7 +28,7 @@ describe('the runbooks reader', () => {
       ['docs/workstations.md', 'Another numbered item.'],
     ])
   })
-  it('gives each item its five facts, its date and where to open it', async () => {
+  it('gives each item its five facts, its date, where to open it and the words to find there', async () => {
     const { matters } = await read(settings, {})
     expect(matters[1]).toMatchObject({
       category: 'runbooks',
@@ -39,6 +39,10 @@ describe('the runbooks reader', () => {
       facts: { repository: 'garycoding/Development-Lab', noted: '2026-12-03', detail: 'It showed six faults, each corrected. - A nested point belongs to the item above.' },
     })
     expect(matters[0].facts.detail).toBe('A second sentence of detail.')
+    expect(matters.slice(0, 2).map((m) => m.where.find)).toEqual([
+      'The joplin_server stack runs postgres:16; pinning it is the proposal "Joplin\'s database".',
+      '2026-12-03: a trial on rex ran update twice.',
+    ])
     expect(matters[0].id).toMatch(/trixie\.md:11$/)
   })
   it('fails when the repository of runbooks is not found', async () => {
