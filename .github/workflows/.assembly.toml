@@ -6,3 +6,8 @@ dev = true
 job = "installers"
 reason = "macOS signing is set up only when its secrets exist; the part's empty values make electron-builder fail instead of building unsigned"
 workflow = "release"
+
+[[slots]]
+job = "installers"
+reason = "no Windows installer is built: the owner's ruling of 2026-12-05, the requirements naming macOS and Ubuntu only (docs/decisions.md)"
+workflow = "both"

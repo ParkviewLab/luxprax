@@ -1,5 +1,6 @@
 # electron-builder — packages the electron-vite build (out/) into platform
-# installers: .dmg (macOS), NSIS .exe (Windows), .AppImage + .deb (Linux).
+# installers: .dmg (macOS), .AppImage + .deb (Linux). No Windows installer is
+# built (docs/decisions.md, 2026-12-05).
 # Run after `npm run build`. The macOS build signs + notarizes when the Apple secrets
 # are set, else unsigned (see the handbook's electron-tooling.md).
 appId: ai.parkviewlab.luxprax
@@ -30,13 +31,6 @@ mac:
   # unsigned. Notarization activates from those env vars; electron-builder applies its
   # default Electron entitlements under the hardened runtime, so no custom entitlements
   # plist is needed.
-win:
-  target: nsis
-nsis:
-  artifactName: ${name}-${version}-setup.${ext}
-  oneClick: false
-  allowToChangeInstallationDirectory: true
-  shortcutName: ${productName}
 linux:
   target:
     - AppImage
