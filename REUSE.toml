@@ -1,0 +1,41 @@
+# Catch-all REUSE annotations; per-file SPDX headers still win where present.
+# Verify: uvx --from "reuse[charset-normalizer]" reuse lint
+version = 1
+
+SPDX-PackageName = "Luxprax"
+SPDX-PackageSupplier = "Gary Frattarola <garyf@parkviewlab.ai>"
+
+[[annotations]]
+path = ["docs/**", "README.md", "LICENSING.md", "SECURITY.md", "CHANGELOG.md", "REUSE.toml", ".gitignore", "AGENTS.md", "CLAUDE.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["LICENSE"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = [".github/**", "package.json", "package-lock.json", "electron-builder.yml", "tests/fixtures/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# The app icon is a mark: all rights reserved, not relicensed by the
+# repository. The present icon is a PLACEHOLDER, to be replaced by the
+# designed one; the replacement keeps this annotation.
+[[annotations]]
+path = ["build/icon.png", "build/icon.svg", "build/icon.icns", "build/icons/**", "brand/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
+SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
+
+# Michroma, the brand's display face, copied unchanged from the handbook's
+# brand/fonts under its own licence, with its notice beside it.
+[[annotations]]
+path = ["src/renderer/src/fonts/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 The Michroma Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
