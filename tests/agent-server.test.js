@@ -1,0 +1,433 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The server for agents (design section 6). A real MCP client, the SDK's own
+// over its Streamable HTTP transport, calls each tool on a server listening on
+// the loopback address at a port the system chooses. The reading is made of
+// invented matters, and the Spotlighted note is a copy of the fixture note in
+// a fresh folder under the system's temporary directory: never the real
+// Library.
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs'
+import net from 'node:net'
+import http from 'node:http'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { CATEGORIES } from '../src/main/readers/matter.js'
+import { createAgentServer, cameToLoopback, AGENT_PORT, INSTRUCTIONS } from '../src/main/agentServer.js'
+import { TOOL_NAMES, sessionTitle } from '../src/main/agentTools.js'
+
+const fixtureNote = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
+const home = '/home/someone'
+const today = '2026-12-05'
+
+let library, note, server, client, reads, spotlightedCalls, result
+
+/** The invented matters, under the temporary Library. */
+function matters() {
+  const tangent = (name, due, discovered) => ({
+    category: 'tangents',
+    id: `${library}/Tangents/Discovered Tangents/${name}.md`,
+    what: name,
+    where: { kind: 'file', path: `${library}/Tangents/Discovered Tangents/${name}.md` },
+    why: `${name} waits on the release`,
+    due,
+    facts: { project: 'example-tool', discovered, status: 'open' },
+  })
+  const runbookPath = `${home}/dev/github/ExampleOrg/Development-Lab/Development-Lab-main/runbooks/library.md`
+  return [
+    tangent('A cache for the lookups', '2026-12-01', '2026-11-01'),
+    tangent('A later tangent', '2026-12-20', '2026-10-01'),
+    tangent('An overdue tangent', '2026-11-20', '2026-11-10'),
+    tangent('An undated tangent', null, '2026-09-01'),
+    {
+      category: 'proposals',
+      id: `${library}/Proposals/Better tangents`,
+      what: 'Better tangents',
+      where: { kind: 'book', path: `${library}/Proposals/Better tangents` },
+      why: null,
+      due: null,
+      facts: { status: 'proposal', note: `${library}/Proposals/Better tangents/00 - Better tangents.md` },
+    },
+    {
+      category: 'runbooks',
+      id: `${runbookPath}:40`,
+      what: 'Check the backup of the Library.',
+      where: { kind: 'file', path: runbookPath, line: 40, heading: 'Open items', find: 'Check the backup of the Library.' },
+      why: null,
+      due: null,
+      facts: { project: 'Development-Lab', repository: 'ExampleOrg/Development-Lab', runbook: 'library.md', line: 40 },
+    },
+    {
+      category: 'issues',
+      id: 'ExampleOrg/example-app#14',
+      what: 'The importer drops a field',
+      where: { kind: 'url', url: 'https://github.com/ExampleOrg/example-app/issues/14' },
+      why: null,
+      due: null,
+      facts: { repository: 'ExampleOrg/example-app', number: 14, status: 'open', opened: '2026-11-02' },
+    },
+    {
+      category: 'issues',
+      id: 'ExampleOrg/example-app#16',
+      what: 'The exporter loses the dates',
+      where: { kind: 'url', url: 'https://github.com/ExampleOrg/example-app/issues/16' },
+      why: null,
+      due: null,
+      facts: { repository: 'ExampleOrg/example-app', number: 16, status: 'open', opened: '2026-10-02' },
+    },
+    {
+      category: 'issues',
+      id: 'ExampleOrg/other#3',
+      what: 'Another repository',
+      where: { kind: 'url', url: 'https://github.com/ExampleOrg/other/issues/3' },
+      why: null,
+      due: null,
+      facts: { repository: 'ExampleOrg/other', number: 3, status: 'open', opened: '2026-11-03' },
+    },
+  ]
+}
+
+/** A reading in readAll's shape; `notCurrent` names categories marked so, `unread` those never read. */
+function makeReading({ notCurrent = [], unread = [] } = {}) {
+  const all = matters()
+  const rows = CATEGORIES.map((c) => {
+    if (unread.includes(c.id)) return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading: null, due: null, outstanding: null, notCurrent: true, error: 'gh could not be run' }
+    const ms = all.filter((m) => m.category === c.id)
+    const due = c.canBeDue ? ms.filter((m) => m.due != null && m.due <= today).length : null
+    return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading: { matters: ms }, due, outstanding: ms.length, notCurrent: notCurrent.includes(c.id), error: null }
+  })
+  return { rows, totalDue: rows.reduce((n, r) => n + (r.due ?? 0), 0) }
+}
+
+async function startServer(o = {}) {
+  server = createAgentServer({
+    version: '9.9.9',
+    port: 0,
+    log: o.log ?? (() => {}),
+    tools: {
+      read: async () => (reads++, result),
+      settings: () => ({ library }),
+      home,
+      today: () => today,
+      now: () => Date.parse('2026-12-05T12:00:00Z'),
+      afterSpotlight: () => spotlightedCalls++,
+    },
+  })
+  return server.start()
+}
+
+async function connect() {
+  client = new Client({ name: 'luxprax-test', version: '1' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(server.url())))
+}
+
+async function call(name, args = {}) {
+  const res = await client.callTool({ name, arguments: args })
+  return { res, text: res.content[0].text, body: res.isError ? null : safeJson(res.content[0].text) }
+}
+
+function safeJson(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+beforeEach(async () => {
+  library = mkdtempSync(join(tmpdir(), 'luxprax-agents-'))
+  mkdirSync(join(library, 'Luxprax'))
+  note = join(library, 'Luxprax', 'Spotlighted.md')
+  copyFileSync(fixtureNote, note)
+  reads = 0
+  spotlightedCalls = 0
+  result = makeReading()
+  await startServer()
+  await connect()
+})
+
+afterEach(async () => {
+  try {
+    await client?.close()
+  } catch {
+    // already closed
+  }
+  await server?.stop()
+  rmSync(library, { recursive: true, force: true })
+  client = null
+  server = null
+})
+
+describe('the server for agents', () => {
+  it('answers at 127.0.0.1, on the port fixed for it', () => {
+    expect(AGENT_PORT).toBe(35870)
+    expect(server.url()).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/)
+  })
+
+  it('offers exactly the four tools', async () => {
+    const names = (await client.listTools()).tools.map((t) => t.name).sort()
+    expect(names).toEqual([...TOOL_NAMES].sort())
+    expect(names).toEqual(['counts', 'list_spotlighted', 'list_waiting', 'spotlight'])
+  })
+
+  it('gives an agent the three things of design section 6', () => {
+    const said = client.getInstructions()
+    expect(said).toBe(INSTRUCTIONS)
+    expect(said).toMatch(/may have changed the moment after: read it again before relying on it/)
+    expect(said).toMatch(/question for the owner\. Do not act on one silently/)
+    expect(said).toMatch(/bears on the work in hand now, and say why; do not spotlight to draw attention to your own work/)
+  })
+
+  it('reads afresh for every answer', async () => {
+    await call('counts')
+    await call('counts')
+    expect(reads).toBe(2)
+  })
+})
+
+describe('counts', () => {
+  it('gives the nine rows in the window\'s order, with its labels, and the total due', async () => {
+    const { body } = await call('counts')
+    expect(body.rows.map((r) => r.label)).toEqual(CATEGORIES.map((c) => c.label))
+    expect(body.rows[2].label).toBe('Near-term Plans')
+    const tangents = body.rows.find((r) => r.category === 'tangents')
+    expect(tangents).toMatchObject({ due: 2, outstanding: 4, can_be_due: true })
+    expect(body.rows.find((r) => r.category === 'issues')).toMatchObject({ due: null, outstanding: 3, can_be_due: false })
+    expect(body.total_due).toBe(2)
+    expect(body.total_due_note).toBeNull()
+  })
+
+  it('marks a figure that is not current, and never gives an unread figure as nought', async () => {
+    result = makeReading({ notCurrent: ['issues'], unread: ['proposals'] })
+    const { body } = await call('counts')
+    expect(body.rows.find((r) => r.category === 'issues').notes).toContain('not current')
+    const proposals = body.rows.find((r) => r.category === 'proposals')
+    expect(proposals).toMatchObject({ due: null, outstanding: null })
+    expect(proposals.notes).toContain('not current')
+    expect(proposals.problems).toContain('Not read: gh could not be run')
+    expect(body.total_due).toBeNull()
+    expect(body.total_due_note).toMatch(/Not known/)
+  })
+})
+
+describe('list_waiting', () => {
+  it('lists a category in the window\'s order: due first, most overdue first, then the rest oldest first', async () => {
+    const { body } = await call('list_waiting', { category: 'tangents' })
+    expect(body.categories).toHaveLength(1)
+    const list = body.categories[0]
+    expect(list.label).toBe('Tangents')
+    expect(list.matters.map((m) => m.what)).toEqual(['An overdue tangent', 'A cache for the lookups', 'An undated tangent', 'A later tangent'])
+  })
+
+  it('gives each matter what an opened row shows, where it lives, and its link', async () => {
+    const { body } = await call('list_waiting', { category: 'tangents' })
+    const m = body.categories[0].matters[0]
+    expect(m).toMatchObject({
+      what: 'An overdue tangent',
+      project: 'example-tool',
+      why: 'An overdue tangent waits on the release',
+      due: '2026-11-20',
+      is_due: true,
+      state: 'open',
+      facts: { discovered: '2026-11-10' },
+      where: { path: `${library}/Tangents/Discovered Tangents/An overdue tangent.md` },
+      link: '[[Tangents/Discovered Tangents/An overdue tangent|An overdue tangent]]',
+    })
+    expect(m.facts).not.toHaveProperty('status')
+  })
+
+  it('gives the absolute path, line and heading of a file, a book\'s description note, and an address', async () => {
+    const { body } = await call('list_waiting')
+    expect(body.categories.map((c) => c.category)).toEqual(CATEGORIES.map((c) => c.id))
+    const of = (id) => body.categories.find((c) => c.category === id).matters
+    expect(of('runbooks')[0].where).toEqual({ path: `${home}/dev/github/ExampleOrg/Development-Lab/Development-Lab-main/runbooks/library.md`, line: 40, heading: 'Open items' })
+    expect(of('runbooks')[0].link).toBe('[Check the backup of the Library.](<~/dev/github/ExampleOrg/Development-Lab/Development-Lab-main/runbooks/library.md#Open items>)')
+    expect(of('proposals')[0].where).toEqual({ path: `${library}/Proposals/Better tangents/00 - Better tangents.md`, book_folder: `${library}/Proposals/Better tangents` })
+    expect(of('proposals')[0].state).toBe('proposal')
+    expect(of('issues')[0]).toMatchObject({ what: 'The exporter loses the dates', where: { url: 'https://github.com/ExampleOrg/example-app/issues/16' }, link: '[example-app#16](https://github.com/ExampleOrg/example-app/issues/16)', state: null })
+  })
+
+  it('gives only those due', async () => {
+    const { body } = await call('list_waiting', { only_due: true })
+    const all = body.categories.flatMap((c) => c.matters.map((m) => m.what))
+    expect(all).toEqual(['An overdue tangent', 'A cache for the lookups'])
+  })
+
+  it('gives only those of a named project or repository', async () => {
+    const byName = (await call('list_waiting', { category: 'issues', project: 'example-app' })).body.categories[0].matters
+    expect(byName.map((m) => m.what)).toEqual(['The exporter loses the dates', 'The importer drops a field'])
+    const byRepo = (await call('list_waiting', { project: 'exampleorg/OTHER' })).body.categories.flatMap((c) => c.matters)
+    expect(byRepo.map((m) => m.what)).toEqual(['Another repository'])
+    const both = (await call('list_waiting', { project: 'example-tool', only_due: true })).body.categories.flatMap((c) => c.matters)
+    expect(both.map((m) => m.what)).toEqual(['An overdue tangent', 'A cache for the lookups'])
+  })
+
+  it('refuses a category it does not know', async () => {
+    const res = await client.callTool({ name: 'list_waiting', arguments: { category: 'plans' } })
+    expect(res.isError).toBe(true)
+  })
+})
+
+describe('list_spotlighted', () => {
+  it('gives the entries as the window shows them, with whether each matter is gone', async () => {
+    const { body } = await call('list_spotlighted')
+    expect(body.exists).toBe(true)
+    expect(body.entries.map((e) => e.project)).toEqual(['Development-Lab', 'example-app', 'example-app', 'example-tool', 'example-tool', 'handbook', null])
+    const issue14 = body.entries.find((e) => e.link?.includes('/issues/14'))
+    expect(issue14).toMatchObject({ project: 'example-app', why: 'blocks the importer', added: '2026-11-30', by: 'an agent (session "Importer")', gone: false, state: 'outstanding', category: 'Issues' })
+    const issue15 = body.entries.find((e) => e.link?.includes('/issues/15'))
+    expect(issue15).toMatchObject({ gone: true, state: 'no longer outstanding' })
+  })
+
+  it('gives the entries of one project', async () => {
+    const { body } = await call('list_spotlighted', { project: 'EXAMPLE-TOOL' })
+    expect(body.count).toBe(2)
+    expect(body.entries.every((e) => e.project === 'example-tool')).toBe(true)
+  })
+})
+
+describe('spotlight', () => {
+  it('adds one entry through the window\'s path, naming the session that added it', async () => {
+    const { res, text } = await call('spotlight', { link: '[[Tangents/Discovered Tangents/An overdue tangent|An overdue tangent]]', why: 'bears on the release', session: 'Release · 0.3.0 "final"' })
+    expect(res.isError).toBeFalsy()
+    expect(text).toBe('Spotlighted: An overdue tangent, under the project example-tool.')
+    const lines = readFileSync(note, 'utf-8').split('\n')
+    const added = lines.find((l) => l.includes('An overdue tangent'))
+    expect(added).toBe(`- [[Tangents/Discovered Tangents/An overdue tangent|An overdue tangent]] · project: example-tool · added ${today} by an agent (session "Release - 0.3.0 'final'") · why: bears on the release`)
+    // It stands among the entries, before "Removed".
+    expect(lines.indexOf(added)).toBeLessThan(lines.indexOf('## Removed'))
+    expect(spotlightedCalls).toBe(1)
+    const listed = (await call('list_spotlighted', { project: 'example-tool' })).body.entries
+    expect(listed.find((e) => e.title === 'An overdue tangent')).toMatchObject({ by: `an agent (session "Release - 0.3.0 'final'")`, gone: false })
+  })
+
+  it('takes every link list_waiting gives', async () => {
+    const { body } = await call('list_waiting')
+    const links = body.categories.flatMap((c) => c.matters.map((m) => m.link))
+    let added = 0
+    for (const link of links) {
+      const { res, text } = await call('spotlight', { link, why: 'a test', session: 'Tests' })
+      if (res.isError) expect(text).toMatch(/^It is already spotlighted/)
+      else added++
+    }
+    // The fixture note already holds the tangent, the issue 14 and the runbook's item.
+    expect(added).toBe(links.length - 3)
+  })
+
+  it('puts the project the caller gives, or none where neither is known', async () => {
+    await call('spotlight', { link: '[[Proposals/Better tangents/00 - Better tangents|Better tangents]]', why: 'next', session: 'S', project: 'luxprax' })
+    expect(readFileSync(note, 'utf-8')).toMatch(/\[\[Proposals\/Better tangents\/00 - Better tangents\|Better tangents\]\] · project: luxprax · added/)
+  })
+
+  it('refuses a link that names no outstanding matter, and writes nothing', async () => {
+    const before = readFileSync(note, 'utf-8')
+    const gone = await call('spotlight', { link: '[example-app#15](https://github.com/ExampleOrg/example-app/issues/15)', why: 'x', session: 'S' })
+    expect(gone.res.isError).toBe(true)
+    expect(gone.text).toMatch(/names no outstanding matter/)
+    const strange = await call('spotlight', { link: '[A page](https://example.org/x)', why: 'x', session: 'S' })
+    expect(strange.text).toMatch(/names no outstanding matter/)
+    const nonsense = await call('spotlight', { link: 'no link at all', why: 'x', session: 'S' })
+    expect(nonsense.text).toMatch(/not a link Luxprax can read/)
+    expect(readFileSync(note, 'utf-8')).toBe(before)
+    expect(spotlightedCalls).toBe(0)
+  })
+
+  it('refuses an entry already in the list, saying which', async () => {
+    const before = readFileSync(note, 'utf-8')
+    const { res, text } = await call('spotlight', { link: '[example-app#14](https://github.com/ExampleOrg/example-app/issues/14)', why: 'x', session: 'S' })
+    expect(res.isError).toBe(true)
+    expect(text).toBe('It is already spotlighted: example-app#14.')
+    expect(readFileSync(note, 'utf-8')).toBe(before)
+  })
+
+  it('refuses where the category that could hold the matter was not read, rather than calling it gone', async () => {
+    result = makeReading({ unread: ['issues'] })
+    const { res, text } = await call('spotlight', { link: '[example-app#16](https://github.com/ExampleOrg/example-app/issues/16)', why: 'x', session: 'S' })
+    expect(res.isError).toBe(true)
+    expect(text).toMatch(/cannot be told/)
+  })
+
+  it('refuses without the reason or the session', async () => {
+    const link = '[example-app#16](https://github.com/ExampleOrg/example-app/issues/16)'
+    expect((await call('spotlight', { link, why: '  ', session: 'S' })).text).toBe('Say why it needs attention now.')
+    expect((await call('spotlight', { link, why: 'x', session: ' ' })).text).toMatch(/title of the session/)
+  })
+
+  it('makes a session title safe for the line', () => {
+    expect(sessionTitle(' A  · "b"\n c ')).toBe("A - 'b' c")
+  })
+})
+
+/** A raw request to the server, with the headers given. */
+function request(method, headers, path = '/mcp') {
+  const { port } = new URL(server.url())
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path, method, headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers } }, (res) => {
+      let body = ''
+      res.on('data', (c) => (body += c))
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }))
+    })
+    req.on('error', reject)
+    req.end(method === 'POST' ? JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) : undefined)
+  })
+}
+
+describe('what reaches the server', () => {
+  it('refuses a request whose Host is not the loopback address', async () => {
+    const r = await request('POST', { host: 'attacker.example:35870' })
+    expect(r.status).toBe(403)
+    expect(r.headers['access-control-allow-origin']).toBeUndefined()
+  })
+
+  it('refuses a request whose Origin is not the loopback address', async () => {
+    const { port } = new URL(server.url())
+    const r = await request('POST', { host: `127.0.0.1:${port}`, origin: 'http://attacker.example' })
+    expect(r.status).toBe(403)
+    expect(r.headers['access-control-allow-origin']).toBeUndefined()
+    expect((await request('POST', { host: `127.0.0.1:${port}`, origin: 'null' })).status).toBe(403)
+  })
+
+  it('answers a request from the loopback address, with no CORS headers', async () => {
+    const { port } = new URL(server.url())
+    const r = await request('POST', { host: `localhost:${port}`, origin: `http://localhost:${port}` })
+    expect(r.status).toBe(200)
+    expect(Object.keys(r.headers).filter((h) => h.startsWith('access-control-'))).toEqual([])
+    expect(JSON.parse(r.body).result.tools).toHaveLength(4)
+  })
+
+  it('answers GET and DELETE with 405, and another path with 404', async () => {
+    const { port } = new URL(server.url())
+    expect((await request('GET', { host: `127.0.0.1:${port}` })).status).toBe(405)
+    expect((await request('DELETE', { host: `127.0.0.1:${port}` })).status).toBe(405)
+    expect((await request('POST', { host: `127.0.0.1:${port}` }, '/other')).status).toBe(404)
+  })
+
+  it('judges Host and Origin by the port it is bound to', () => {
+    expect(cameToLoopback({ host: '127.0.0.1:35870' }, 35870)).toBe(true)
+    expect(cameToLoopback({ host: 'localhost:35870', origin: 'http://localhost:35870' }, 35870)).toBe(true)
+    expect(cameToLoopback({ host: '127.0.0.1:35871' }, 35870)).toBe(false)
+    expect(cameToLoopback({ host: '127.0.0.1:35870', origin: 'https://127.0.0.1:35870' }, 35870)).toBe(false)
+    expect(cameToLoopback({}, 35870)).toBe(false)
+  })
+})
+
+describe('a port that cannot be bound', () => {
+  it('leaves Luxprax running, says so in one line, and throws nothing', async () => {
+    const holder = net.createServer()
+    await new Promise((res) => holder.listen(0, '127.0.0.1', res))
+    const taken = holder.address().port
+    const lines = []
+    const second = createAgentServer({ version: '9.9.9', port: taken, log: (l) => lines.push(l), tools: { read: async () => result, settings: () => ({ library }), home, today: () => today } })
+    await expect(second.start()).resolves.toEqual({ listening: false, port: null })
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatch(new RegExp(`could not listen on 127\\.0\\.0\\.1:${taken} \\(EADDRINUSE\\); Luxprax runs without it\\.`))
+    expect(second.url()).toBeNull()
+    await second.stop()
+    await new Promise((res) => holder.close(res))
+  })
+})

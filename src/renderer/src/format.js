@@ -126,7 +126,7 @@ export function openedMatters(row, today) {
 }
 
 /** A fact's name as words: 'gatheredAt' as 'gathered at'. */
-function words(key) {
+export function words(key) {
   return key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
 }
 
@@ -147,6 +147,14 @@ export function factLine(matter, today, leaveOut = []) {
 
 /** The project a matter belongs to, or null. */
 export const projectOf = (matter) => matter.facts?.project || null
+
+/** A project to prefill when the matter is spotlighted: the matter's own, or its repository's name; '' where neither is known. */
+export function projectFor(m) {
+  const f = m.facts ?? {}
+  if (f.project) return String(f.project)
+  const repo = f.repository ?? (m.category === 'pullRequests' || m.category === 'issues' ? String(m.id).split('#')[0] : null)
+  return repo ? String(repo).split('/').pop() : ''
+}
 
 /**
  * The state of a tangent, a proposal or a plan in its kind's own terms: the
