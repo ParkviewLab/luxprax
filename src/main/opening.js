@@ -46,7 +46,10 @@ function markdownPlace(matter) {
   }
   if (w.kind !== 'file' || !w.path) return null
   const place = { path: w.path }
-  if (w.heading) place.heading = w.heading
+  // A runbook's item opens at its own line, not at the section's heading,
+  // which Scrinotia would prefer if both were sent (design section 8, amended
+  // 4 December 2026).
+  if (w.heading && !(matter.category === 'runbooks' && w.line)) place.heading = w.heading
   if (w.line) place.line = w.line
   return place
 }
