@@ -346,7 +346,7 @@ function matterKeys(matter, { library, home }) {
 /** The categories that could hold a matter named by a link of this form, or null for a form Luxprax does not know. */
 function homesOf(link) {
   if (!link) return null
-  if (link.type === 'wiki') return ['tangents', 'plans', 'proposals', 'scheduledRuns']
+  if (link.type === 'wiki') return ['tangents', 'plans', 'nearTermPlans', 'proposals', 'scheduledRuns']
   if (link.type === 'file') return /\.md$/i.test(link.target) ? ['inflight', 'runbooks', 'plans'] : null
   const u = link.target
   if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+\/?$/i.test(u)) return ['pullRequests']

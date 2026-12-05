@@ -11,7 +11,7 @@ const M = {
   tangent: { category: 'tangents', id: `${lib}/Tangents/Discovered Tangents/A tangent.md`, where: { kind: 'file', path: `${lib}/Tangents/Discovered Tangents/A tangent.md` }, facts: {} },
   proposal: { category: 'proposals', id: `${lib}/Proposals/A proposal`, where: { kind: 'book', path: `${lib}/Proposals/A proposal` }, facts: { note: `${lib}/Proposals/A proposal/00 - A proposal.md` } },
   planFile: { category: 'plans', id: '/home/u/dev/plans/2026-11-29-x.md', where: { kind: 'file', path: '/home/u/dev/plans/2026-11-29-x.md' }, facts: {} },
-  planBook: { category: 'plans', id: `${lib}/Near-term Plans/B`, where: { kind: 'book', path: `${lib}/Near-term Plans/B` }, facts: { note: `${lib}/Near-term Plans/B/00 - B.md` } },
+  planBook: { category: 'nearTermPlans', id: `${lib}/Near-term Plans/B`, where: { kind: 'book', path: `${lib}/Near-term Plans/B` }, facts: { note: `${lib}/Near-term Plans/B/00 - B.md` } },
   idea: { category: 'inflight', id: '/r/x-main/docs/in-flight_ideas.md#An idea', where: { kind: 'file', path: '/r/x-main/docs/in-flight_ideas.md', line: 12, heading: 'An idea' }, facts: {} },
   runbookItem: { category: 'runbooks', id: '/r/dl-main/runbooks/a.md:40', what: 'The stack runs postgres:16, cached in June.', where: { kind: 'file', path: '/r/dl-main/runbooks/a.md', line: 40, heading: 'Open items', find: '2026-12-03: The stack runs postgres:16, cached in June.' }, facts: {} },
   report: { category: 'scheduledRuns', id: `${lib}/Luxprax/Weekly checks/2026-12-04 report.md`, where: { kind: 'file', path: `${lib}/Luxprax/Weekly checks/2026-12-04 report.md` }, facts: {} },

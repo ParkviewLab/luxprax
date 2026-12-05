@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The main process: one window, and Luxprax running as one copy. The nine
+// The main process: one window, and Luxprax running as one copy. The ten
 // places are read here, at start, when the window is brought forward and every
 // fifteen minutes (reading.js; a read for being brought forward waits two
 // minutes from the last), with the settings loaded from settings.json in

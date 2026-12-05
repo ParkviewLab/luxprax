@@ -59,6 +59,13 @@ const proposal = {
   where: { kind: 'book', path: `${library}/Proposals/Better tangents` },
   facts: { note: `${library}/Proposals/Better tangents/00 - Better tangents.md` },
 }
+const nearTermPlan = {
+  category: 'nearTermPlans',
+  id: `${library}/Near-term Plans/Alpha plan`,
+  what: 'Alpha plan',
+  where: { kind: 'book', path: `${library}/Near-term Plans/Alpha plan` },
+  facts: { note: `${library}/Near-term Plans/Alpha plan/00 - Alpha plan.md` },
+}
 const idea = {
   category: 'inflight',
   id: `${home}/dev/github/ExampleOrg/example-app/example-app-main/docs/in-flight_ideas.md#Sessions as tabs`,
@@ -67,7 +74,7 @@ const idea = {
   facts: { project: 'example-app' },
 }
 
-/** A reading of the nine places holding these matters; `notCurrent` names categories marked so. */
+/** A reading of the ten places holding these matters; `notCurrent` names categories marked so. */
 function reading(matters, { notCurrent = [] } = {}) {
   return {
     rows: CATEGORIES.map((c) => ({
@@ -124,8 +131,12 @@ describe('the form of a line', () => {
     expect(linkFor(run, ctx)).toBe('[A run](claude://claude.ai/epitaxy/s1)')
   })
 
+  it('writes a near-term plan by its description note', () => {
+    expect(linkFor(nearTermPlan, ctx)).toBe('[[Near-term Plans/Alpha plan/00 - Alpha plan|Alpha plan]]')
+  })
+
   it('reads back every link it writes as naming the same matter', () => {
-    const all = [tangent, proposal, issue, runbookItem, idea]
+    const all = [tangent, proposal, nearTermPlan, issue, runbookItem, idea]
     const lines = all.map((m) => entryLine({ link: linkFor(m, ctx), project: 'p', date: '2026-12-04', by: 'Gary', why: 'w' }).slice(2))
     const matched = matchEntries(lines.map(parseEntry), reading(all), ctx)
     expect(matched.map((e) => e.matter)).toEqual(all.map((m) => ({ category: m.category, id: m.id })))
@@ -158,6 +169,20 @@ describe('an entry against the reading', () => {
     const out = matchEntries(entries(), reading([tangent, issue]), ctx)
     expect(out[4]).toMatchObject({ state: 'asWritten', title: 'A reference page', project: 'handbook', why: 'read before the next release · and soon' })
     expect(out[5]).toMatchObject({ state: 'asWritten', title: 'Remember the session notes', project: null, link: null })
+  })
+
+  it('still matches an entry written for a book when the book was counted under plans', () => {
+    const written = parseEntry('[[Near-term Plans/Alpha plan/00 - Alpha plan|Alpha plan]] · project: luxprax · added 2026-12-01 by Gary · why: soon')
+    const now = matchEntries([written], reading([nearTermPlan]), ctx)[0]
+    expect(now).toMatchObject({ state: 'outstanding', matter: { category: 'nearTermPlans', id: nearTermPlan.id } })
+    const then = matchEntries([written], reading([{ ...nearTermPlan, category: 'plans' }]), ctx)[0]
+    expect(then).toMatchObject({ state: 'outstanding', matter: { category: 'plans', id: nearTermPlan.id } })
+  })
+
+  it('does not call a book gone where the Near-term Plans row was not read in full', () => {
+    const written = parseEntry('[[Near-term Plans/Alpha plan/00 - Alpha plan|Alpha plan]]')
+    expect(matchEntries([written], reading([], { notCurrent: ['nearTermPlans'] }), ctx)[0].state).toBe('notCurrent')
+    expect(matchEntries([written], reading([]), ctx)[0].state).toBe('gone')
   })
 
   it('matches a runbook item by its text as well as its place', () => {

@@ -10,12 +10,14 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdtemp, cp, rm, readFile } from 'node:fs/promises'
 import * as plans from '../../src/main/readers/plans.js'
+import * as nearTermPlans from '../../src/main/readers/nearTermPlans.js'
 import { setDueById } from '../../src/main/dueing.js'
 
 const fixtures = fileURLToPath(new URL('../fixtures/writers/', import.meta.url))
 let root
 let readings
 let matter
+let bookReading
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'luxprax-dueing-'))
@@ -23,8 +25,9 @@ beforeEach(async () => {
   await cp(join(fixtures, 'vault'), join(root, 'vault'), { recursive: true })
   const reading = await plans.read({ plansFolder: join(root, 'plans'), library: join(root, 'vault') }, {})
   matter = reading.matters.find((m) => m.facts.file === '2026-11-01-to-finish.md')
+  bookReading = await nearTermPlans.read({ library: join(root, 'vault') }, {})
   let reads = 0
-  readings = { latest: () => ({ rows: [{ id: 'plans', reading }] }), readNow: () => { reads++ }, reads: () => reads }
+  readings = { latest: () => ({ rows: [{ id: 'plans', reading }, { id: 'nearTermPlans', reading: bookReading }] }), readNow: () => { reads++ }, reads: () => reads }
 })
 
 afterEach(async () => {
@@ -37,6 +40,14 @@ describe('setDueById', () => {
     expect(r).toEqual({ written: true, message: 'Due 2027-01-15.' })
     expect(await readFile(matter.where.path)).toEqual(await readFile(join(fixtures, 'expected', 'plan-due.md')))
     expect(readings.reads()).toBe(1)
+  })
+
+  it('writes the date to the description note of a book of the Near-term Plans row', async () => {
+    const book = bookReading.matters[0]
+    const r = await setDueById(readings, 'nearTermPlans', book.id, book.fingerprint, '2027-01-15')
+    expect(r).toEqual({ written: true, message: 'Due 2027-01-15.' })
+    expect(await readFile(book.facts.note)).toEqual(await readFile(join(fixtures, 'expected', 'book-plan-due.md')))
+    expect((await setDueById(readings, 'plans', book.id, book.fingerprint, '2027-01-16')).written).toBe(false)
   })
 
   it('refuses a matter no longer in the reading, and a fingerprint other than the reading’s', async () => {

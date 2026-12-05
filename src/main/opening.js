@@ -105,6 +105,7 @@ export function howToOpen(matter, { scrinotia = false, find = false, dashboard =
     case 'tangents':
     case 'proposals':
     case 'plans':
+    case 'nearTermPlans':
     case 'inflight':
     case 'runbooks':
     case 'scheduledRuns': {

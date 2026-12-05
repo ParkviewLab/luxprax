@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Reads the nine places. One reader's failure leaves the other eight shown
+// Reads the ten places. One reader's failure leaves the other nine shown
 // (design section 2): a failed category keeps its last good reading, marked
 // not current, or shows none if it has never been read.
 
@@ -11,6 +11,7 @@ import { CATEGORIES, isDue, localDate } from './matter.js'
 import * as tangents from './tangents.js'
 import * as inflight from './inflight.js'
 import * as plans from './plans.js'
+import * as nearTermPlans from './nearTermPlans.js'
 import * as proposals from './proposals.js'
 import * as runbooks from './runbooks.js'
 import * as pullRequests from './pullRequests.js'
@@ -18,7 +19,7 @@ import * as scheduledRuns from './scheduledRuns.js'
 import * as issues from './issues.js'
 import * as unreleased from './unreleased.js'
 
-export const READERS = { tangents, inflight, plans, proposals, runbooks, pullRequests, scheduledRuns, issues, unreleased }
+export const READERS = { tangents, inflight, plans, nearTermPlans, proposals, runbooks, pullRequests, scheduledRuns, issues, unreleased }
 
 /**
  * What readers may use from the world, so that tests can replace each.

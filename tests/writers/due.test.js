@@ -17,6 +17,7 @@ import { mkdtemp, cp, rm, readFile, writeFile, readdir, mkdir } from 'node:fs/pr
 import { existsSync } from 'node:fs'
 import * as tangents from '../../src/main/readers/tangents.js'
 import * as plans from '../../src/main/readers/plans.js'
+import * as nearTermPlans from '../../src/main/readers/nearTermPlans.js'
 import * as proposals from '../../src/main/readers/proposals.js'
 import { setDue, noteOf } from '../../src/main/writers/due.js'
 import { Refusal } from '../../src/main/writers/note-text.js'
@@ -49,7 +50,7 @@ async function plan(file) {
   return (await plans.read(settings, {})).matters.find((m) => m.facts.file === file)
 }
 async function bookPlan() {
-  return (await plans.read(settings, {})).matters.find((m) => m.where.kind === 'book')
+  return (await nearTermPlans.read(settings, {})).matters.find((m) => m.where.kind === 'book')
 }
 async function proposal() {
   return (await proposals.read(settings, {})).matters.find((m) => m.what === 'A proposal to date')

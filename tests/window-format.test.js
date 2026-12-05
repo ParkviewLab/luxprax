@@ -149,11 +149,13 @@ describe('a matter’s facts', () => {
 })
 
 describe('the development fixture', () => {
-  it('has nine rows, one failed and shown beside the other eight', () => {
+  it('has ten rows, one failed and shown beside the other nine', () => {
     const { rows, totalDue } = fixtureReading(new Date('2026-11-29T12:00:00'))
-    expect(rows).toHaveLength(9)
+    expect(rows).toHaveLength(10)
     expect(rows.filter((r) => r.error)).toHaveLength(1)
-    expect(rows.filter((r) => r.reading)).toHaveLength(8)
+    expect(rows.filter((r) => r.reading)).toHaveLength(9)
+    expect(rows.map((r) => r.id).slice(2, 4)).toEqual(['plans', 'nearTermPlans'])
+    expect(rows.find((r) => r.id === 'nearTermPlans').reading.matters).toHaveLength(2)
     expect(totalDue).toBe(3)
   })
 })
