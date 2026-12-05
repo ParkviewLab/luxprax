@@ -13,7 +13,7 @@ import {
   openedMatters,
   openedHeadingCell,
   factLine,
-  lastSaidText,
+  stateText,
   whereText,
   oldestFirst,
 } from '../src/renderer/src/format.js'
@@ -82,10 +82,10 @@ describe('a row of Everything', () => {
 describe('dates', () => {
   it('says how far a due date lies from today', () => {
     expect(shortDate('2026-11-22')).toBe('22 Nov')
-    expect(dueText('2026-11-22', '2026-11-29')).toBe('due 22 Nov, 7 days ago')
-    expect(dueText('2026-11-28', '2026-11-29')).toBe('due 28 Nov, 1 day ago')
-    expect(dueText('2026-11-29', '2026-11-29')).toBe('due 29 Nov, today')
-    expect(dueText('2026-12-04', '2026-11-29')).toBe('due 4 Dec, in 5 days')
+    expect(dueText('2026-11-22', '2026-11-29')).toBe('reassess on 22 Nov, 7 days ago')
+    expect(dueText('2026-11-28', '2026-11-29')).toBe('reassess on 28 Nov, 1 day ago')
+    expect(dueText('2026-11-29', '2026-11-29')).toBe('reassess on 29 Nov, today')
+    expect(dueText('2026-12-04', '2026-11-29')).toBe('reassess on 4 Dec, in 5 days')
   })
 })
 
@@ -125,14 +125,21 @@ describe('an opened row', () => {
 describe('a matter’s facts', () => {
   it('gives its facts, the project apart, then its due date', () => {
     const m = matter({ due: '2026-11-22', facts: { project: 'handbook', discovered: '2026-09-30' } })
-    expect(factLine(m, '2026-11-29')).toBe('discovered 30 Sep  ·  due 22 Nov, 7 days ago')
+    expect(factLine(m, '2026-11-29')).toBe('discovered 30 Sep  ·  reassess on 22 Nov, 7 days ago')
   })
   it('turns a fact’s name into words and leaves out empty facts', () => {
     expect(factLine(matter({ facts: { gatheredAt: 'trixie', status: null } }), '2026-11-29')).toBe('gathered at trixie')
   })
-  it('says what was last said', () => {
-    expect(lastSaidText(null)).toBe('nothing yet')
-    expect(lastSaidText({ answer: 'look again', date: '2026-11-08', reason: 'after the release' })).toBe('look again, 8 Nov, “after the release”')
+  it('leaves out a fact named, as where the state is given on a line of its own', () => {
+    const m = matter({ due: '2026-11-22', facts: { status: 'open', discovered: '2026-09-30' } })
+    expect(factLine(m, '2026-11-29', ['status'])).toBe('discovered 30 Sep  ·  reassess on 22 Nov, 7 days ago')
+    expect(factLine(m, '2026-11-29')).toBe('status open  ·  discovered 30 Sep  ·  reassess on 22 Nov, 7 days ago')
+  })
+  it('gives the state as its home records it, in its own words', () => {
+    expect(stateText(matter({ facts: { status: 'awaiting go-ahead' } }))).toBe('awaiting go-ahead')
+    expect(stateText(matter({ facts: { status: 'open' } }))).toBe('open')
+    expect(stateText(matter({ facts: { status: null } }))).toBe('not recorded')
+    expect(stateText(matter({}))).toBe('not recorded')
   })
   it('says where it lives, shortly', () => {
     expect(whereText({ kind: 'url', url: 'https://github.com/o/r/pull/7' }, '/Users/u')).toBe('github.com/o/r/pull/7')

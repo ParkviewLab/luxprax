@@ -1,17 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Edits to the text of a note that change only the lines they must (plan
-// step 8): a property of the head set in its own line, or added as a new line
-// at the head's end; a paragraph added at the end of the body. Everything
-// else is kept byte for byte, the line endings included. The head is never
+// Edits to the text of a note that change only the lines they must: a
+// property of the head set in its own line, or added as a new line at the
+// head's end. Everything else is kept byte for byte, the line endings included. The head is never
 // parsed and written out again, which would reorder and requote it.
 //
 // Each edit checks its own result, by reading it back as the readers do, and
 // refuses where the note's shape would make the edit unsafe.
 
 import { parseNote } from '../readers/frontmatter.js'
-import { lines } from '../readers/files-markdown.js'
 
 /** A write that is refused, with a plain statement of why, for the owner. */
 export class Refusal extends Error {
@@ -30,18 +28,10 @@ export function eolOf(text) {
   return m ? m[0] : '\n'
 }
 
-/** A string property's value, double-quoted as the Library's notes write them. */
-export const quoted = (s) => JSON.stringify(String(s))
-
 /** A date property's value, written bare. */
 export function bareDate(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d))) throw new Refusal(`"${d}" is not a date of the form YYYY-MM-DD.`)
   return String(d)
-}
-
-/** Words given by the owner, as one paragraph: runs of white space, line breaks included, become one space. */
-export function oneParagraph(s) {
-  return String(s ?? '').replace(/\s+/g, ' ').trim()
 }
 
 /**
@@ -52,7 +42,7 @@ export function oneParagraph(s) {
  * than one line (a list or a block of text), since that cannot be changed by
  * replacing one line.
  * @param {string} text
- * @param {[string, string][]} props  name and value as it is to be written (see quoted, bareDate)
+ * @param {[string, string][]} props  name and value as it is to be written (see bareDate)
  * @returns {string}
  */
 export function setProperties(text, props) {
@@ -83,29 +73,6 @@ export function setProperties(text, props) {
   }
   const out = text.slice(0, start) + parts.join('') + text.slice(end)
   check(text, out, props)
-  return out
-}
-
-/**
- * Adds a paragraph at the end of the note, after one blank line, keeping the
- * text before it byte for byte and keeping whether the note ended with a line
- * break. Refused where the note ends inside a fenced code block, where the
- * paragraph would not be read as prose.
- * @param {string} text
- * @param {string} paragraph  one paragraph (see oneParagraph)
- * @returns {string}
- */
-export function appendParagraph(text, paragraph) {
-  const para = oneParagraph(paragraph)
-  if (!para) throw new Refusal('There are no words to add.')
-  const eol = eolOf(text)
-  let out
-  if (text === '') out = para + eol
-  else if (!/\n$/.test(text)) out = text + eol + eol + para
-  else if (/\n[ \t]*\r?\n$/.test(text)) out = text + para + eol
-  else out = text + eol + para + eol
-  const last = lines(out).filter((l) => l.text === para).pop()
-  if (!last || last.code) throw new Refusal('The note ends inside a block of code, so a paragraph added at its end would not read as one.')
   return out
 }
 

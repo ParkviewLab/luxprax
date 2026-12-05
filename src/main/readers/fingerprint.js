@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The fingerprint of a note's text as it was read, given with each matter
-// that can be answered, so that a write can be refused when the note has
-// changed since (plan step 8; src/main/writers/guarded.js).
+// that can be given a due date, so that the write can be refused when the note
+// has changed since (src/main/writers/guarded.js).
 
 import { createHash } from 'node:crypto'
 

@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Writing a note only if it is as it was read (plan step 8). Each reader gives
-// every matter that can be answered the fingerprint of its file's text as it
-// read it; the window shows that reading, and an answer carries the
+// every matter that can be given a due date the fingerprint of its file's text as it
+// read it; the window shows that reading, and the request carries the
 // fingerprint back. Before anything is written the file is read again and its
 // fingerprint compared: a file that has changed since (by Scrinotia, by an
 // agent, by Syncthing from another machine), or that is no longer there, is
-// refused and left untouched, so that an answer is never given to a note the
+// refused and left untouched, so that a date is never written to a note the
 // owner has not seen. Modification times are not used: Syncthing sets them,
 // and their resolution varies from one file system to another.
 //
@@ -63,36 +63,4 @@ export async function replaceExpecting(path, expected, text) {
     throw e
   }
   return fingerprint(text)
-}
-
-/**
- * The path the note would have in another folder, refused where that folder
- * does not exist or already holds a note of the same name.
- */
-export async function destinationIn(path, folder) {
-  try {
-    if (!(await stat(folder)).isDirectory()) throw new Error()
-  } catch {
-    throw new Refusal(`The folder ${basename(folder)} is not there, so the note cannot be moved into it; nothing was written.`)
-  }
-  const dest = join(folder, basename(path))
-  if (await exists(dest)) throw new Refusal(`${basename(folder)} already holds a note named "${basename(path)}", so nothing was written.`)
-  return dest
-}
-
-/** Moves the note into another folder, if it is still as expected and nothing there has its name. */
-export async function moveExpecting(path, expected, folder) {
-  const dest = await destinationIn(path, folder)
-  await readExpecting(path, expected)
-  await rename(path, dest)
-  return dest
-}
-
-async function exists(path) {
-  try {
-    await stat(path)
-    return true
-  } catch {
-    return false
-  }
 }

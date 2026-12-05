@@ -160,11 +160,10 @@ function askForm(m, row) {
 /**
  * The control to spotlight a matter of an opened row, and, once pressed, the
  * form that asks for its project (prefilled) and why; the form is null whilst
- * it is not asked. Kept apart so that the control can stand in the row of a
- * matter's answers.
+ * it is not asked.
  * @returns {{control: HTMLElement, form: HTMLElement|null}}
  */
-export function spotlightParts(m, row) {
+function spotlightParts(m, row) {
   const key = keyOf(row.id, m.id)
   if (spotlightedMatters().has(key)) {
     const done = el('button', 'control small-control spot-button spot-done', 'Spotlighted')
@@ -185,7 +184,7 @@ export function spotlightParts(m, row) {
   return { control: open, form: form?.key === key ? askForm(m, row) : null }
 }
 
-/** The control to spotlight a matter standing alone, for the kinds that take no answers. */
+/** The control to spotlight a matter, with its form beneath it once pressed. */
 export function spotlightControl(m, row) {
   const wrap = el('div', 'spot-control')
   const { control, form: asking } = spotlightParts(m, row)

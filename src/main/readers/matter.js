@@ -25,13 +25,13 @@ export const CATEGORIES = [
  * @property {string} id        stable within its category: a path (with #heading or
  *                              :line where a file holds several), or owner/repo#number
  * @property {string} what      what it is, a line or two, readable without opening anything
- * @property {Where} where      where it lives, enough to open it and to write back
+ * @property {Where} where      where it lives, enough to open it and, for a due date, to write back
  * @property {string|null} why  why it waits, as recorded where it lives
  * @property {string|null} due  'YYYY-MM-DD', or null where none is set or none can be
- * @property {LastSaid|null} lastSaid  the most recent answer, if any
+ * @property {LastSaid|null} lastSaid  the most recent answer, if any (always null: Luxprax gives none)
  * @property {string} [fingerprint]  tangents, proposals and plans: the fingerprint of the
- *           note that carries its properties, as read (./fingerprint.js), by which a
- *           write is refused if the note has changed since (plan step 8)
+ *           note that carries its properties, as read (./fingerprint.js), by which the
+ *           writing of a due date is refused if the note has changed since
  * @property {Object<string, string|number|null>} [facts]  further facts for the opened
  *           row, by name (e.g. project, discovered, repository, status)
  */

@@ -29,7 +29,7 @@
 //    Library's vocabulary is named in `problems` and not counted.
 //
 // Due by `due` in the head of either (requirements 5 and 6). `lastSaid` is
-// null: no answer has yet been written back to a plan (that is release 0.2.0).
+// null: Luxprax gives no answer to a matter.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'

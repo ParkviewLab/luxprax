@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The window's only way to the main process: the readings, the asking for a
-// matter to be opened, and the asking for an answer to be written, each named
-// by the matter's category and id, never by a path; the settings, which are
+// matter to be opened, and the asking for its due date to be written, each named by the matter's category and id, never by a path; the settings, which are
 // written when changed; and the Spotlighted note's list and its two controls.
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../../package.json'
@@ -23,8 +22,8 @@ contextBridge.exposeInMainWorld('luxprax', {
     remove: (index, version) => ipcRenderer.invoke('spotlight:remove', index, version),
     open: (index) => ipcRenderer.invoke('spotlight:open', index),
   },
-  /** Writes an answer back to a matter's note, if it is as the window showed it (plan step 8). */
-  answerMatter: (category, id, fingerprint, given) => ipcRenderer.invoke('matter:answer', category, id, fingerprint, given),
+  /** Writes a due date to a matter's note, if it is as the window showed it. */
+  setDue: (category, id, fingerprint, due) => ipcRenderer.invoke('matter:due', category, id, fingerprint, due),
   /** The settings in force. */
   getSettings: () => ipcRenderer.invoke('settings:get'),
   /** Changes one setting: {settings} after it, or {settings, error} where it was refused. */

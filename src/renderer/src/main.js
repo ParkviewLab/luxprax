@@ -4,9 +4,10 @@
 // The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
 // the readings come from the main process through the preload. A matter's
-// title opens it in its right place, by the main process; a tangent, a
-// proposal or a plan carries the four answers (answers.js), which the main
-// process writes. The Spotlighted list and the control to spotlight a matter
+// title opens it in its right place, by the main process. A tangent, a
+// proposal or a plan shows its own state and takes a due date (due.js), which
+// the main process writes; no matter is answered or otherwise changed here,
+// each kind's own home having its own way of changing a matter's state. The Spotlighted list and the control to spotlight a matter
 // are spotlight.js's; they write to the Library's note through the main
 // process. The settings (settings.js) take the place of the two columns
 // whilst open. The check comes in 0.4.0.
@@ -21,13 +22,13 @@ import {
   openedHeadingCell,
   factLine,
   projectOf,
-  lastSaidText,
+  stateText,
   whyText,
   whereText,
 } from './format.js'
-import { answerControls, noticeLine } from './answers.js'
+import { dueControl } from './due.js'
 import { createSettingsView } from './settings.js'
-import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount, spotlightParts } from './spotlight.js'
+import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -130,7 +131,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts, the answers where it takes them, and the control to spotlight it. */
+/** One matter, with its facts, the control to set its due date where it takes one, and the control to spotlight it. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -149,7 +150,8 @@ function matterItem(m, row) {
   const facts = el('div', 'facts')
   const project = projectOf(m)
   if (project) facts.append(el('span', 'project block display', project))
-  const line = factLine(m, today)
+  // Where the state is given on a line of its own, the fact line does not repeat it.
+  const line = factLine(m, today, row.canBeDue ? ['status'] : [])
   if (line) {
     const span = el('span', null, line)
     span.title = line
@@ -157,17 +159,16 @@ function matterItem(m, row) {
   }
   if (facts.childElementCount) item.append(facts)
   if (row.canBeDue) {
-    item.append(factPair('Waits because', whyText(m.why)), factPair('Last said', lastSaidText(m.lastSaid)))
-    // The control to spotlight it stands at the right end of the answers' row
-    // (display-opened-row-draft-3), its form beneath them.
-    const answers = answerControls(m, row, api)
-    const spot = spotlightParts(m, row)
-    answers.querySelector('.answer-buttons').append(spot.control)
-    if (spot.form) answers.append(spot.form)
-    item.append(answers)
+    item.append(factPair('State', stateText(m)), factPair('Waits because', whyText(m.why)))
   } else {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
+  }
+  if (row.canBeDue) {
+    const actions = el('div', 'matter-actions')
+    actions.append(dueControl(m, row, api), spotlightControl(m, row))
+    item.append(actions)
+  } else {
     item.append(spotlightControl(m, row))
   }
   return item
@@ -180,7 +181,6 @@ function renderOpened(right, row) {
   const problems = [row.error && `Not read: ${row.error}`, ...(row.reading?.problems ?? [])].filter(Boolean)
   if (row.notCurrent && !problems.length) problems.push('Not current: part of this could not be read.')
   for (const p of problems) body.append(el('p', 'problem', p))
-  body.append(noticeLine(row.id))
   if (!row.reading) {
     if (!row.error) body.append(el('p', 'none-yet small', 'not read yet'))
   } else {

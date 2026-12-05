@@ -19,22 +19,22 @@ function daysFrom(today, n) {
 function matters(today) {
   const at = (n) => daysFrom(today, n)
   const file = (path, line) => ({ kind: 'file', path, line })
-  const tangent = (what, project, discovered, due, why, lastSaid) => ({
+  const tangent = (what, project, discovered, due, why) => ({
     category: 'tangents',
     id: `/fixture/Discovered Tangents/${what}.md`,
     what,
     where: file(`/fixture/Discovered Tangents/${what}.md`),
     why,
     due,
-    lastSaid,
-    facts: { project, discovered },
+    lastSaid: null,
+    facts: { project, discovered, status: 'open' },
   })
   return {
     tangents: [
-      tangent('Example tangent, the more overdue of the two', 'handbook', at(-60), at(-7), 'set aside during other work', { answer: 'look again', date: at(-21), reason: 'after the release' }),
-      tangent('Example tangent, due today', 'scrinotia', at(-17), at(0), 'needs a design decision', null),
-      tangent('Example tangent, not yet due', 'garnet-scoping', at(-40), at(12), 'waits on another change', null),
-      tangent('Example tangent with no date', null, at(-90), null, null, null),
+      tangent('Example tangent, the more overdue of the two', 'handbook', at(-60), at(-7), 'set aside during other work'),
+      tangent('Example tangent, due today', 'scrinotia', at(-17), at(0), 'needs a design decision'),
+      tangent('Example tangent, not yet due', 'garnet-scoping', at(-40), at(12), 'waits on another change'),
+      tangent('Example tangent with no date', null, at(-90), null, null),
     ],
     inflight: [
       { category: 'inflight', id: '/fixture/repo/docs/in-flight_ideas.md#An example idea', what: 'An example idea', where: { kind: 'file', path: '/fixture/repo/docs/in-flight_ideas.md', heading: 'An example idea' }, why: null, due: null, lastSaid: null, facts: { repository: 'example-repo' } },
