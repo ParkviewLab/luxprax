@@ -15,7 +15,7 @@ Luxprax ("See what's due and what matters now.", pronounced LUKS-praks) is a sma
 
 On 28 November 2026 the plan for the Library vault was found to hold a step, the retirement of BookStack after a seven-day soak, that had fallen due about 24 October and had not been carried out. It was found by accident, whilst another plan was being written that touched the same service. Nothing had been lost: the step was recorded, with its condition and the decision it was to open with. What failed was that nothing brought it back when it fell due.
 
-Three distinct failures are at issue. A date passes and nothing happens (the BookStack step). A backlog grows and is never gone through (the backlog of Discovered Tangents). A matter bearing on the work in hand goes unseen by whoever works near it. About three hundred matters waited in six kinds of place (three more were found later; requirement 3) on the day they were counted; almost none stated when it should be looked at again, and a plan's state was prose that a program cannot read.
+Three distinct failures are at issue. A date passes and nothing happens (the BookStack step). A backlog grows and is never gone through (the backlog of Discovered Tangents). A matter bearing on the work in hand goes unseen by whoever works near it. About three hundred matters waited in six kinds of place on the day they were counted (three more kinds were found later; requirement 3); almost none stated when it should be looked at again, and a plan's state was prose that a program cannot read.
 
 ## Intents
 
