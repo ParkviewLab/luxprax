@@ -4,6 +4,35 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-05
+
+### Highlights
+
+Luxprax now lives in the menu bar or top bar as an eye icon showing the count of what is due, with optional notifications for matters falling due and reports arriving, a settings view in the window, start at login, and, on Ubuntu, a top-bar menu that keeps the app running after its window closes. A Spotlighted list in the right column, backed by `Luxprax/Spotlighted.md` in the Library, lets you mark and remove matters, and merges not yet released for ParkviewLab repositories open the Engineering Dashboard in a window of their own, falling back to GitHub's comparison page. Luxprax now opens every matter in its home and changes nothing but the `due` property: the Done, Take it up now, Look again and Drop answers are gone, replaced by a "Set due date" control on tangents, proposals and plans, with each matter's own state shown in its kind's terms. The third row is now Near-term Plans, drawn from the Library collection of that name, as `~/dev/plans` is no longer read, and an opened list keeps its scroll position when you return to the window.
+
+### Features
+
+- The application's icon is the menu-bar eye, with a glint (#15)
+- Merges not yet released open at the Dashboard's row, in a window of its own (#16)
+- Write answers back to tangents and plans, refusing a changed note (#17)
+- The menu-bar figure, notifications and the settings view (#18)
+- The Spotlighted note, its list and the control to spotlight a matter (#19)
+- Near-term Plans row in place of Plans; ~/dev/plans no longer read (#23)
+
+### Bug fixes
+
+- Keep how far an opened list was scrolled across a redraw (#22)
+- The faults the review of 0.2.0 found (#24)
+
+### Docs
+
+- Luxprax finds and opens matters and writes only their reassessment date (#21)
+- Bring the documents current before 0.2.0 (#25)
+
+### Other changes
+
+- Luxprax finds and opens matters and changes none but their due date (#20)
+
 ## [v0.1.0] - 2026-12-04
 
 ### Highlights
