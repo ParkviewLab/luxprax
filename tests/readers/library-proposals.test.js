@@ -4,6 +4,8 @@
 import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { fingerprint } from '../../src/main/readers/fingerprint.js'
 import { read } from '../../src/main/readers/proposals.js'
 import { isDue } from '../../src/main/readers/matter.js'
 
@@ -35,6 +37,7 @@ describe('proposals and ideas', () => {
       why: null,
       due: '2026-12-01',
       lastSaid: null,
+      fingerprint: fingerprint(readFileSync(join(folder, '00 - A proposal under consideration.md'), 'utf-8')),
       facts: {
         collection: 'Proposals',
         status: 'proposal',

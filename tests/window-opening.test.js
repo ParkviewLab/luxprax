@@ -23,6 +23,7 @@ const M = {
 }
 const withScrinotia = { scrinotia: true }
 const withFind = { scrinotia: true, find: true }
+const withDashboard = { scrinotia: true, dashboard: 'http://trixie.local:35850' }
 const params = (plan) => Object.fromEntries(new URL(plan.target).searchParams)
 
 describe('the program and the place for each kind', () => {
@@ -53,12 +54,15 @@ describe('the program and the place for each kind', () => {
     expect(howToOpen(M.pr, withScrinotia)).toEqual({ how: 'browser', target: M.pr.where.url })
     expect(howToOpen(M.issue, withScrinotia)).toEqual({ how: 'browser', target: M.issue.where.url })
   })
-  it('opens unreleased merges at GitHub’s comparison of the trunks, for ParkviewLab as for any account', () => {
-    expect(howToOpen(M.unreleasedOrg, withScrinotia)).toEqual({ how: 'browser', target: M.unreleasedOrg.where.url })
-    expect(howToOpen(M.unreleasedOwn, withScrinotia)).toEqual({ how: 'browser', target: M.unreleasedOwn.where.url })
+  it('opens a ParkviewLab repository’s unreleased merges at its row in the Dashboard, GitHub’s comparison behind it', () => {
+    expect(howToOpen(M.unreleasedOrg, withDashboard)).toEqual({ how: 'dashboard', target: 'http://trixie.local:35850/#repo=ParkviewLab/x', fallback: M.unreleasedOrg.where.url })
   })
-  it('never opens the Dashboard, even for a reading taken from it', () => {
-    expect(howToOpen(M.unreleasedOrg, { ...withScrinotia, reading: { source: 'dashboard' } }).target).toBe(M.unreleasedOrg.where.url)
+  it('opens any other account’s unreleased merges at GitHub’s comparison of the trunks', () => {
+    expect(howToOpen(M.unreleasedOwn, withDashboard)).toEqual({ how: 'browser', target: M.unreleasedOwn.where.url })
+  })
+  it('opens GitHub’s comparison where no Dashboard address is set, or it is not a web address', () => {
+    expect(howToOpen(M.unreleasedOrg, withScrinotia)).toEqual({ how: 'browser', target: M.unreleasedOrg.where.url })
+    expect(howToOpen(M.unreleasedOrg, { dashboard: 'file:///x' })).toEqual({ how: 'browser', target: M.unreleasedOrg.where.url })
   })
   it('finds an in-flight idea’s heading, as it reads on the page, beside its heading and line', () => {
     const idea = { ...M.idea, where: { ...M.idea.where, heading: 'Open matters with `find` in **Scrinotia**' } }
@@ -113,6 +117,17 @@ describe('carrying it out', () => {
   it('says the run’s summary where the Claude app cannot show it', async () => {
     const r = await openMatter(howToOpen(M.run, withScrinotia), sys([], { failExternal: true }))
     expect(r).toEqual({ opened: false, message: 'The Claude app could not show the run. From the scheduled task nightly-sweep. Swept three folders.' })
+  })
+  it('opens the Dashboard’s window at the repository’s row', async () => {
+    const s = { ...sys([]), openDashboard: async (u) => s.calls.push(['dashboard', u]) }
+    expect(await openMatter(howToOpen(M.unreleasedOrg, withDashboard), s)).toEqual({ opened: true, message: null })
+    expect(s.calls).toEqual([['dashboard', 'http://trixie.local:35850/#repo=ParkviewLab/x']])
+  })
+  it('opens GitHub’s comparison where the Dashboard cannot be reached, and says so', async () => {
+    const s = { ...sys([]), openDashboard: async () => { throw new Error('ERR_CONNECTION_REFUSED') } }
+    const r = await openMatter(howToOpen(M.unreleasedOrg, withDashboard), s)
+    expect(r).toEqual({ opened: true, message: "The Dashboard could not be reached; GitHub's comparison page was opened." })
+    expect(s.calls).toEqual([['external', M.unreleasedOrg.where.url]])
   })
   it('hands a file to the system’s Markdown program without Scrinotia', async () => {
     const s = sys([M.planFile.where.path])

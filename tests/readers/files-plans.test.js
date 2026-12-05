@@ -43,6 +43,7 @@ describe('the plans reader', () => {
       facts: { status: 'awaiting go-ahead', written: '2026-11-01', steps: '1 of 3 done' },
     })
     expect(awaiting.where.path).toMatch(/plans\/2026-11-01-awaiting\.md$/)
+    expect(awaiting.fingerprint).toMatch(/^[0-9a-f]{64}$/)
     expect(isDue(awaiting, '2026-12-05')).toBe(true)
     expect(waiting.why).toBe("the handbook's release of the new rule")
     expect(waiting.facts.written).toBe('2026-11-02')

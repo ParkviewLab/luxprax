@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The window's only way to the main process: the readings, the asking for a
-// matter to be opened, and the settings, which are written when changed.
+// matter to be opened, and the asking for an answer to be written, each named
+// by the matter's category and id, never by a path; and the settings, which
+// are written when changed.
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../../package.json'
 
@@ -14,6 +16,8 @@ contextBridge.exposeInMainWorld('luxprax', {
   openAtStart: () => ipcRenderer.invoke('reading:openAtStart'),
   /** Opens a matter in its right place, named by its category and id alone. */
   openMatter: (category, id) => ipcRenderer.invoke('matter:open', category, id),
+  /** Writes an answer back to a matter's note, if it is as the window showed it (plan step 8). */
+  answerMatter: (category, id, fingerprint, given) => ipcRenderer.invoke('matter:answer', category, id, fingerprint, given),
   /** The settings in force. */
   getSettings: () => ipcRenderer.invoke('settings:get'),
   /** Changes one setting: {settings} after it, or {settings, error} where it was refused. */
