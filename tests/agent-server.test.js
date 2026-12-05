@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, copyFileSync, cpSync, readFileSync, rmSync } from 'node:fs'
 import net from 'node:net'
 import http from 'node:http'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -429,5 +429,51 @@ describe('a port that cannot be bound', () => {
     expect(second.url()).toBeNull()
     await second.stop()
     await new Promise((res) => holder.close(res))
+  })
+})
+
+/** The kinds the fixtures hold matters of. */
+const KINDS_IN_FIXTURES = ['tangents', 'inflight', 'proposals', 'runbooks', 'pullRequests', 'scheduledRuns', 'issues', 'unreleased']
+
+describe('over the real readers', () => {
+  it('lists the matters the readers find in the fixtures, and spotlight takes every link it gives', async () => {
+    const { readAll } = await import('../src/main/readers/index.js')
+    const { deps: fakeDeps, recorded, settings: ghSettings } = await import('./readers/github-fakes.js')
+    const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url))
+    // A copy of the fixture Library, since spotlight writes to its note.
+    const vault = join(library, 'vault')
+    cpSync(join(fixtures, 'library', 'vault'), vault, { recursive: true })
+    mkdirSync(join(vault, 'Luxprax'), { recursive: true })
+    copyFileSync(fixtureNote, join(vault, 'Luxprax', 'Spotlighted.md'))
+    const settings = {
+      ...ghSettings,
+      library: vault,
+      repositoryFolders: [join(fixtures, 'files', 'repos', 'ParkviewLab'), join(fixtures, 'files', 'repos', 'garycoding')],
+      runbooksRepository: 'Development-Lab',
+    }
+    const d = { ...fakeDeps({ answers: { '/api/v1/pull-requests': { body: recorded.pullRequests() }, '/api/v1/repositories': { body: recorded.repositories() } } }), home: join(fixtures, 'library', 'home-macos') }
+    await client.close()
+    await server.stop()
+    server = createAgentServer({ version: '9.9.9', port: 0, log: () => {}, tools: { read: () => readAll(settings, d), settings: () => settings, home: d.home, today: () => today } })
+    await server.start()
+    await connect()
+
+    const { body } = await call('list_waiting')
+    const kinds = body.categories.filter((c) => c.matters.length).map((c) => c.category)
+    expect(kinds).toEqual(KINDS_IN_FIXTURES)
+    const links = body.categories.flatMap((c) => c.matters.map((m) => m.link))
+    expect(links.every(Boolean)).toBe(true)
+    // Two in-flight ideas with one heading in one file share a link (path and
+    // heading, decisions of 4 December 2026), so the second is refused as already in the list.
+    const seen = new Set()
+    for (const link of links) {
+      const { res, text } = await call('spotlight', { link, why: 'a test', session: 'Tests' })
+      if (seen.has(link)) expect(text).toMatch(/^It is already spotlighted/)
+      else expect(res.isError, text).toBeFalsy()
+      seen.add(link)
+    }
+    // Every matter is now in the list, as outstanding, under the link list_waiting gave.
+    const listed = (await call('list_spotlighted')).body.entries
+    expect(listed.filter((e) => e.state === 'outstanding').map((e) => e.link).sort()).toEqual([...seen].sort())
   })
 })
