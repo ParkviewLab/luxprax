@@ -8,8 +8,10 @@
 // the application's own folder for its data; each reading goes to the window
 // over IPC through the preload. A matter is opened in its right place
 // (opening.js) when the window asks by its category and id alone, looked up
-// in the last reading. An answer to a tangent or a plan is written back to
-// its note (answering.js, plan step 8); nothing else is written.
+// in the last reading; the Dashboard's window, for merges not yet released in
+// a ParkviewLab repository, is dashboardWindow.js's. An answer to a tangent or
+// a plan is written back to its note (answering.js, plan step 8); nothing else
+// is written.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -32,6 +34,7 @@ import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
 import { answerById } from './answering.js'
+import { createDashboardOpener } from './dashboardWindow.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -44,6 +47,10 @@ const openAtStart = fixture && CATEGORIES.some((c) => c.id === fixture) ? fixtur
 
 let settings = null
 let readings = null
+let dashboard = null
+
+/** Whether a window is other than the main one: About, the licences, the Dashboard. */
+const isOtherWindow = (w) => isAuxiliaryWindow(w) || !!dashboard?.isWindow(w)
 
 /** What the window is given: the rows, and the day and home they are read against. */
 function payload(result) {
@@ -57,7 +64,7 @@ function startReading() {
   readings = createReadings({
     read,
     onReading: (result) => {
-      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reading', payload(result))
+      for (const w of BrowserWindow.getAllWindows()) if (!dashboard?.isWindow(w)) w.webContents.send('reading', payload(result))
     },
     onError: (err) => console.error('Luxprax: a reading failed:', err),
   })
@@ -100,12 +107,13 @@ async function openById(category, id) {
   const matter = row?.reading?.matters.find((m) => m.id === id)
   if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
   const can = await scrinotiaInstalled()
-  const plan = howToOpen(matter, { scrinotia: can.open, find: can.find })
+  const plan = howToOpen(matter, { scrinotia: can.open, find: can.find, dashboard: settings?.dashboardAddress })
   try {
     return await openMatter(plan, {
       openExternal: (url) => shell.openExternal(url),
       openPath: (path) => shell.openPath(path),
       exists: (path) => existsSync(path),
+      openDashboard: (url) => dashboard.open(url),
     })
   } catch (err) {
     return { opened: false, message: `It could not be opened: ${err?.message ?? err}` }
@@ -135,6 +143,9 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   // Brought forward: read again, unless a read began in the last two minutes.
   win.on('focus', () => readings?.readOnFocus())
+  // The hidden Dashboard window would keep the application running unseen
+  // where it quits with its last window.
+  if (process.platform !== 'darwin') win.on('closed', () => dashboard?.destroy())
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else win.loadFile(join(__dirname, '../renderer/index.html'))
   return win
@@ -154,7 +165,7 @@ let windowsReady = false
 
 app.on('second-instance', () => {
   if (!windowsReady) return
-  focusWindow(BrowserWindow.getAllWindows().find((w) => !isAuxiliaryWindow(w)) ?? createWindow())
+  focusWindow(BrowserWindow.getAllWindows().find((w) => !isOtherWindow(w)) ?? createWindow())
 })
 
 app.whenReady().then(() => {
@@ -162,13 +173,14 @@ app.whenReady().then(() => {
   // A packaged app carries its icon; running from source, the Dock shows it too.
   if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
   buildMenu()
+  dashboard = createDashboardOpener({ BrowserWindow, app, shell }, { window: process.platform === 'linux' ? { icon: appIcon } : {} })
   startReading()
   createWindow()
   windowsReady = true
   // macOS keeps the app running without windows; a click on its Dock icon
-  // opens the window again (the About and licences windows aside).
+  // opens the window again (the About, licences and Dashboard windows aside).
   app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().some((w) => !isAuxiliaryWindow(w))) createWindow()
+    if (!BrowserWindow.getAllWindows().some((w) => !isOtherWindow(w))) createWindow()
   })
 })
 
