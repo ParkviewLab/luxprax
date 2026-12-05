@@ -9,12 +9,7 @@
 
 import { readFileSync } from 'node:fs'
 import { saveSettings } from './settings.js'
-
-/** The models the weekly check can be given (design section 7), as Claude Code names them. */
-export const MODELS = ['sonnet', 'opus', 'haiku']
-
-/** The longest limit of time, in minutes, for a run started by the button. */
-export const MAX_LIMIT_MINUTES = 120
+import { MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
 
 const text = (v) => typeof v === 'string' && v.trim() !== ''
 const list = (v) => Array.isArray(v) && v.every(text)
