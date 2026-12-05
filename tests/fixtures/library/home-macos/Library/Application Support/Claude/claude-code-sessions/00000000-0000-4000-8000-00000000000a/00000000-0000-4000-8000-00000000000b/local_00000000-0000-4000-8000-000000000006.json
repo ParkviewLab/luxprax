@@ -1,0 +1,14 @@
+{
+  "sessionId": "local_00000000-0000-4000-8000-000000000006",
+  "cwd": "/home/example/dev",
+  "originCwd": "/home/example/dev",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "permissionMode": "auto",
+  "isArchived": false,
+  "completedTurns": 1,
+  "createdAt": 1796148000000,
+  "lastActivityAt": 1796155200000,
+  "lastFocusedAt": 1796151600000,
+  "title": "An ordinary session, not a scheduled run"
+}

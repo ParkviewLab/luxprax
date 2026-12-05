@@ -1,0 +1,67 @@
+{
+  "gathered_at": "2026-12-04T20:47:08.439546-08:00",
+  "age_seconds": 1.618,
+  "duration_seconds": 1.591,
+  "completed": true,
+  "rate_limit": {
+    "remaining": 4967,
+    "resets_at": "2026-12-04T21:20:25-08:00"
+  },
+  "problems": [
+    {
+      "what": "the status of ParkviewLab/luxprax#2",
+      "why": "GitHub had not computed it, asked a second time",
+      "details": [
+        {
+          "call": "the pull requests whose status GitHub had not computed",
+          "status": 200,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "pull_requests": {
+    "state": "gathered",
+    "value": [
+      {
+        "repository": "ParkviewLab/deco-assaying",
+        "title": "fix(deps): bump mcp from 1.28.1 to 1.30.0 in the uv group across 1 directory",
+        "number": 29,
+        "url": "https://github.com/ParkviewLab/deco-assaying/pull/29",
+        "status": {
+          "state": "gathered",
+          "value": "ready_to_merge"
+        }
+      },
+      {
+        "repository": "ParkviewLab/garnet-scoping",
+        "title": "docs(requirements): propose the Agent's Unanswered Questions panel",
+        "number": 120,
+        "url": "https://github.com/ParkviewLab/garnet-scoping/pull/120",
+        "status": {
+          "state": "gathered",
+          "value": "ready_to_merge"
+        }
+      },
+      {
+        "repository": "ParkviewLab/luxprax",
+        "title": "feat: scaffold the Luxprax Electron app from Scrinotia's skeleton",
+        "number": 1,
+        "url": "https://github.com/ParkviewLab/luxprax/pull/1",
+        "status": {
+          "state": "gathered",
+          "value": "ready_to_merge"
+        }
+      },
+      {
+        "repository": "ParkviewLab/luxprax",
+        "title": "docs: the documents of record (northstar, requirements, design, decisions)",
+        "number": 2,
+        "url": "https://github.com/ParkviewLab/luxprax/pull/2",
+        "status": {
+          "state": "not_gathered"
+        }
+      }
+    ]
+  }
+}
