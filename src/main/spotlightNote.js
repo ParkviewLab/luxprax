@@ -114,6 +114,8 @@ function forWindow(e) {
  * @returns {{text: string}|{ok: false, message: string}}
  */
 export const CHANGED = 'The note has changed since it was read, so nothing was written. It has been read again.'
+/** The same, for an entry asked to be opened. */
+export const CHANGED_NOT_OPENED = 'The note has changed since it was read, so nothing was opened. It has been read again.'
 
 function forWriting(path, version) {
   if (conflictCopies(path).length) return refused('Syncthing has left a conflict copy of the note, so nothing was written. Keep one copy, then try again.')

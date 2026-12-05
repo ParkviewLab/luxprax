@@ -228,6 +228,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 - [pensa-grex#14](https://github.com/ParkviewLab/pensa-grex/issues/14) · project: pensa-grex · added 2026-11-30 by an agent (session "PensaForma spec") · why: blocks the importer
 ```
 
+  *Altered 5 December 2026, after the review of 0.2.0:* Luxprax still writes each entry as one line, but an entry written by hand may run on: the indented lines that follow an entry, nested items included, belong to it. They are not entries of their own, they move with it when it is removed, and a new entry is never placed among them.
 - **What names the matter** is the link at the head of the line: a link to the note, for a matter in the Library; the file's path with its heading, for a matter in a repository or in the plans folder (altered 5 December 2026: a file link is written only for an in-flight idea or a runbook's item, each with a heading, so that an entry written earlier for a file in the plans folder is shown as written, opens its link and is never called gone); the address on GitHub, for a pull request, an issue or unreleased merges. Luxprax matches an entry to a matter by that link.
 - **"By"** is the owner's name where a person added it, and "an agent" with its session's title where an agent did.
 - **Removing** moves the line to "Removed" with the date put before it and "removed by" after. Only the control in Luxprax's window does this; the server gives agents a way to add and none to remove (requirement 12).

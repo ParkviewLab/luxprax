@@ -24,7 +24,7 @@ import {
   removeLine,
   versionOf,
 } from '../src/main/spotlight.js'
-import { spotlightState, addEntry, removeEntry, entryAt, CHANGED } from '../src/main/spotlightNote.js'
+import { spotlightState, addEntry, removeEntry, entryAt, CHANGED_NOT_OPENED } from '../src/main/spotlightNote.js'
 import { NOT_UTF8 } from '../src/main/writers/guarded.js'
 import { personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
 
@@ -486,7 +486,7 @@ describe('the window\'s way to the note', () => {
       const refreshed = readFileSync(notePath(dir), 'utf-8')
       writeFileSync(notePath(dir), refreshed.replace(/^- \[\[Tangents\/Discovered Tangents\/A cache.*\n/m, ''))
       const stale = await call('spotlight:open', i14.index, first.version)
-      expect(stale).toEqual({ opened: false, message: CHANGED })
+      expect(stale).toEqual({ opened: false, message: CHANGED_NOT_OPENED })
       writeFileSync(notePath(dir), refreshed)
       expect((await call('spotlight:remove', i14.index, first.version)).ok).toBe(true)
       const second = await call('spotlight:get')
