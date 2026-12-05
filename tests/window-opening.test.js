@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest'
-import { howToOpen, openMatter, scrinotiaLink, versionAtLeast, plistVersion } from '../src/main/opening.js'
+import { howToOpen, openMatter, scrinotiaLink, scrinotiaCan, findText, versionAtLeast, plistVersion } from '../src/main/opening.js'
 
 // Matters in the shapes the readers give them.
 const lib = '/home/u/Library'
@@ -12,7 +12,7 @@ const M = {
   planFile: { category: 'plans', id: '/home/u/dev/plans/2026-11-29-x.md', where: { kind: 'file', path: '/home/u/dev/plans/2026-11-29-x.md' }, facts: {} },
   planBook: { category: 'plans', id: `${lib}/Near-term Plans/B`, where: { kind: 'book', path: `${lib}/Near-term Plans/B` }, facts: { note: `${lib}/Near-term Plans/B/00 - B.md` } },
   idea: { category: 'inflight', id: '/r/x-main/docs/in-flight_ideas.md#An idea', where: { kind: 'file', path: '/r/x-main/docs/in-flight_ideas.md', line: 12, heading: 'An idea' }, facts: {} },
-  runbookItem: { category: 'runbooks', id: '/r/dl-main/runbooks/a.md:40', where: { kind: 'file', path: '/r/dl-main/runbooks/a.md', line: 40, heading: 'Open items' }, facts: {} },
+  runbookItem: { category: 'runbooks', id: '/r/dl-main/runbooks/a.md:40', what: 'The stack runs postgres:16, *cached* in June.', where: { kind: 'file', path: '/r/dl-main/runbooks/a.md', line: 40, heading: 'Open items' }, facts: {} },
   report: { category: 'scheduledRuns', id: `${lib}/Luxprax/Weekly checks/2026-12-04 report.md`, where: { kind: 'file', path: `${lib}/Luxprax/Weekly checks/2026-12-04 report.md` }, facts: {} },
   run: { category: 'scheduledRuns', id: 's1', where: { kind: 'run', url: 'claude://claude.ai/epitaxy/s1' }, facts: { task: 'nightly-sweep', summary: 'Swept three folders.' } },
   pr: { category: 'pullRequests', id: 'ParkviewLab/x#7', where: { kind: 'url', url: 'https://github.com/ParkviewLab/x/pull/7' }, facts: {} },
@@ -21,6 +21,8 @@ const M = {
   unreleasedOwn: { category: 'unreleased', id: 'garycoding/y', where: { kind: 'repository', url: 'https://github.com/garycoding/y/compare/main...develop' }, facts: { repository: 'garycoding/y' } },
 }
 const withScrinotia = { scrinotia: true }
+const withFind = { scrinotia: true, find: true }
+const params = (plan) => Object.fromEntries(new URL(plan.target).searchParams)
 
 describe('the program and the place for each kind', () => {
   it('opens a tangent’s note in Scrinotia', () => {
@@ -56,6 +58,22 @@ describe('the program and the place for each kind', () => {
   })
   it('never opens the Dashboard, even for a reading taken from it', () => {
     expect(howToOpen(M.unreleasedOrg, { ...withScrinotia, reading: { source: 'dashboard' } }).target).toBe(M.unreleasedOrg.where.url)
+  })
+  it('finds an in-flight idea’s heading, as it reads on the page, beside its heading and line', () => {
+    const idea = { ...M.idea, where: { ...M.idea.where, heading: 'Open matters with `find` in **Scrinotia**' } }
+    expect(params(howToOpen(idea, withFind))).toEqual({ path: M.idea.where.path, heading: idea.where.heading, line: '12', find: 'Open matters with find in Scrinotia' })
+  })
+  it('finds a runbook item’s first sentence beside its line', () => {
+    expect(params(howToOpen(M.runbookItem, withFind))).toEqual({ path: M.runbookItem.where.path, line: '40', find: 'The stack runs postgres:16, cached in June.' })
+  })
+  it('sends nothing to find for a kind that opens a whole note', () => {
+    for (const m of [M.tangent, M.proposal, M.planFile, M.planBook, M.report]) {
+      expect(new URL(howToOpen(m, withFind).target).searchParams.has('find')).toBe(false)
+    }
+  })
+  it('sends nothing to find to a Scrinotia that does not take it, the place being as before', () => {
+    expect(howToOpen(M.idea, withScrinotia).target).toBe(howToOpen(M.idea, { scrinotia: true, find: false }).target)
+    expect(params(howToOpen(M.runbookItem, withScrinotia))).toEqual({ path: M.runbookItem.where.path, line: '40' })
   })
   it('hands the file to the system where no Scrinotia is installed', () => {
     expect(howToOpen(M.idea, { scrinotia: false })).toMatchObject({ how: 'file', target: M.idea.where.path })
@@ -109,8 +127,35 @@ describe('Scrinotia’s version', () => {
     expect(versionAtLeast('0.26.9', '0.27.0')).toBe(false)
     expect(versionAtLeast('1.0.0-dev0', '0.27.0')).toBe(true)
   })
+  it('takes a text to find from 0.30.0 on, and the link from 0.27.0', () => {
+    expect(scrinotiaCan('0.26.0')).toEqual({ open: false, find: false })
+    expect(scrinotiaCan('0.29.1')).toEqual({ open: true, find: false })
+    expect(scrinotiaCan('0.30.0')).toEqual({ open: true, find: true })
+    expect(scrinotiaCan('0.30.1-dev0')).toEqual({ open: true, find: true })
+    expect(scrinotiaCan(null)).toEqual({ open: true, find: true })
+  })
   it('reads the version from an Info.plist', () => {
     expect(plistVersion('<dict><key>CFBundleShortVersionString</key>\n\t<string>0.29.0</string></dict>')).toBe('0.29.0')
     expect(plistVersion('binary')).toBe(null)
+  })
+})
+
+describe('the words to find, as they read on the page', () => {
+  it('keeps a code span’s content and drops its backticks', () => {
+    expect(findText('Run `npm ci` then `a*b*c`')).toBe('Run npm ci then a*b*c')
+  })
+  it('gives links and wikilinks the text shown for them, and drops images and comments', () => {
+    expect(findText('See [the guide](https://x/y) and [[Note|its alias]], [[Other]], [[Page#Part]]')).toBe('See the guide and its alias, Other, Page › Part')
+    expect(findText('A ![logo](a.png)figure%% hidden %% here')).toBe('A figure here')
+  })
+  it('drops the marks of emphasis, strikethrough and highlight, not underscores within words', () => {
+    expect(findText('**Bold**, *em*, _em_, __strong__, ~~gone~~, ==lit== and snake_case_name')).toBe('Bold, em, em, strong, gone, lit and snake_case_name')
+  })
+  it('turns escapes and entities into their characters, and drops tags', () => {
+    expect(findText('Not \\*emphasis\\* &amp; <b>bold</b>')).toBe('Not *emphasis* & bold')
+  })
+  it('drops a task box, and the ellipsis that ends a shortened text', () => {
+    expect(findText('[ ] Check the backups')).toBe('Check the backups')
+    expect(findText('A long first sentence cut short…')).toBe('A long first sentence cut short')
   })
 })

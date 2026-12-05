@@ -20,7 +20,7 @@
 // as written. A date with which an item opens (`2026-12-03: …`) is given as
 // the fact `noted`.
 //
-// Opened at the section's heading (design section 8); `line` is the item's.
+// Opened at the item's line, its first sentence found there (design section 8).
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
