@@ -4,6 +4,25 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-05
+
+### Highlights
+
+This release adds an MCP server inside Luxprax at `http://127.0.0.1:35870/mcp`, bound to the loopback address only, offering four read-and-add tools: `counts` for the nine rows as the window shows them, `list_waiting` and `list_spotlighted` for the underlying matters and entries, and `spotlight` for adding an entry; every answer is read at the moment of asking, and nothing else can be changed through it. If the port cannot be bound, Luxprax starts as before and logs a line. Windows installers are no longer built, leaving macOS and Linux, and the README, design and requirements documents have been corrected where the code or later decisions had overtaken them.
+
+### Features
+
+- The server for agents, with its four tools (#29)
+
+### Docs
+
+- The handbook no longer prescribes a Windows installer (#28)
+- Correct stale and wrong statements ahead of 0.3.0 (#30)
+
+### Maintenance
+
+- Stop building the Windows installer (#27)
+
 ## [v0.2.0] - 2026-12-05
 
 ### Highlights
