@@ -14,8 +14,10 @@
 // are changed from the window and written to that file (settings-ipc.js);
 // each reading sets the figure in the menu bar (tray.js) and is compared with
 // the last for what to announce (notify.js). The Library's Spotlighted note is
-// read and written by the window's controls (spotlightIpc.js). Nothing else
-// is written.
+// read and written by the window's controls (spotlightIpc.js). The server for
+// agents (agentServer.js) answers at http://127.0.0.1:35870/mcp from readings
+// made at the moment of asking, and may add to the Spotlighted note through
+// the window's own path. Nothing else is written.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -45,6 +47,7 @@ import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
 import { setDueById } from './dueing.js'
 import { createDashboardOpener } from './dashboardWindow.js'
 import { registerSpotlight } from './spotlightIpc.js'
+import { createAgentServer } from './agentServer.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -58,6 +61,7 @@ const openAtStart = fixture && CATEGORIES.some((c) => c.id === fixture) ? fixtur
 let settings = null
 let readings = null
 let dashboard = null
+let agentServer = null
 
 /** Whether a window is other than the main one: About, the licences, the Dashboard, one hidden for drawing the figure. */
 const isOtherWindow = (w) => isAuxiliaryWindow(w) || !!dashboard?.isWindow(w) || isFigureWindow(w)
@@ -112,6 +116,21 @@ function startReading() {
     openExternal: (url) => shell.openExternal(url),
   })
   readings.start()
+  // The server for agents. Each answer is read afresh: readAgain, not readNow,
+  // so that a read already running, begun before the question, is not joined.
+  agentServer = createAgentServer({
+    version: app.getVersion(),
+    tools: {
+      read: () => readings.readAgain(),
+      settings: () => settings,
+      home: homedir(),
+      today: () => localDate(new Date()),
+      afterSpotlight: () => {
+        for (const w of BrowserWindow.getAllWindows()) if (isMainWindow(w)) w.webContents.send('spotlight-changed')
+      },
+    },
+  })
+  agentServer.start()
 }
 
 /**
@@ -249,4 +268,7 @@ app.on('window-all-closed', () => {
   if (!keepsRunning) app.quit()
 })
 
-app.on('before-quit', () => readings?.stop())
+app.on('before-quit', () => {
+  readings?.stop()
+  agentServer?.stop()
+})
