@@ -4,7 +4,7 @@
 // The ten settings of design section 3, with their first values. Kept in a
 // file in the operating system's place for an application's settings.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 /** @param {{env: Object, home: string}} ctx */
@@ -34,7 +34,10 @@ export function loadSettings(file, defaults) {
   }
 }
 
+/** Writes the settings whole or not at all: to a file beside it, then renamed over it. */
 export function saveSettings(file, settings) {
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, JSON.stringify(settings, null, 2) + '\n')
+  const next = `${file}.${process.pid}.tmp`
+  writeFileSync(next, JSON.stringify(settings, null, 2) + '\n')
+  renameSync(next, file)
 }
