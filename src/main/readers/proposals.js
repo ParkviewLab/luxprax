@@ -1,7 +1,35 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The reader for one category (design section 2). Not yet built.
+// Proposals and ideas (requirement 3, category 4; requirement 18; design
+// section 2).
+//
+// The rule: one matter is one folder (a book) in the Library's `Proposals`
+// or `Ideas` collection, read from the `status` of its description note,
+// `00 - <name>.md`; it is outstanding whilst that status is `proposal`,
+// `ruled` or `deferred` (requirement 18, the owner's words of 29 November
+// 2026), and not under `built` or any other. Due by the description note's
+// `due` (requirements 5 and 6). A folder with no description note has no
+// status to read, so it is not a matter; it is named in `problems`, so that
+// it is not lost from sight. Files at the collection's top (its own
+// `00 - Proposals.md`) are not books.
+//
+// The five facts: what it is is the folder's name; where it lives is the
+// book's folder, with the description note's path among the facts, since
+// that is where a proposal is opened (requirement 14) and where its status
+// and due date are written (plan step 8). Why it waits is null: a
+// description note records its status, not a reason for waiting, and the
+// status is given among the facts. What was last said is null: no proposal
+// records an answer yet, and the form is release 0.2.0's (plan step 8).
+
+import { join } from 'node:path'
+import { asDate } from './frontmatter.js'
+import { listFolder, isDescriptionNote, isConflictCopy, readNote, text } from './library-files.js'
+
+/** The statuses under which a proposal or idea waits (requirement 18). */
+export const OUTSTANDING = ['proposal', 'ruled', 'deferred']
+
+const COLLECTIONS = ['Proposals', 'Ideas']
 
 /**
  * @param {Object} settings  see ../settings.js
@@ -9,5 +37,49 @@
  * @returns {Promise<import('./matter.js').Reading>}
  */
 export async function read(settings, deps) { // eslint-disable-line no-unused-vars
-  throw new Error('not yet built')
+  const problems = []
+  const matters = []
+  for (const collection of COLLECTIONS) {
+    const root = join(settings.library, collection)
+    const books = (await listFolder(root)).filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+    books.sort((a, b) => a.name.localeCompare(b.name))
+    for (const book of books) {
+      const folder = join(root, book.name)
+      const noteName = await descriptionNote(folder, book.name)
+      if (!noteName) {
+        problems.push(`${collection}/${book.name} has no description note, so its status cannot be read`)
+        continue
+      }
+      const note = join(folder, noteName)
+      const { data } = await readNote(note, problems)
+      const status = text(data.status)
+      if (!OUTSTANDING.includes(status)) continue
+      matters.push({
+        category: 'proposals',
+        id: folder,
+        what: book.name,
+        where: { kind: 'book', path: folder },
+        why: null,
+        due: asDate(data.due),
+        lastSaid: null,
+        facts: {
+          collection,
+          status,
+          subject: text(data.subject),
+          form: text(data.form),
+          note,
+        },
+      })
+    }
+  }
+  return { matters, source: 'files', problems }
+}
+
+/** `00 - <name>.md` where present, else the folder's one other `00 - …` note, else null. */
+async function descriptionNote(folder, name) {
+  const notes = (await listFolder(folder))
+    .filter((e) => e.isFile() && e.name.endsWith('.md') && isDescriptionNote(e.name) && !isConflictCopy(e.name))
+    .map((e) => e.name)
+  if (notes.includes(`00 - ${name}.md`)) return `00 - ${name}.md`
+  return notes.length === 1 ? notes[0] : null
 }
