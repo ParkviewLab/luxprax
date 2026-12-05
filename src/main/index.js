@@ -8,7 +8,9 @@
 // the application's own folder for its data; each reading goes to the window
 // over IPC through the preload. A matter is opened in its right place
 // (opening.js) when the window asks by its category and id alone, looked up
-// in the last reading. Nothing is written anywhere.
+// in the last reading. The settings are changed from the window and written
+// to that file (settings-ipc.js); each reading sets the figure in the menu bar
+// (tray.js) and is compared with the last for what to announce (notify.js).
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -26,7 +28,12 @@ import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
-import { defaultSettings, loadSettings } from './settings.js'
+import { defaultSettings } from './settings.js'
+import { createSettingsStore } from './settings-store.js'
+import { handleSettings } from './settings-ipc.js'
+import { isFigureWindow, showFigure } from './tray.js'
+import { createNotifier } from './notify.js'
+import { post } from './notify-show.js'
 import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
@@ -50,18 +57,27 @@ function payload(result) {
 
 function startReading() {
   const deps = realDeps()
-  settings = loadSettings(join(app.getPath('userData'), 'settings.json'), defaultSettings({ env: deps.env, home: deps.home }))
+  const store = createSettingsStore(join(app.getPath('userData'), 'settings.json'), defaultSettings({ env: deps.env, home: deps.home }))
+  settings = store.get()
+  const notifier = createNotifier({
+    switches: () => settings,
+    today: () => localDate(new Date()),
+    announce: (note) => post(note, { showCategory: (category) => showWindow(category), openMatter: (category, id) => openById(category, id) }),
+  })
   const read = fixture ? async () => fixtureReading(new Date()) : (last) => readAll(settings, deps, last)
   readings = createReadings({
     read,
     onReading: (result) => {
       for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reading', payload(result))
+      showFigure(result.totalDue, { onSelect: () => showWindow() })
+      notifier.onReading(result)
     },
     onError: (err) => console.error('Luxprax: a reading failed:', err),
   })
   ipcMain.handle('reading:get', () => payload(readings.latest()))
   ipcMain.handle('reading:openAtStart', () => openAtStart)
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
+  handleSettings({ store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
   readings.start()
 }
 
@@ -143,6 +159,24 @@ function focusWindow(win) {
   win.focus()
 }
 
+/** Whether a window is the main one: not the About or licences window, nor one hidden for drawing. */
+function isMainWindow(win) {
+  return !isAuxiliaryWindow(win) && !isFigureWindow(win)
+}
+
+/**
+ * Brings the main window forward, making it where there is none; with a
+ * category, that row opened (a notification selected).
+ */
+function showWindow(category = null) {
+  const win = BrowserWindow.getAllWindows().find(isMainWindow) ?? createWindow()
+  focusWindow(win)
+  if (!category) return
+  const send = () => win.webContents.send('open-category', category)
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send)
+  else send()
+}
+
 // Luxprax runs as one copy: a second launch brings the running copy's window
 // forward and quits.
 const gotLock = app.requestSingleInstanceLock()
@@ -151,7 +185,7 @@ let windowsReady = false
 
 app.on('second-instance', () => {
   if (!windowsReady) return
-  focusWindow(BrowserWindow.getAllWindows().find((w) => !isAuxiliaryWindow(w)) ?? createWindow())
+  showWindow()
 })
 
 app.whenReady().then(() => {
@@ -161,11 +195,12 @@ app.whenReady().then(() => {
   buildMenu()
   startReading()
   createWindow()
+  showFigure(null, { onSelect: () => showWindow() })
   windowsReady = true
   // macOS keeps the app running without windows; a click on its Dock icon
   // opens the window again (the About and licences windows aside).
   app.on('activate', () => {
-    if (!BrowserWindow.getAllWindows().some((w) => !isAuxiliaryWindow(w))) createWindow()
+    if (!BrowserWindow.getAllWindows().some(isMainWindow)) createWindow()
   })
 })
 

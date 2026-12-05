@@ -17,6 +17,12 @@ const SCALES = [1, 2]
 let tray = null // kept here, so that the figure is not collected away
 let shownKey = null
 let drawing = Promise.resolve()
+const figureWindows = new Set()
+
+/** Whether a window is one hidden for drawing the figure, not the main one. */
+export function isFigureWindow(win) {
+  return figureWindows.has(win)
+}
 
 /** Draws the figure's representations in a hidden window, which is then closed. */
 async function drawImages(state) {
@@ -26,12 +32,14 @@ async function drawImages(state) {
     height: 64,
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   })
+  figureWindows.add(win)
   try {
     await win.loadURL('about:blank')
     const urls = []
     for (const scale of SCALES) urls.push(await win.webContents.executeJavaScript(drawScript(state, scale)))
     return urls
   } finally {
+    figureWindows.delete(win)
     win.destroy()
   }
 }

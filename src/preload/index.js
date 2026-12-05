@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The window's only way to the main process: the readings, and the asking
-// for a matter to be opened; nothing that writes.
+// The window's only way to the main process: the readings, the asking for a
+// matter to be opened, and the settings, which are written when changed.
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../../package.json'
 
@@ -14,6 +14,16 @@ contextBridge.exposeInMainWorld('luxprax', {
   openAtStart: () => ipcRenderer.invoke('reading:openAtStart'),
   /** Opens a matter in its right place, named by its category and id alone. */
   openMatter: (category, id) => ipcRenderer.invoke('matter:open', category, id),
+  /** The settings in force. */
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  /** Changes one setting: {settings} after it, or {settings, error} where it was refused. */
+  setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value),
+  /** A folder chosen with the system's dialog, or null. */
+  chooseFolder: (current) => ipcRenderer.invoke('settings:chooseFolder', current),
+  /** Calls back with a category to open (a notification selected). */
+  onOpenCategory: (callback) => {
+    ipcRenderer.on('open-category', (_event, category) => callback(category))
+  },
   /** Calls back with each new reading. */
   onReading: (callback) => {
     ipcRenderer.on('reading', (_event, reading) => callback(reading))
