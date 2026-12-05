@@ -17,7 +17,8 @@
     "legal:list": "license-checker-rseidelsohn --production --json --out ./legal/oss-licenses.json && node scripts/clean-oss-licenses.mjs",
     "legal": "npm run legal:prepare && npm run legal:notices && npm run legal:list",
     "build:dist": "npm run legal && electron-vite build && electron-builder",
-    "test": "vitest run"
+    "test": "vitest run",
+    "counts": "node scripts/counts.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -30,5 +31,8 @@
     "license-checker-rseidelsohn": "^5.0.1",
     "vite": "^7.0.0",
     "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   }
 }

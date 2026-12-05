@@ -1,0 +1,95 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, it, expect } from 'vitest'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { read, sessionStores } from '../../src/main/readers/scheduledRuns.js'
+import { localDate } from '../../src/main/readers/matter.js'
+
+const fixtures = fileURLToPath(new URL('../fixtures/library/', import.meta.url))
+const library = join(fixtures, 'vault')
+const nowhere = join(fixtures, 'no-such-place')
+const now = () => new Date('2026-12-05T12:00:00')
+const macHome = join(fixtures, 'home-macos')
+const ubuntuHome = join(fixtures, 'home-ubuntu')
+const records = join(sessionStores(macHome)[0], '00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b')
+
+/** The day a fixture run finished, in local time, as the reader gives it. */
+const dayOf = (id) => {
+  const r = JSON.parse(readFileSync(join(records, `local_${id}.json`), 'utf-8'))
+  return localDate(new Date(Math.max(r.lastActivityAt, r.lastTurnEdgeAt)))
+}
+
+describe('reports of scheduled runs: the weekly check\'s reports', () => {
+  it('counts a report not yet opened, and one with no opened property', async () => {
+    const { matters } = await read({ library }, { now, home: nowhere })
+    expect(matters.map((m) => m.what)).toEqual(['Weekly check, 2026-11-27 (2)', 'Weekly check, 2026-11-27'])
+    const path = join(library, 'Luxprax', 'Weekly checks', '2026-11-27.md')
+    expect(matters[1]).toEqual({
+      category: 'scheduledRuns',
+      id: path,
+      what: 'Weekly check, 2026-11-27',
+      where: { kind: 'file', path },
+      why: null,
+      due: null,
+      lastSaid: null,
+      facts: { kind: 'weekly check', date: '2026-11-27', model: 'sonnet' },
+    })
+  })
+
+  it('gives no matters and no error where the book does not exist yet', async () => {
+    const reading = await read({ library: nowhere }, { now, home: nowhere })
+    expect(reading.matters).toEqual([])
+    expect(reading.problems).toEqual([])
+  })
+})
+
+describe('reports of scheduled runs: the Claude app\'s runs', () => {
+  it('counts a run not looked at since it finished, oldest first', async () => {
+    const { matters, problems } = await read({ library: nowhere }, { now, home: macHome })
+    expect(matters.map((m) => m.id)).toEqual([
+      'local_00000000-0000-4000-8000-000000000003', // looked at whilst it ran, not after
+      'local_00000000-0000-4000-8000-000000000001', // never looked at
+    ])
+    expect(problems).toEqual([`A session record of the Claude app could not be read: ${join(records, 'local_00000000-0000-4000-8000-000000000007.json')}`])
+  })
+
+  it('gives the task, the day it finished, its summary and the link to its session', async () => {
+    const { matters } = await read({ library: nowhere }, { now, home: macHome })
+    const id = '00000000-0000-4000-8000-000000000001'
+    expect(matters.find((m) => m.id === `local_${id}`)).toEqual({
+      category: 'scheduledRuns',
+      id: `local_${id}`,
+      what: `Does the example service answer yet? (run of ${dayOf(id)})`,
+      where: { kind: 'run', url: `claude://claude.ai/epitaxy/local_${id}` },
+      why: null,
+      due: null,
+      lastSaid: null,
+      facts: { kind: 'scheduled run', task: 'example-weekly-watch', finished: dayOf(id), summary: 'The example service does not answer yet; the watch stays.' },
+    })
+    const other = matters.find((m) => m.id === 'local_00000000-0000-4000-8000-000000000003')
+    expect(other.facts.summary).toBe('the soak found nothing amiss')
+    expect(other.what).toBe(`Review the example soak after a week (run of ${dayOf('00000000-0000-4000-8000-000000000003')})`)
+  })
+
+  it('leaves out runs opened afterwards, archived runs, the weekly check\'s own runs and ordinary sessions', async () => {
+    const { matters } = await read({ library: nowhere }, { now, home: macHome })
+    const ids = matters.map((m) => m.id.slice(-1))
+    for (const left of ['2', '4', '5', '6', '7', '8']) expect(ids).not.toContain(left)
+  })
+
+  it('shows runs for fourteen days after they finish where the app no longer says whether they were opened', async () => {
+    const { matters, problems } = await read({ library: nowhere }, { now, home: ubuntuHome })
+    expect(matters.map((m) => m.id)).toEqual(['local_00000000-0000-4000-8000-000000000011'])
+    expect(matters[0].what).toBe('Does the example service answer yet? (run of 2026-12-01)') // no task list beside the records: the session's title
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatch(/fourteen|14 days/)
+  })
+
+  it('counts reports and runs together', async () => {
+    const { matters } = await read({ library }, { now, home: macHome })
+    expect(matters).toHaveLength(4)
+  })
+})

@@ -1,0 +1,18 @@
+{
+  "sessionId": "local_00000000-0000-4000-8000-000000000004",
+  "cliSessionId": "f0000000-0000-4000-8000-000000000004",
+  "cwd": "/home/example/dev",
+  "originCwd": "/home/example/dev",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "permissionMode": "auto",
+  "isArchived": true,
+  "completedTurns": 1,
+  "createdAt": 1794848410000,
+  "lastActivityAt": 1794848490000,
+  "lastTurnEdgeAt": 1794848489985,
+  "titleSetAtMs": 1794848410000,
+  "title": "Does the example service answer yet?",
+  "scheduledTaskId": "example-weekly-watch",
+  "archiveSetAtMs": 1794931200000
+}
