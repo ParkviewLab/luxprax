@@ -1,6 +1,6 @@
 {
   "name": "luxprax",
-  "version": "0.1.0-dev0",
+  "version": "0.1.0",
   "description": "See what's due and what matters now.",
   "desktopName": "luxprax.desktop",
   "author": "Gary Frattarola <garyf@parkviewlab.ai>",
