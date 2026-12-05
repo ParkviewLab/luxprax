@@ -200,14 +200,15 @@ export function createDashboardOpener({ BrowserWindow, app, shell }, { window: w
   }
 
   /**
-   * Whether the window holds the page of that address, whatever its fragment;
-   * where it does not, the address is loaded. A load already running is
-   * waited for first, so that two askings at once make one window.
+   * Whether the window holds the page of that address, whatever its fragment,
+   * or with anyPage any page of the Dashboard loaded from it; where it does
+   * not, the address is loaded. A load already running is waited for first,
+   * so that two askings at once make one window.
    */
-  async function ready(url) {
+  async function ready(url, { anyPage = false } = {}) {
     if (loading) await loading.catch(() => {})
     const current = win && !win.isDestroyed() ? withoutHash(win.webContents.getURL() || 'about:blank') : null
-    if (win && !win.isDestroyed() && loaded && loaded === withoutHash(url) && current === loaded) return true
+    if (win && !win.isDestroyed() && loaded && loaded === withoutHash(url) && (anyPage || current === loaded)) return true
     loading = load(url)
     try {
       await loading
@@ -229,12 +230,13 @@ export function createDashboardOpener({ BrowserWindow, app, shell }, { window: w
 
   /**
    * Shows the Dashboard's window, as the bar's control asks: the address with
-   * no fragment, as dashboardHome gives it. A page already loaded is brought
-   * forward as it is, with no load and no script, its fragment untouched.
-   * Rejects where the Dashboard cannot be loaded.
+   * no fragment, as dashboardHome gives it. A page already loaded from that
+   * address is brought forward as it is, with no load and no script, its
+   * fragment untouched, even where it has gone elsewhere within the
+   * Dashboard. Rejects where the Dashboard cannot be loaded.
    */
   async function show(url) {
-    await ready(url)
+    await ready(url, { anyPage: true })
     bringForward()
   }
 

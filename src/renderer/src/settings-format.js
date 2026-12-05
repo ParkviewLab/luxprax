@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // What the settings view says of a setting, and how it reads what is typed
-// (design section 4, display-settings-draft-1); kept apart from the page so
-// that it can be tested alone.
+// (design section 4, display-settings-draft-1), and what the settings make of
+// the bar's control "Dashboard"; kept apart from the page so that it can be
+// tested alone.
 
 /** A path as shown: from home with '~' where it lies within it. */
 export function fromHome(path, home) {

@@ -268,6 +268,17 @@ describe('the Dashboard’s window shown from the bar', () => {
     expect(w.calls.slice(3)).toEqual([['hide'], ['show'], ['focus']])
     expect(w.url).toBe('http://trixie.local:35850/#repo=ParkviewLab/luxprax')
   })
+  it('brings forward a page gone elsewhere within the Dashboard as it is, which an opening loads again', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.open(at('ParkviewLab/luxprax'))
+    const [w] = f.windows
+    w.url = 'http://trixie.local:35850/other'
+    await d.show(home)
+    expect(w.calls.slice(3)).toEqual([['show'], ['focus']])
+    await d.open(at('ParkviewLab/luxprax'))
+    expect(f.windows.at(-1).calls[0]).toEqual(['load', 'http://trixie.local:35850/#repo=ParkviewLab/luxprax'])
+  })
   it('is the same window a later opening uses, which changes only the fragment', async () => {
     const f = fakeElectron()
     const d = createDashboardOpener(f.electron)
