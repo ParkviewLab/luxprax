@@ -33,7 +33,7 @@ describe('the settings view', () => {
 
 describe('the bar’s control "Dashboard"', () => {
   it('is enabled where the settings hold the Dashboard’s address', () => {
-    expect(dashboardControl(defaultSettings({ env: {}, home: '/h' }))).toEqual({ disabled: false, title: "Show the Engineering Dashboard's window" })
+    expect(dashboardControl(defaultSettings({ env: {}, home: '/h' }))).toEqual({ disabled: false, title: 'Show Dashboard' })
     expect(dashboardControl({ dashboardAddress: 'https://dashboard.example' }).disabled).toBe(false)
   })
   it('is disabled, saying why, where they hold none', () => {

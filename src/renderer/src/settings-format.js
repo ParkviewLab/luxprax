@@ -53,9 +53,10 @@ export const PREFERENCES = [
 /**
  * The bar's control "Dashboard" for the settings in force: disabled, and
  * saying why, where no web address is set for the Dashboard (design section 4).
+ * The control shows only its icon, so the title is also its accessible name.
  */
 export function dashboardControl(settings) {
   const address = settings?.dashboardAddress
-  if (typeof address === 'string' && /^https?:\/\/\S/i.test(address.trim())) return { disabled: false, title: "Show the Engineering Dashboard's window" }
+  if (typeof address === 'string' && /^https?:\/\/\S/i.test(address.trim())) return { disabled: false, title: 'Show Dashboard' }
   return { disabled: true, title: 'No address is set for the Dashboard in the settings' }
 }

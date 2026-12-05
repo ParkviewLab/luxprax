@@ -247,13 +247,14 @@ function open(id) {
   render()
 }
 
-/** The control "Dashboard" as the settings in force allow it; what it said is cleared. */
+/** The control "Dashboard" as the settings in force allow it, its title and accessible name with it; what it said is cleared. */
 function setDashboardControl(settings) {
   const { disabled, title } = dashboardControl(settings)
   const control = $('dashboard-control')
   if (disabled) control.setAttribute('aria-disabled', 'true')
   else control.removeAttribute('aria-disabled')
   control.title = title
+  control.setAttribute('aria-label', title)
   $('dashboard-said').hidden = true
 }
 

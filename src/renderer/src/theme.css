@@ -75,6 +75,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --name-height: 36px;
   --control-height: 28px;
   --control-pad: 30px;
+  --icon-control-width: 34px; /* the bar's three icon controls, equal in size */
+  --icon-size: 20px; /* the radar and the gear */
+  --icon-size-mark: 24px; /* GitHub's mark, drawn 1.2 times the others */
   --bar-gap: 12px;
   --bar-rule-gap: 14px;
   --column-top: 18px;
@@ -199,6 +202,161 @@ button {
 
 .control:not([aria-disabled='true']):hover {
   background: var(--opened);
+}
+
+/* The bar's three controls: icons without words, which move only under the
+   pointer, never on a control shown disabled, never where reduced motion is
+   asked for (design section 4). Every colour is the theme's: the ink is the
+   control's currentColor, the glint is the paper. */
+.control.icon-control {
+  width: var(--icon-control-width);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.mark {
+  width: var(--icon-size-mark);
+  height: var(--icon-size-mark);
+  stroke-width: 1.6;
+}
+
+/* The radar: a sweep that turns, and a dot that swells as the sweep's leading
+   line passes it, sending out a ring of one weight that fades. */
+.radar .sweep {
+  transform-origin: 12px 12px;
+}
+
+.radar .trail,
+.radar .lead,
+.radar .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.radar .trail {
+  fill-opacity: 0.15;
+}
+
+.radar .lead {
+  fill-opacity: 0.35;
+}
+
+.radar .ring,
+.radar .dot,
+.mark .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.radar .ring {
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+
+/* GitHub's mark with eyes, which blink twice and pause. */
+.mark .pupil {
+  fill: currentColor;
+  stroke: none;
+}
+
+.mark .glint {
+  fill: var(--paper);
+  stroke: none;
+}
+
+/* The gear turns about its centre. */
+.gear .turn {
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon-control:not([aria-disabled='true']):hover .sweep {
+    animation: icon-spin 2.6s linear infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .ring {
+    animation: icon-ring 2.6s linear 1.33s infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .dot {
+    animation: icon-swell 2.6s linear 1.33s infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .eye {
+    animation: icon-blink 2.2s linear infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .turn {
+    animation: icon-spin 3.2s linear infinite;
+  }
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes icon-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes icon-swell {
+  0% {
+    transform: scale(1);
+  }
+  6% {
+    transform: scale(1.45);
+  }
+  30%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes icon-blink {
+  0% {
+    transform: scaleY(1);
+  }
+  5% {
+    transform: scaleY(0.08);
+  }
+  10%,
+  15% {
+    transform: scaleY(1);
+  }
+  20% {
+    transform: scaleY(0.08);
+  }
+  25.5%,
+  100% {
+    transform: scaleY(1);
+  }
 }
 
 .bar-rule {
