@@ -32,6 +32,13 @@ const CHECKS = {
 /** The settings whose change alters what is read, so that a reading follows at once. */
 export const READ_SETTINGS = new Set(['repositoryFolders', 'library', 'runbooksRepository', 'githubAccounts', 'dashboardAddress'])
 
+/**
+ * What a reading was made from: the values of the settings that alter what is
+ * read, as text, so that two readings are of the same places where their
+ * keys are equal.
+ */
+export const readKey = (settings) => JSON.stringify([...READ_SETTINGS].sort().map((k) => settings?.[k] ?? null))
+
 /** A value as it is kept: text trimmed, a list without blanks or repeats. */
 function tidy(value) {
   if (typeof value === 'string') return value.trim()

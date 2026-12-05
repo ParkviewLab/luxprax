@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultSettings, loadSettings } from '../src/main/settings.js'
-import { createSettingsStore, READ_SETTINGS } from '../src/main/settings-store.js'
+import { createSettingsStore, READ_SETTINGS, readKey } from '../src/main/settings-store.js'
 import { MACHINE } from '../src/renderer/src/settings-format.js'
 import { DESKTOP_FILE, desktopEntry, setStartAtLogin, startCommand } from '../src/main/login-item.js'
 
@@ -129,5 +129,14 @@ describe('starting at login', () => {
 
   it('quotes each part of the command', () => {
     expect(desktopEntry(['/a b/lux"prax'])).toContain('Exec="/a b/lux\\"prax"')
+  })
+})
+
+describe('the key of what is read', () => {
+  it('changes with a setting that alters what is read, and with no other', () => {
+    const base = { library: '/a', repositoryFolders: ['/r'], stayAbove: false }
+    expect(readKey({ ...base, library: '/b' })).not.toBe(readKey(base))
+    expect(readKey({ ...base, repositoryFolders: ['/r', '/s'] })).not.toBe(readKey(base))
+    expect(readKey({ ...base, stayAbove: true })).toBe(readKey(base))
   })
 })
