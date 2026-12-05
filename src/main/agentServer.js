@@ -30,7 +30,7 @@ export const AGENT_HOST = '127.0.0.1'
 
 /** The three things design section 6 has the server say to an agent. */
 export const INSTRUCTIONS = [
-  'Luxprax lists the waiting matters of ParkviewLab: tangents, in-flight ideas, near-term plans, proposals and ideas, runbooks\' open items, pull requests, reports of scheduled runs, issues and merges not yet released; and a shared list, Spotlighted, of matters that bear on the work in hand.',
+  'Luxprax lists the owner\'s waiting matters, in the Library and in the repositories of the accounts its settings name (ParkviewLab\'s and the owner\'s own): tangents, in-flight ideas, near-term plans, proposals and ideas, runbooks\' open items, pull requests, reports of scheduled runs, issues and merges not yet released; and a shared list, Spotlighted, of matters that bear on the work in hand.',
   'What these tools give is read afresh at the moment of asking, and may have changed the moment after: read it again before relying on it.',
   'A waiting matter is a question for the owner. Do not act on one silently: raise it with the owner, who answers it in its own home by the rules of its kind.',
   'Spotlight a matter only because it bears on the work in hand now, and say why; do not spotlight to draw attention to your own work. Only a person removes an entry.',

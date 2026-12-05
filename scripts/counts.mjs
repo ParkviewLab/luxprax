@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// npm run counts: the nine rows for this machine's real places, read-only.
+// npm run counts: the nine rows for this machine, read-only, read with the
+// settings' first values (defaultSettings); the app's settings.json is not
+// read, so a setting changed in the window is not applied.
 
 import { readAll, realDeps } from '../src/main/readers/index.js'
 import { defaultSettings } from '../src/main/settings.js'

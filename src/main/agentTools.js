@@ -250,7 +250,7 @@ export function registerTools(server, deps) {
       description:
         "The nine rows of Luxprax's window, in the window's order and with its labels: for each category, how many matters are due and how many are outstanding, " +
         'with the notes the window shows beside the row (for example "not current"), and the total due. A category whose matters cannot be due has no due figure (null). ' +
-        'A figure that could not be read is null and never nought, and is marked not current.',
+        'A figure never read is null, never nought; one that could not be read just now is the last one read, marked not current.',
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -264,7 +264,7 @@ export function registerTools(server, deps) {
       description:
         'The outstanding matters of one category, or of all, in the order the window lists them: for tangents, near-term plans and proposals, those due first (most overdue first) and then the rest (oldest first); for the other kinds, all of them, oldest first. ' +
         'Each matter gives what it is; its project; why it waits; its reassessment date (due); for the three kinds that can be due, its state in its own kind\'s terms; the further facts the window shows; ' +
-        'where it lives (the absolute path of its file with the line and heading, or the address of its pull request, issue, repository or run); and the link that names it, which is what the spotlight tool takes. ' +
+        'where it lives (the absolute path of its file with the line and heading; or, for a proposal or near-term plan, its description note and the book\'s folder; or the address of its pull request, issue, comparison of trunks, or run); and the link that names it, which is what the spotlight tool takes. ' +
         `The categories are ${categoryList}.`,
       inputSchema: {
         category: z.enum(IDS).optional().describe('One category; leave it out for all nine.'),
