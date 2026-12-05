@@ -1,10 +1,8 @@
 # Luxprax
 
-<img src="build/icon.png" alt="The Luxprax icon (a placeholder)" width="128" align="right">
+<img src="build/icon.png" alt="The Luxprax icon" width="128" align="right">
 
 See what's due and what matters now. Luxprax is a small desktop application for macOS and Ubuntu that shows, for each kind of waiting matter in the owner's work, how many are due and how many are outstanding.
-
-The icon shown is a placeholder.
 
 ## Status
 

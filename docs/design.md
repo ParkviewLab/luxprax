@@ -208,6 +208,8 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 
 **The fit, settled 4 December 2026.** In final draft 2 the top and bottom rays reached past a 16-point block and the eye sat low; of five ways of fitting them ([`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png)), the owner chose a taller block with the eye unchanged and centred.
 
+**The glint, settled 4 December 2026.** The pupil carries a small round glint at its upper right, as the application's icon does ([`display-menu-bar-glint-draft-1`](images/display-menu-bar-glint-draft-1.png)): near-white (`#F4FBFB`) whilst the eye sits in the yellow block; with nothing due, a hole through which the bar shows, since the eye is then drawn in the bar's own colour. Relative to the pupil it is a little larger than the icon's, so that it can be seen at real size, where it is one or two pixels. The owner: "Yes, record it".
+
 **Covered elsewhere.** Selecting a matter opens it in its right place, as section 8 gives it. "Run the check now" shows that the check is running and cannot be pressed again until the run has finished or reached its limit of time (section 7).
 
 ## 5. The Spotlighted note
