@@ -134,12 +134,13 @@ function words(key) {
 
 /**
  * The line of facts beneath a matter's title: its facts other than the
- * project (shown as a label block), dates made short, then its due date.
+ * project (shown as a label block) and any named in `leaveOut`, dates made
+ * short, then its due date.
  */
-export function factLine(matter, today) {
+export function factLine(matter, today, leaveOut = []) {
   const parts = []
   for (const [key, value] of Object.entries(matter.facts ?? {})) {
-    if (key === 'project' || value == null || value === '') continue
+    if (key === 'project' || leaveOut.includes(key) || value == null || value === '') continue
     parts.push(`${words(key)} ${isDate(value) ? shortDate(value) : value}`)
   }
   if (matter.due) parts.push(dueText(matter.due, today))
@@ -149,14 +150,12 @@ export function factLine(matter, today) {
 /** The project a matter belongs to, or null. */
 export const projectOf = (matter) => matter.facts?.project || null
 
-/** What was last said of a matter. */
-export function lastSaidText(lastSaid) {
-  if (!lastSaid) return 'nothing yet'
-  const parts = [lastSaid.answer]
-  if (lastSaid.date) parts.push(isDate(lastSaid.date) ? shortDate(lastSaid.date) : lastSaid.date)
-  if (lastSaid.reason) parts.push(`“${lastSaid.reason}”`)
-  return parts.join(', ')
-}
+/**
+ * The state of a tangent, a proposal or a plan in its kind's own terms: the
+ * value its home records (a tangent's or proposal's `status`, a Library plan's
+ * `status`, a plan file's status line), given as it is written there.
+ */
+export const stateText = (matter) => matter.facts?.status || 'not recorded'
 
 /** Why a matter waits, as recorded where it lives. */
 export const whyText = (why) => why || 'not recorded'

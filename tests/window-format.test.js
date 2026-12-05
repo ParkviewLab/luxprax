@@ -13,7 +13,7 @@ import {
   openedMatters,
   openedHeadingCell,
   factLine,
-  lastSaidText,
+  stateText,
   whereText,
   oldestFirst,
 } from '../src/renderer/src/format.js'
@@ -130,9 +130,16 @@ describe('a matter’s facts', () => {
   it('turns a fact’s name into words and leaves out empty facts', () => {
     expect(factLine(matter({ facts: { gatheredAt: 'trixie', status: null } }), '2026-11-29')).toBe('gathered at trixie')
   })
-  it('says what was last said', () => {
-    expect(lastSaidText(null)).toBe('nothing yet')
-    expect(lastSaidText({ answer: 'look again', date: '2026-11-08', reason: 'after the release' })).toBe('look again, 8 Nov, “after the release”')
+  it('leaves out a fact named, as where the state is given on a line of its own', () => {
+    const m = matter({ due: '2026-11-22', facts: { status: 'open', discovered: '2026-09-30' } })
+    expect(factLine(m, '2026-11-29', ['status'])).toBe('discovered 30 Sep  ·  due 22 Nov, 7 days ago')
+    expect(factLine(m, '2026-11-29')).toBe('status open  ·  discovered 30 Sep  ·  due 22 Nov, 7 days ago')
+  })
+  it('gives the state as its home records it, in its own words', () => {
+    expect(stateText(matter({ facts: { status: 'awaiting go-ahead' } }))).toBe('awaiting go-ahead')
+    expect(stateText(matter({ facts: { status: 'open' } }))).toBe('open')
+    expect(stateText(matter({ facts: { status: null } }))).toBe('not recorded')
+    expect(stateText(matter({}))).toBe('not recorded')
   })
   it('says where it lives, shortly', () => {
     expect(whereText({ kind: 'url', url: 'https://github.com/o/r/pull/7' }, '/Users/u')).toBe('github.com/o/r/pull/7')

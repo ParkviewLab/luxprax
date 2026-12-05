@@ -15,9 +15,8 @@
 // is the note's title (its file name); why it waits is the body's
 // "Set aside because:" line; the opened row's facts (design section 4, "An
 // opened row") are the target repository as its project, the origin, the
-// date discovered and the status. What was last said is null: no tangent
-// records an answer yet, and the form an answer takes is release 0.2.0's
-// (plan step 8).
+// date discovered and the status. Luxprax gives no answer to a matter, so
+// what was last said is null.
 
 import { join } from 'node:path'
 import { asDate } from './frontmatter.js'
@@ -34,7 +33,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
   const matters = []
   for (const name of await listNotes(folder, problems)) {
     const path = join(folder, name)
-    const { data, body, fingerprint } = await readNote(path, problems)
+    const { data, body } = await readNote(path, problems)
     const target = text(data.target)
     matters.push({
       category: 'tangents',
@@ -44,7 +43,6 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
       why: setAsideBecause(body),
       due: asDate(data.due),
       lastSaid: null,
-      fingerprint,
       facts: {
         project: target === 'none' ? null : target,
         origin: text(data.origin),
