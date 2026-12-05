@@ -62,7 +62,7 @@ const isMainWindow = (w) => !isOtherWindow(w)
 
 // macOS and Ubuntu keep Luxprax running when its last window closes, since
 // the figure in the bar brings the window back; it is quit from the menu's
-// Quit. Elsewhere it quits with its last window.
+// Quit, and on Ubuntu from the figure's own menu too (tray.js). Elsewhere it quits with its last window.
 const keepsRunning = process.platform === 'darwin' || process.platform === 'linux'
 
 /** What the window is given: the rows, and the day and home they are read against. */

@@ -8,7 +8,7 @@
 // once; the figure changes only when the total due does, at most once a
 // reading. Selecting the figure brings the window forward.
 
-import { BrowserWindow, Menu, Tray, nativeImage } from 'electron'
+import { app, BrowserWindow, Menu, Tray, nativeImage } from 'electron'
 import { drawScript, figureState } from './tray-figure.js'
 
 /** The scales drawn: the ordinary screen and the Retina (macOS) or HiDPI one. */
@@ -76,9 +76,16 @@ export function showFigure(totalDue, { onSelect }) {
         tray = new Tray(image)
         tray.on('click', () => onSelect())
         // Ubuntu's top bar shows an item's menu where it would otherwise
-        // send no click, so there the menu holds the one thing a selection
-        // does.
-        if (process.platform === 'linux') tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Show Luxprax', click: () => onSelect() }]))
+        // send no click, so there the menu holds what a selection does, and
+        // Quit, since Luxprax keeps running there when its window closes.
+        if (process.platform === 'linux') {
+          tray.setContextMenu(
+            Menu.buildFromTemplate([
+              { label: 'Show Luxprax', click: () => onSelect() },
+              { label: 'Quit Luxprax', click: () => app.quit() },
+            ]),
+          )
+        }
       } else {
         tray.setImage(image)
       }
