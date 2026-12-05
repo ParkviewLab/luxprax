@@ -132,7 +132,7 @@ Settled 28 November 2026 ("Yes, reads them itself").
 When it starts, when the owner brings it forward, and at a regular interval whilst it runs, the tool looks at each of the nine places and builds its rows from what it finds at that moment.
 
 - **Files on the machine:** the tangents, the proposals and ideas, the plans, the in-flight files, the runbooks.
-- **GitHub, through `gh`:** pull requests and issues. Merges not yet released are read from the repositories' own clones. (Altered 29 November 2026: for the ParkviewLab organisation these three are read from the Engineering Dashboard's endpoints where it can be reached, and through `gh` otherwise; see section 2 of [the design](design.md).)
+- **GitHub, through `gh`:** pull requests and issues. Merges not yet released are read from the repositories' own clones. (Altered 29 November 2026: for the ParkviewLab organisation these three are read from the Engineering Dashboard's endpoints where it can be reached, and through `gh` otherwise; see section 2 of [the design](design.md).) Altered 4 December 2026: issues are read through `gh` for both accounts (see [decisions.md](decisions.md)); merges not yet released are read from the Dashboard and `gh`, not from the clones (design section 2).
 - **The desktop app:** the reports of scheduled runs.
 - **Nothing is remembered between readings** but the last result, kept for speed and thrown away at the next reading.
 
@@ -169,7 +169,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 
 - Whether an unattended run can write there was tried on 29 November 2026 and it can (see "Found out before design").
 - Where the reports are kept was settled on 29 November 2026 ("Yes, as proposed"): in a book of their own, `Luxprax/Weekly checks`, one note for each run named by its date, all of them kept. Ground: a report is short and a year of them is 52 small notes; the run of them is the record of how the backlog moved; and they are kept apart from `Ideas/Luxprax` because that book is the proposal, which will one day be closed, whereas the reports go on.
-- Whether the runs of other scheduled tasks still count under category 7 of requirement 3 was settled on 29 November 2026 ("Yes, keep both"): the row counts the weekly check's reports, which are notes in the Library, and the runs of every other scheduled task, which are sessions in the desktop app. Ground: the draft rule for dated deferrals brings a deferred step back by a one-time scheduled task, so a run of such a task left unread is a matter of exactly the kind the tool exists to catch. Not yet known: whether the tool can read from outside the app that a run's session has been opened; if it cannot, such runs are shown for a fixed period after they finish.
+- Whether the runs of other scheduled tasks still count under category 7 of requirement 3 was settled on 29 November 2026 ("Yes, keep both"): the row counts the weekly check's reports, which are notes in the Library, and the runs of every other scheduled task, which are sessions in the desktop app. Ground: the draft rule for dated deferrals brings a deferred step back by a one-time scheduled task, so a run of such a task left unread is a matter of exactly the kind the tool exists to catch. Not yet known: whether the tool can read from outside the app that a run's session has been opened; if it cannot, such runs are shown for a fixed period after they finish. (Settled in section 2 of [the design](design.md), 29 November 2026: it can, from the app's own record of the session.)
 - Whether its findings are good enough to act on. An agent judging "already done" from the state of a repository will sometimes be wrong; that is why it reports and the owner decides, and it is to be measured in the first weeks.
 
 ## 10. A system notification, once, for a matter falling due and for a report arriving
@@ -280,6 +280,8 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 - Whether another program can ask Scrinotia to open a given note, at a given heading, in a given vault. If it cannot today, that is a requirement on Scrinotia arising from this tool.
 - Whether Scrinotia can open `~/dev/plans` as a vault.
 - Whether the Claude desktop app can be asked to show a given session. If it cannot, the tool shows the report's text itself and says which session it came from.
+
+These are settled in section 8 of [the design](design.md) (pointer added 4 December 2026).
 
 ## 15. An entry removed from the list leaves a dated trace, and the list is called "Spotlighted"
 
