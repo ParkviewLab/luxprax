@@ -36,7 +36,6 @@ describe('proposals and ideas', () => {
       where: { kind: 'book', path: folder },
       why: null,
       due: '2026-12-01',
-      lastSaid: null,
       fingerprint: fingerprint(readFileSync(join(folder, '00 - A proposal under consideration.md'), 'utf-8')),
       facts: {
         collection: 'Proposals',

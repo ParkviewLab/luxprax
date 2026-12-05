@@ -80,7 +80,6 @@ async function readReports(library, problems) {
       where: { kind: 'file', path },
       why: null,
       due: null,
-      lastSaid: null,
       facts: { kind: 'weekly check', date: asDate(title.slice(0, 10)), model: text(data.model) },
     })
   }
@@ -126,7 +125,6 @@ async function readRuns(deps, problems) {
       where: { kind: 'run', url: `claude://claude.ai/epitaxy/${record.sessionId}` },
       why: null,
       due: null,
-      lastSaid: null,
       facts: {
         kind: 'scheduled run',
         task,

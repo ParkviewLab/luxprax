@@ -61,7 +61,6 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         where: { kind: 'book', path: folder },
         why: null,
         due: asDate(data.due),
-        lastSaid: null,
         fingerprint,
         facts: {
           collection,

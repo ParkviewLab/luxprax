@@ -34,7 +34,6 @@ describe('reports of scheduled runs: the weekly check\'s reports', () => {
       where: { kind: 'file', path },
       why: null,
       due: null,
-      lastSaid: null,
       facts: { kind: 'weekly check', date: '2026-11-27', model: 'sonnet' },
     })
   })
@@ -66,7 +65,6 @@ describe('reports of scheduled runs: the Claude app\'s runs', () => {
       where: { kind: 'run', url: `claude://claude.ai/epitaxy/local_${id}` },
       why: null,
       due: null,
-      lastSaid: null,
       facts: { kind: 'scheduled run', task: 'example-weekly-watch', finished: dayOf(id), summary: 'The example service does not answer yet; the watch stays.' },
     })
     const other = matters.find((m) => m.id === 'local_00000000-0000-4000-8000-000000000003')

@@ -39,7 +39,6 @@ describe('tangents', () => {
       where: { kind: 'file', path },
       why: 'set aside during other work',
       due: '2026-11-22',
-      lastSaid: null,
       fingerprint: fingerprint(readFileSync(path, 'utf-8')),
       facts: { project: 'example-tool', origin: 'example-app', discovered: '2026-09-30', status: 'open' },
     })

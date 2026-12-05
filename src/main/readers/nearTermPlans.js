@@ -9,7 +9,7 @@
 // requirement 18; no Library term for a plan in progress is relied on. A
 // status outside the Library's vocabulary is named in `problems` and not
 // counted. Due by `due` in the description note's head (requirements 5 and
-// 6). `lastSaid` is null: Luxprax gives no answer to a matter.
+// 6).
 //
 // Until 5 December 2026 these books were read, with the plans folder's files,
 // as the one category `plans`; a book's matter then had that category, and the
@@ -77,7 +77,6 @@ function readBooks(library, problems) {
       where: { kind: 'book', path: folder },
       why: null,
       due: asDate(note.data.due),
-      lastSaid: null,
       fingerprint: fingerprint(text),
       facts: {
         status,
