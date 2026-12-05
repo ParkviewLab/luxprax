@@ -17,7 +17,7 @@
 // The five facts: what it is is the folder's name; where it lives is the
 // book's folder, with the description note's path among the facts, since
 // that is where a proposal is opened (requirement 14) and where its status
-// and due date are recorded. Why it waits is null: a
+// is recorded and its due date written (dueing.js). Why it waits is null: a
 // description note records its status, not a reason for waiting, and the
 // status is given among the facts. Luxprax gives no answer to a matter, so what
 // was last said is null.
@@ -51,7 +51,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         continue
       }
       const note = join(folder, noteName)
-      const { data } = await readNote(note, problems)
+      const { data, fingerprint } = await readNote(note, problems)
       const status = text(data.status)
       if (!OUTSTANDING.includes(status)) continue
       matters.push({
@@ -62,6 +62,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         why: null,
         due: asDate(data.due),
         lastSaid: null,
+        fingerprint,
         facts: {
           collection,
           status,

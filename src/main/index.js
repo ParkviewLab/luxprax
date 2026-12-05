@@ -9,7 +9,8 @@
 // over IPC through the preload. A matter is opened in its right place
 // (opening.js) when the window asks by its category and id alone, looked up
 // in the last reading; the Dashboard's window, for merges not yet released in
-// a ParkviewLab repository, is dashboardWindow.js's. The settings
+// a ParkviewLab repository, is dashboardWindow.js's. A due date asked for in
+// the window is the one thing written into a matter (dueing.js). The settings
 // are changed from the window and written to that file (settings-ipc.js);
 // each reading sets the figure in the menu bar (tray.js) and is compared with
 // the last for what to announce (notify.js). The Library's Spotlighted note is
@@ -41,6 +42,7 @@ import { post } from './notify-show.js'
 import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
+import { setDueById } from './dueing.js'
 import { createDashboardOpener } from './dashboardWindow.js'
 import { registerSpotlight } from './spotlightIpc.js'
 
@@ -93,6 +95,7 @@ function startReading() {
   ipcMain.handle('reading:get', () => payload(readings.latest()))
   ipcMain.handle('reading:openAtStart', () => openAtStart)
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
+  ipcMain.handle('matter:due', (_event, category, id, shown, due) => setDueById(readings, String(category), String(id), String(shown), due))
   handleSettings({ store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
   registerSpotlight({
     ipcMain,

@@ -1,0 +1,53 @@
+/*
+SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+/* The control to set a matter's due date beneath it (due.js), in the look of
+   display-opened-row-draft-3: outlined controls in a line. */
+
+.matter-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.matter-actions .spot-control {
+  margin-top: 0;
+}
+
+.due-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.due-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.due-form[hidden],
+.due-box [hidden] {
+  display: none;
+}
+
+.due-message {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.due-date {
+  height: 24px;
+  padding: 0 6px;
+  border: var(--outline) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--size-fact);
+}

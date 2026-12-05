@@ -4,9 +4,10 @@
 // The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
 // the readings come from the main process through the preload. A matter's
-// title opens it in its right place, by the main process; no matter is
-// answered here, each kind's own home having its own way of changing a
-// matter's state. The Spotlighted list and the control to spotlight a matter
+// title opens it in its right place, by the main process. A tangent, a
+// proposal or a plan shows its own state and takes a due date (due.js), which
+// the main process writes; no matter is answered or otherwise changed here,
+// each kind's own home having its own way of changing a matter's state. The Spotlighted list and the control to spotlight a matter
 // are spotlight.js's; they write to the Library's note through the main
 // process. The settings (settings.js) take the place of the two columns
 // whilst open. The check comes in 0.4.0.
@@ -25,6 +26,7 @@ import {
   whyText,
   whereText,
 } from './format.js'
+import { dueControl } from './due.js'
 import { createSettingsView } from './settings.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
@@ -129,7 +131,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts and the control to spotlight it. */
+/** One matter, with its facts, the control to set its due date where it takes one, and the control to spotlight it. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -162,7 +164,13 @@ function matterItem(m, row) {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
   }
-  item.append(spotlightControl(m, row))
+  if (row.canBeDue) {
+    const actions = el('div', 'matter-actions')
+    actions.append(dueControl(m, row, api), spotlightControl(m, row))
+    item.append(actions)
+  } else {
+    item.append(spotlightControl(m, row))
+  }
   return item
 }
 
