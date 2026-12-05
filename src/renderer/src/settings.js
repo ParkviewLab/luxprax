@@ -31,8 +31,9 @@ function button(className, text, onClick) {
  * @param {Object} o.api              window.luxprax
  * @param {HTMLElement} o.container   where the view is drawn
  * @param {() => string|null} o.home  the home folder, for showing paths from it
+ * @param {(settings: Object) => void} [o.onChange]  takes the settings in force after each change
  */
-export function createSettingsView({ api, container, home }) {
+export function createSettingsView({ api, container, home, onChange = () => {} }) {
   let settings = null
   let said = {} // a refusal, by setting, shown beneath it until the next change
 
@@ -40,6 +41,7 @@ export function createSettingsView({ api, container, home }) {
     const answer = await api.setSetting(key, value)
     settings = answer.settings
     said = answer.error ? { [key]: answer.error } : {}
+    onChange(settings)
     draw()
   }
 

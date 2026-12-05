@@ -173,6 +173,11 @@ button {
   margin-right: 4px;
 }
 
+.bar-said {
+  font-size: var(--size-bar-label);
+  color: var(--mid);
+}
+
 .control {
   height: var(--control-height);
   padding: 0 var(--control-pad);

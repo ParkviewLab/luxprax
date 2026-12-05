@@ -19,6 +19,14 @@
 // cannot be loaded the opening fails and the window is let go, so that the
 // next opening tries again; the caller then opens GitHub's comparison page.
 //
+// The control "Dashboard" in the main window's bar (design sections 4 and 8,
+// amended 5 December 2026) shows the same window: where its page is loaded it
+// is brought forward as it is, its fragment untouched, so that a row marked by
+// an earlier opening stays marked; where it is not, the Dashboard's address is
+// loaded with no fragment, by the same first load. Where that fails the main
+// window says so, and nothing else is opened, no repository being in question.
+// The address is the settings', never the window's (handleDashboard).
+//
 // Electron is given, not imported, so that this can be tested with fakes.
 
 import { DASHBOARD_ORGANISATION } from './readers/github-dashboard.js'
@@ -34,17 +42,29 @@ export function isDashboardRepository(repository) {
   return repository.split('/')[0].toLowerCase() === DASHBOARD_ORGANISATION.toLowerCase()
 }
 
-/** The Dashboard's address with the fragment that selects a repository's row, or null for an address that is not http(s). */
-export function dashboardUrl(address, repository) {
+/** An address as a URL, or null for one that is not http(s). */
+function webAddress(address) {
   let url
   try {
     url = new URL(address)
   } catch {
     return null
   }
-  if (!/^https?:$/.test(url.protocol)) return null
+  return /^https?:$/.test(url.protocol) ? url : null
+}
+
+/** The Dashboard's address with the fragment that selects a repository's row, or null for an address that is not http(s). */
+export function dashboardUrl(address, repository) {
+  const url = webAddress(address)
+  if (!url) return null
   url.hash = `repo=${repository}`
   return url.href
+}
+
+/** The Dashboard's address with no fragment, as the bar's control loads it, or null for an address that is not http(s). */
+export function dashboardHome(address) {
+  const url = webAddress(address)
+  return url ? withoutHash(url.href) : null
 }
 
 /** An address without its fragment. */
@@ -73,7 +93,7 @@ export function hashScript(hash) {
  * @param {Object} [options]
  * @param {Object} [options.window]     further options for the window (an icon on Linux)
  * @param {number} [options.loadMs]     how long the first load is allowed
- * @returns {{open: (url: string) => Promise<void>, isWindow: (win: Object) => boolean, destroy: () => void}}
+ * @returns {{open: (url: string) => Promise<void>, show: (url: string) => Promise<void>, isWindow: (win: Object) => boolean, destroy: () => void}}
  */
 export function createDashboardOpener({ BrowserWindow, app, shell }, { window: windowOptions = {}, loadMs = DASHBOARD_LOAD_MS } = {}) {
   let win = null
@@ -180,31 +200,75 @@ export function createDashboardOpener({ BrowserWindow, app, shell }, { window: w
   }
 
   /**
+   * Whether the window holds the page of that address, whatever its fragment;
+   * where it does not, the address is loaded. A load already running is
+   * waited for first, so that two askings at once make one window.
+   */
+  async function ready(url) {
+    if (loading) await loading.catch(() => {})
+    const current = win && !win.isDestroyed() ? withoutHash(win.webContents.getURL() || 'about:blank') : null
+    if (win && !win.isDestroyed() && loaded && loaded === withoutHash(url) && current === loaded) return true
+    loading = load(url)
+    try {
+      await loading
+    } finally {
+      loading = null
+    }
+    return false
+  }
+
+  /**
    * Opens the Dashboard at a repository's row: the address with its fragment,
    * as dashboardUrl gives it. Rejects where the Dashboard cannot be loaded.
    */
   async function open(url) {
     const hash = new URL(url).hash
-    if (loading) await loading.catch(() => {})
-    const current = win && !win.isDestroyed() ? withoutHash(win.webContents.getURL() || 'about:blank') : null
-    if (!win || win.isDestroyed() || !loaded || loaded !== withoutHash(url) || current !== loaded) {
-      loading = load(url)
-      try {
-        await loading
-      } finally {
-        loading = null
-      }
-    } else {
-      await win.webContents.executeJavaScript(hashScript(hash))
-    }
+    if (await ready(url)) await win.webContents.executeJavaScript(hashScript(hash))
+    bringForward()
+  }
+
+  /**
+   * Shows the Dashboard's window, as the bar's control asks: the address with
+   * no fragment, as dashboardHome gives it. A page already loaded is brought
+   * forward as it is, with no load and no script, its fragment untouched.
+   * Rejects where the Dashboard cannot be loaded.
+   */
+  async function show(url) {
+    await ready(url)
     bringForward()
   }
 
   return {
     open,
+    show,
     /** Whether a window is the Dashboard's. */
     isWindow: (w) => w != null && w === win,
     /** Lets the window go, where the application is to quit with its last window. */
     destroy: letGo,
   }
+}
+
+/** What the main window says where the bar's control could not show the Dashboard. */
+export const DASHBOARD_NOT_REACHED = 'The Dashboard could not be reached.'
+export const DASHBOARD_NO_ADDRESS = 'No address is set for the Dashboard in the settings.'
+
+/**
+ * The main window's way to the Dashboard's window, for the bar's control. The
+ * window sends nothing: the address is the settings' in force.
+ * @param {Object} o
+ * @param {{handle: Function}} o.ipcMain
+ * @param {() => string|null|undefined} o.address   the Dashboard's address, from the settings
+ * @param {(url: string) => Promise<void>} o.show    the opener's show
+ */
+export function handleDashboard({ ipcMain, address, show }) {
+  ipcMain.handle('dashboard:show', async () => {
+    const url = dashboardHome(address())
+    if (!url) return { opened: false, message: DASHBOARD_NO_ADDRESS }
+    try {
+      await show(url)
+      return { opened: true, message: null }
+    } catch {
+      return { opened: false, message: DASHBOARD_NOT_REACHED }
+    }
+  })
 }

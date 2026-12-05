@@ -48,3 +48,13 @@ export const PREFERENCES = [
   { key: 'weeklyCheckModel', label: "The weekly check's model", kind: 'model' },
   { key: 'weeklyCheckLimitMinutes', label: 'Limit for a run started by the button', kind: 'minutes' },
 ]
+
+/**
+ * The bar's control "Dashboard" for the settings in force: disabled, and
+ * saying why, where no web address is set for the Dashboard (design section 4).
+ */
+export function dashboardControl(settings) {
+  const address = settings?.dashboardAddress
+  if (typeof address === 'string' && /^https?:\/\/\S/i.test(address.trim())) return { disabled: false, title: "Show the Engineering Dashboard's window" }
+  return { disabled: true, title: 'No address is set for the Dashboard in the settings' }
+}

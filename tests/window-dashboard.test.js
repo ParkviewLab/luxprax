@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest'
-import { createDashboardOpener, dashboardUrl, hashScript, isDashboardRepository } from '../src/main/dashboardWindow.js'
+import { createDashboardOpener, dashboardHome, dashboardUrl, handleDashboard, hashScript, isDashboardRepository, DASHBOARD_NOT_REACHED, DASHBOARD_NO_ADDRESS } from '../src/main/dashboardWindow.js'
 
 const ADDRESS = 'http://trixie.local:35850'
 const at = (repository) => dashboardUrl(ADDRESS, repository)
@@ -94,6 +94,13 @@ describe('the Dashboard’s address', () => {
   it('is none for an address that is not http or https', () => {
     expect(dashboardUrl('file:///etc/passwd', 'ParkviewLab/x')).toBeNull()
     expect(dashboardUrl('not an address', 'ParkviewLab/x')).toBeNull()
+    expect(dashboardHome('file:///etc/passwd')).toBeNull()
+    expect(dashboardHome('')).toBeNull()
+    expect(dashboardHome(undefined)).toBeNull()
+  })
+  it('is the bare address, with no fragment, for the bar’s control', () => {
+    expect(dashboardHome(ADDRESS)).toBe('http://trixie.local:35850/')
+    expect(dashboardHome(`${ADDRESS}/#repo=ParkviewLab/x`)).toBe('http://trixie.local:35850/')
   })
   it('is taken for ParkviewLab’s repositories alone', () => {
     expect(isDashboardRepository('ParkviewLab/luxprax')).toBe(true)
@@ -236,5 +243,97 @@ describe('the Dashboard’s window', () => {
     w.contentsEvents['will-redirect']({ preventDefault: () => (prevented = true), url: 'http://trixie.local:35850/other' })
     expect(prevented).toBe(false)
     expect(f.external).toEqual([])
+  })
+})
+
+describe('the Dashboard’s window shown from the bar', () => {
+  const home = dashboardHome(ADDRESS)
+  it('loads the bare address where the page is not loaded, and shows the window once it has loaded', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.show(home)
+    expect(f.windows).toHaveLength(1)
+    const [w] = f.windows
+    expect(w.options).toMatchObject({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
+    expect(w.calls).toEqual([['load', 'http://trixie.local:35850/'], ['show'], ['focus']])
+  })
+  it('brings a loaded page forward as it is: no load, no script, the row an opening marked left marked', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.open(at('ParkviewLab/luxprax'))
+    const [w] = f.windows
+    w.close()
+    await d.show(home)
+    expect(f.windows).toHaveLength(1)
+    expect(w.calls.slice(3)).toEqual([['hide'], ['show'], ['focus']])
+    expect(w.url).toBe('http://trixie.local:35850/#repo=ParkviewLab/luxprax')
+  })
+  it('is the same window a later opening uses, which changes only the fragment', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.show(home)
+    await d.open(at('ParkviewLab/luxprax'))
+    expect(f.windows).toHaveLength(1)
+    expect(f.windows[0].calls.slice(3)).toEqual([['script', hashScript('#repo=ParkviewLab/luxprax')], ['show'], ['focus']])
+  })
+  it('makes one window where it is asked whilst an opening loads', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await Promise.all([d.open(at('ParkviewLab/a')), d.show(home)])
+    expect(f.windows).toHaveLength(1)
+    expect(f.windows[0].calls.filter(([c]) => c === 'load')).toHaveLength(1)
+    expect(f.windows[0].calls).not.toContainEqual(['script', expect.anything()])
+  })
+  it('loads again where the Dashboard’s address has changed', async () => {
+    const f = fakeElectron()
+    const d = createDashboardOpener(f.electron)
+    await d.open(at('ParkviewLab/luxprax'))
+    await d.show(dashboardHome('http://pacific.local:35850'))
+    expect(f.windows).toHaveLength(2)
+    expect(f.windows[0].destroyed).toBe(true)
+    expect(f.windows[1].calls[0]).toEqual(['load', 'http://pacific.local:35850/'])
+  })
+  it('fails, and lets the window go, where the Dashboard cannot be reached, answers with an error or takes too long', async () => {
+    for (const [options, loadMs, says] of [[{ fail: 'ERR_CONNECTION_REFUSED (-102)' }, undefined, 'ERR_CONNECTION_REFUSED'], [{ status: 502 }, undefined, '502'], [{ hang: true }, 10, 'no answer']]) {
+      const f = fakeElectron(options)
+      const d = createDashboardOpener(f.electron, loadMs ? { loadMs } : {})
+      await expect(d.show(home)).rejects.toThrow(says)
+      expect(f.windows[0].destroyed).toBe(true)
+      expect(f.windows[0].calls).not.toContainEqual(['show'])
+      expect(f.external).toEqual([])
+    }
+  })
+})
+
+describe('the window’s way to the Dashboard’s window', () => {
+  function register({ address = ADDRESS, show = async () => {} } = {}) {
+    const handlers = new Map()
+    const shown = []
+    handleDashboard({
+      ipcMain: { handle: (name, fn) => handlers.set(name, fn) },
+      address: () => address,
+      show: async (url) => {
+        shown.push(url)
+        return show(url)
+      },
+    })
+    return { call: (...args) => handlers.get('dashboard:show')({}, ...args), shown }
+  }
+  it('shows the window at the settings’ address, taking nothing from the window', async () => {
+    const h = register()
+    expect(await h.call('http://elsewhere.example/')).toEqual({ opened: true, message: null })
+    expect(h.shown).toEqual(['http://trixie.local:35850/'])
+  })
+  it('says that the Dashboard could not be reached, and opens nothing else', async () => {
+    const h = register({ show: async () => { throw new Error('the Dashboard answered 502') } })
+    expect(await h.call()).toEqual({ opened: false, message: DASHBOARD_NOT_REACHED })
+    expect(DASHBOARD_NOT_REACHED).toBe('The Dashboard could not be reached.')
+  })
+  it('says that no address is set, and shows nothing, where the settings hold none', async () => {
+    for (const address of [null, '', 'file:///etc/passwd']) {
+      const h = register({ address })
+      expect(await h.call()).toEqual({ opened: false, message: DASHBOARD_NO_ADDRESS })
+      expect(h.shown).toEqual([])
+    }
   })
 })
