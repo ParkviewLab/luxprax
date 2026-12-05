@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The window's only way to the main process: the readings, and the asking
-// for a matter to be opened; nothing that writes.
+// The window's only way to the main process: the readings, the asking for a
+// matter to be opened, and the Spotlighted note's list and its two controls.
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../../package.json'
 
@@ -14,6 +14,13 @@ contextBridge.exposeInMainWorld('luxprax', {
   openAtStart: () => ipcRenderer.invoke('reading:openAtStart'),
   /** Opens a matter in its right place, named by its category and id alone. */
   openMatter: (category, id) => ipcRenderer.invoke('matter:open', category, id),
+  /** The Spotlighted note: its list, and adding, removing and opening an entry (design section 5). */
+  spotlight: {
+    get: () => ipcRenderer.invoke('spotlight:get'),
+    add: (category, id, project, why, version) => ipcRenderer.invoke('spotlight:add', category, id, project, why, version),
+    remove: (index, version) => ipcRenderer.invoke('spotlight:remove', index, version),
+    open: (index) => ipcRenderer.invoke('spotlight:open', index),
+  },
   /** Calls back with each new reading. */
   onReading: (callback) => {
     ipcRenderer.on('reading', (_event, reading) => callback(reading))
