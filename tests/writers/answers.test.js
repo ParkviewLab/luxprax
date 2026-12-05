@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdtemp, cp, rm, readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
+import { mkdtemp, cp, rm, readFile, writeFile, readdir, mkdir, chmod } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import * as tangents from '../../src/main/readers/tangents.js'
 import * as plans from '../../src/main/readers/plans.js'
@@ -128,6 +128,17 @@ describe('a tangent', () => {
     await expect(giveAnswer(m, { answer: 'done', words: 'finished' }, { today: TODAY, expected: m.fingerprint })).rejects.toThrow(/already holds/)
     expect(await bytes(m.where.path)).toEqual(before)
     expect((await bytes(join(handled, `${CACHE}.md`))).toString()).toBe('another\n')
+  })
+
+  it('says the note was closed in place where the move then fails', async () => {
+    const m = await tangent(CACHE)
+    await chmod(handled, 0o555)
+    try {
+      await expect(giveAnswer(m, { answer: 'done', words: 'finished' }, { today: TODAY, expected: m.fingerprint })).rejects.toThrow(/marked done but not moved/)
+    } finally {
+      await chmod(handled, 0o755)
+    }
+    expect((await readFile(m.where.path, 'utf-8'))).toMatch(/^status: "done"$/m)
   })
 
   it('is refused, untouched, where there is no Handled Tangents', async () => {

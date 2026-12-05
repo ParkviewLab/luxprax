@@ -65,7 +65,12 @@ export async function giveAnswer(matter, given, { today, expected }) {
     const text = await readExpecting(path, expected)
     const closed = appendParagraph(setProperties(text, [['status', quoted(status)]]), `Closed on ${day}, ${status}: ${words}`)
     const now = await replaceExpecting(path, expected, closed)
-    await moveExpecting(path, now, handled)
+    try {
+      await moveExpecting(path, now, handled)
+    } catch (e) {
+      // The note is already closed in place: say so, rather than that nothing was written.
+      throw new Error(`the note was marked ${status} but not moved to Handled Tangents (${e.message}); it is still at ${path}`, { cause: e })
+    }
     return { message: `Closed as ${status} and moved to Handled Tangents.` }
   }
 
