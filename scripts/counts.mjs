@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// npm run counts: the nine rows for this machine's real places, read-only.
+// npm run counts: the ten rows for this machine's real places, read-only.
 
 import { readAll, realDeps } from '../src/main/readers/index.js'
 import { defaultSettings } from '../src/main/settings.js'

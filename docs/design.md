@@ -20,7 +20,7 @@ Altered 4 December 2026: the build began on 4 December 2026, by a plan written a
 Approved by the owner on 29 November 2026 ("Yes, Electron").
 
 - **Electron, with electron-vite and electron-builder,** in plain JavaScript, with vitest for tests and eslint for checks. Scrinotia and garnet-scoping are both built so (read in their `package.json` on the day).
-- **No interface framework.** The display is nine rows, two lists and a few controls; it is written directly, as Scrinotia's is.
+- **No interface framework.** The display is nine rows (ten from 5 December 2026), two lists and a few controls; it is written directly, as Scrinotia's is.
 - **One copy, kept running.** A second launch brings the running copy forward, by the single-instance arrangement Scrinotia gained in 0.27.0. Starting at login is offered and is off until turned on.
 - **A repository of its own,** `ParkviewLab/luxprax`, in the handbook's layout, with the handbook's checks and the legal-notices scripts the two sister applications already carry.
 - **Packaged for macOS and Ubuntu** as those two are, which is requirement 16.
@@ -40,13 +40,16 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended to refer
 
 Luxprax reads when it starts, when it is brought forward, and every fifteen minutes whilst it runs (requirement 8). Each category has a reader, a small piece of the program that returns that category's matters and nothing else, so that one can be corrected without touching the others. Each matter a reader returns carries the five facts of requirement 1 so far as its home states them.
 
+**Altered 5 December 2026:** the places are ten. The Library's `Near-term Plans`, read with the plans folder as one Plans category since 4 December 2026, are a category of their own, Near-term Plans, placed directly after Plans, on the owner's ruling (requirement 21); the table below is read with that change, and the readers number ten, three of which may call `gh`.
+
 **Amended 4 December 2026, in building the window:** a read for Luxprax being brought forward is made only when two minutes or more have passed since the last read began; the read at start and the read every fifteen minutes are unchanged. Ground: three of the nine readers (pull requests, issues and unreleased merges) may call `gh`, which counts against GitHub's rate limits, and switching back to the window several times a minute would otherwise read everything each time; two minutes keeps a figure seen on coming back at most that old.
 
 | Category | Read from | One matter is | Outstanding when | Can be due |
 |---|---|---|---|---|
 | Tangents | the notes in the Library's `Tangents/Discovered Tangents` | one note | the note is in that folder | yes, by `due` |
 | In-flight ideas | `docs/in-flight_ideas.md` and `docs/*_ideas.md` in each repository's `main` worktree | one heading at the file's entry level | the heading is present | no |
-| Plans | the head of each Markdown file in `~/dev/plans`; and the description note of each book in the Library's `Near-term Plans` (added 4 December 2026, requirement 21) | one file whose `kind` is `plan`; or one book whose description note has `form: "Plan"` (altered 4 December 2026) | for a file, `status` is anything but `complete` or `withdrawn`, a status outside the rule being named among the reading's problems (altered 4 December 2026; first, `status` is `awaiting go-ahead`, `in execution`, `waiting` or `unknown`), a file with no head being counted apart, as unclassified; for a book, `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
+| Plans | the head of each Markdown file in `~/dev/plans`; and the description note of each book in the Library's `Near-term Plans` (added 4 December 2026, requirement 21; altered 5 December 2026: the books are the next row, and Plans is the files alone) | one file whose `kind` is `plan`; or one book whose description note has `form: "Plan"` (altered 4 December 2026; altered 5 December 2026: files only) | for a file, `status` is anything but `complete` or `withdrawn`, a status outside the rule being named among the reading's problems (altered 4 December 2026; first, `status` is `awaiting go-ahead`, `in execution`, `waiting` or `unknown`), a file with no head being counted apart, as unclassified; for a book, `status` is `proposal`, `ruled` or `deferred` (altered 5 December 2026: files only) | yes, by `due` |
+| Near-term Plans (added 5 December 2026) | the description note of each book in the Library's `Near-term Plans` | one book whose description note has `form: "Plan"`; the collection's own note is not a book | `status` is `proposal`, `ruled` or `deferred`, a status outside the Library's being named among the reading's problems and not counted | yes, by `due` |
 | Proposals and ideas | the description note of each folder in the Library's `Proposals` and `Ideas` | one folder | `status` is `proposal`, `ruled` or `deferred` | yes, by `due` |
 | Runbooks' open items | the "Open items" section of each runbook in Development-Lab's `main` worktree | one item of that section's list | the item is present | no |
 | Pull requests | the Dashboard's endpoint for ParkviewLab; `gh` for the owner's own account, and for ParkviewLab when the Dashboard cannot be reached | one pull request | it is open | no |
@@ -129,7 +132,7 @@ The figures and entries in the sketch are illustrations, not counts.
 
 - **One bar across the top:** the name at the left; at the right the date of the last report, which opens that report, the control "Run the check now", and the settings.
 - **Two columns beneath it,** each with a heading that carries its figure on the same line: "Everything" with the total due, and "Spotlighted" with its count.
-- **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current") sits beside the row's name on the same line.
+- **Everything** holds the nine rows (ten from 5 December 2026, Near-term Plans standing directly after Plans), each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought (the four others, Near-term Plans among them from 5 December 2026, show a figure). A note that belongs to a row ("+52 unclassified", "not current") sits beside the row's name on the same line.
 - **Spotlighted** holds the list, grouped by project in alphabetical order with the entries that have no project last, and scrolls by itself when it is longer than its space. Each entry has a control to remove it, which moves it to the dated record (requirement 15); nothing but that control removes one.
 - **No label runs onto a second line.** A title too long for its space is cut short with an ellipsis and shown in full when pointed at.
 - **Nothing that judges** (requirement 4): no colour for the size of a backlog, no trend, no target. A due figure above nought is marked, and that is the only emphasis; how it is marked is in "The look" below, which replaced the heavier type first written here.
@@ -146,7 +149,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), from a drawing plac
 
 - **The Everything column stays where it is,** with the opened row marked. Selecting another row opens that one; the counts are never out of sight, as requirement 4 asks.
 - **The right column shows the opened category** in place of the Spotlighted list, under a heading that names the category and gives its figure.
-- **For tangents, proposals and plans** the matters due come first, most overdue first. Each has its title, which opens it in its home (section 8); three lines of facts (its project and dates; why it waits; its state); a control to set its due date, shown as "Reassess on"; and a control to spotlight it, which asks for the project name, prefilled where it can be. Its state is the value its home records, in its kind's own terms and as written there: a tangent's `status`, a proposal's or a Library plan's `status`, a plan file's status line. "Set reassessment date" asks for a date only, and writes only the `due` property of the note that carries the matter's properties, refusing if that note has changed since it was read; it is also how a due date is first set or moved. Luxprax gives no answer to a matter and changes nothing else in it (decisions, 5 December 2026). *Altered 5 December 2026: the four answers as buttons, and "Look again", which asked for a date and a reason, are removed.*
+- **For tangents, proposals, plans and near-term plans (the last from 5 December 2026)** the matters due come first, most overdue first. Each has its title, which opens it in its home (section 8); three lines of facts (its project and dates; why it waits; its state); a control to set its due date, shown as "Reassess on"; and a control to spotlight it, which asks for the project name, prefilled where it can be. Its state is the value its home records, in its kind's own terms and as written there: a tangent's `status`, a proposal's or a Library plan's `status`, a plan file's status line. "Set reassessment date" asks for a date only, and writes only the `due` property of the note that carries the matter's properties, refusing if that note has changed since it was read; it is also how a due date is first set or moved. Luxprax gives no answer to a matter and changes nothing else in it (decisions, 5 December 2026). *Altered 5 December 2026: the four answers as buttons, and "Look again", which asked for a date and a reason, are removed.*
 - **A line beneath them gives the number not due or undated,** with a control that shows them, oldest first.
 - **For the other six kinds** the outstanding matters are listed, oldest first, each with what it is, where it lives and the control to spotlight it; they have no answers and no date, as requirement 7 says.
 - **A line at the foot, "Spotlighted" with its count,** returns the right column to the list.
@@ -244,7 +247,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 
 | Tool | What it gives or does |
 |---|---|
-| `counts` | The nine rows: for each category, how many are due and how many outstanding, with a note where a figure is not current. |
+| `counts` | The nine rows (ten from 5 December 2026): for each category, how many are due and how many outstanding, with a note where a figure is not current. |
 | `list_waiting` | The matters of one category, or of all, optionally only those due and optionally only those of a named project or repository; each with its five facts and the link that names it. |
 | `list_spotlighted` | The Spotlighted entries, optionally of one project. |
 | `spotlight` | Adds one entry: the matter's link as `list_waiting` gave it, the project, why, and the title of the session adding it. |
@@ -309,7 +312,8 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended the same
 |---|---|---|
 | Tangent | Scrinotia | the note |
 | Proposal or idea | Scrinotia | the folder's description note |
-| Plan | Scrinotia | the file, the plans folder being opened as a vault; for a book in `Near-term Plans`, its description note in the Library |
+| Plan | Scrinotia | the file, the plans folder being opened as a vault; for a book in `Near-term Plans`, its description note in the Library (altered 5 December 2026: the file is the Plans row's, the book the Near-term Plans row's) |
+| Near-term plan (5 December 2026) | Scrinotia | the book's description note in the Library |
 | In-flight idea | Scrinotia | the file in the repository's `main` worktree, at the idea's heading, its words found and marked (amended 4 December 2026) |
 | Runbook's open item | Scrinotia | the runbook in the `main` worktree, at the item's own line (amended 4 December 2026 at the owner's wish: first at its "Open items" heading; Scrinotia goes to a heading in preference to a line, so the heading is no longer sent; its first sentence is now found and marked, amended again the same day) |
 | Weekly report | Scrinotia | the report's note |
