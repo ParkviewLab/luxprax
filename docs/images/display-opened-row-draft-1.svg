@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="452" viewBox="0 0 980 452" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="14">
+<rect width="980" height="452" rx="12" fill="#1c1c1c" stroke="#3a3a3a"/>
+<text x="20" y="31" fill="#ececec" text-anchor="start" font-weight="600" font-size="17">Luxprax</text>
+<text x="686" y="30" fill="#a8a8a8" text-anchor="end" font-weight="400" font-size="13">last report 24 Nov</text>
+<rect x="700" y="12" width="150" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="775.0" y="30" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Run the check now</text>
+<rect x="862" y="12" width="98" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="911.0" y="30" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Settings</text>
+<line x1="0" y1="50" x2="980" y2="50" stroke="#4a4a4a"/>
+<line x1="400" y1="50" x2="400" y2="452" stroke="#4a4a4a"/>
+<text x="20" y="78" fill="#ececec" text-anchor="start" font-weight="600" font-size="14">Everything</text>
+<text x="380" y="78" fill="#ececec" text-anchor="end" font-weight="600" font-size="14">3 due</text>
+<text x="286" y="102" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="12">due</text>
+<text x="380" y="102" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="12">outstanding</text>
+<rect x="0" y="112" width="400" height="34" fill="#2e2e2e"/>
+<line x1="0" y1="112" x2="400" y2="112" stroke="#333333"/>
+<text x="20" y="134" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Tangents</text>
+<text x="286" y="134" fill="#ececec" text-anchor="end" font-weight="600" font-size="14">2</text>
+<text x="380" y="134" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">102</text>
+<line x1="0" y1="146" x2="400" y2="146" stroke="#333333"/>
+<text x="20" y="168" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">In-flight ideas</text>
+<text x="286" y="168" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="14">–</text>
+<text x="380" y="168" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">91</text>
+<line x1="0" y1="180" x2="400" y2="180" stroke="#333333"/>
+<text x="20" y="202" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Plans</text>
+<text x="71.0" y="202" fill="#7c7c7c" text-anchor="start" font-weight="400" font-size="12">+52 unclassified</text>
+<text x="286" y="202" fill="#ececec" text-anchor="end" font-weight="600" font-size="14">1</text>
+<text x="380" y="202" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">12</text>
+<line x1="0" y1="214" x2="400" y2="214" stroke="#333333"/>
+<text x="20" y="236" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Proposals and ideas</text>
+<text x="286" y="236" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">0</text>
+<text x="380" y="236" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">19</text>
+<line x1="0" y1="248" x2="400" y2="248" stroke="#333333"/>
+<text x="20" y="270" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Runbooks' open items</text>
+<text x="286" y="270" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="14">–</text>
+<text x="380" y="270" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">7</text>
+<line x1="0" y1="282" x2="400" y2="282" stroke="#333333"/>
+<text x="20" y="304" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Pull requests</text>
+<text x="286" y="304" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="14">–</text>
+<text x="380" y="304" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">2</text>
+<line x1="0" y1="316" x2="400" y2="316" stroke="#333333"/>
+<text x="20" y="338" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Reports of scheduled runs</text>
+<text x="286" y="338" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="14">–</text>
+<text x="380" y="338" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">1</text>
+<line x1="0" y1="350" x2="400" y2="350" stroke="#333333"/>
+<text x="20" y="372" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Issues</text>
+<text x="79.19999999999999" y="372" fill="#7c7c7c" text-anchor="start" font-weight="400" font-size="12">not current</text>
+<text x="286" y="372" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="14">–</text>
+<text x="380" y="372" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">21</text>
+<line x1="0" y1="384" x2="400" y2="384" stroke="#333333"/>
+<text x="20" y="406" fill="#ececec" text-anchor="start" font-weight="400" font-size="14">Merges not yet released</text>
+<text x="286" y="406" fill="#7c7c7c" text-anchor="end" font-weight="400" font-size="14">–</text>
+<text x="380" y="406" fill="#ececec" text-anchor="end" font-weight="400" font-size="14">6</text>
+<text x="420" y="78" fill="#ececec" text-anchor="start" font-weight="600" font-size="14">Tangents</text>
+<text x="960" y="78" fill="#ececec" text-anchor="end" font-weight="600" font-size="14">2 due</text>
+<line x1="400" y1="92" x2="980" y2="92" stroke="#333333"/>
+<text x="420" y="116" fill="#ececec" text-anchor="start" font-weight="600" font-size="14">Example tangent, the more overdue of the two</text>
+<text x="420" y="136" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="12.5">handbook · discovered 30 Sep · due 22 Nov, 7 days ago</text>
+<text x="420" y="154" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="12.5">Waits because: set aside during other work</text>
+<text x="420" y="172" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="12.5">Last said: look again, 8 Nov, “after the release”</text>
+<rect x="420" y="184" width="58" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="449.0" y="202" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Done</text>
+<rect x="486" y="184" width="104" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="538.0" y="202" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Take up now</text>
+<rect x="598" y="184" width="104" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="650.0" y="202" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Look again…</text>
+<rect x="710" y="184" width="56" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="738.0" y="202" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Drop</text>
+<rect x="874" y="184" width="86" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="917.0" y="202" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Spotlight</text>
+<line x1="400" y1="222" x2="980" y2="222" stroke="#333333"/>
+<text x="420" y="246" fill="#ececec" text-anchor="start" font-weight="600" font-size="14">Example tangent, due today</text>
+<text x="420" y="266" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="12.5">scrinotia · discovered 12 Nov · due 29 Nov, today</text>
+<text x="420" y="284" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="12.5">Waits because: needs a design decision</text>
+<text x="420" y="302" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="12.5">Last said: nothing yet</text>
+<rect x="420" y="314" width="58" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="449.0" y="332" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Done</text>
+<rect x="486" y="314" width="104" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="538.0" y="332" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Take up now</text>
+<rect x="598" y="314" width="104" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="650.0" y="332" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Look again…</text>
+<rect x="710" y="314" width="56" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="738.0" y="332" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Drop</text>
+<rect x="874" y="314" width="86" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="917.0" y="332" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Spotlight</text>
+<line x1="400" y1="352" x2="980" y2="352" stroke="#333333"/>
+<text x="420" y="382" fill="#7c7c7c" text-anchor="start" font-weight="400" font-size="13">100 not due or undated</text>
+<rect x="860" y="364" width="100" height="26" rx="7" fill="none" stroke="#555"/>
+<text x="910.0" y="382" fill="#ececec" text-anchor="middle" font-weight="400" font-size="13">Show them</text>
+<line x1="400" y1="402" x2="980" y2="402" stroke="#333333"/>
+<text x="420" y="432" fill="#a8a8a8" text-anchor="start" font-weight="400" font-size="13">← Spotlighted</text>
+<text x="960" y="432" fill="#a8a8a8" text-anchor="end" font-weight="400" font-size="13">4</text>
+</svg>
