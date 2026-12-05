@@ -21,23 +21,23 @@ Three distinct failures are at issue. A date passes and nothing happens (the Boo
 
 Luxprax serves six complementary intents: facets of one purpose, presented as peers rather than as one primary and the rest secondary, and mutually reinforcing.
 
-1. **What is set aside comes back.** Every waiting matter returns before the owner at a time that was chosen for it, and never by accident. Setting a thing aside is then a deferral with a date, not a disappearance.
+1. **What is set aside comes back.** A waiting matter given a date returns before the owner when that date comes, and never by accident; one with no date stays in view in its count. Setting a thing aside is then a deferral, not a disappearance.
 
 2. **What is set aside is easily reviewed.** Every waiting matter is listed in Luxprax, where the list can be reviewed at any time. Luxprax also makes it easy to go from a listed matter to its home, where it can be fully understood and dealt with.
 
 3. **The record is checked against the world.** What the plans, runbooks and registers say is pending is compared, at intervals, with what is actually so: whether the service still runs, whether the work was in fact done, whether another change has overtaken it. The difference is reported. A matter that is already done or no longer applies is as much a finding as one that is overdue.
 
-4. **Review is small, and done together.** The owner and an agent go through what is due, a few matters at a sitting, and each receives a deliberate answer: done; look again on a stated date, with the reason; or dropped, with the reason. The answer and its grounds are recorded with the matter, in its own home and by the rules of its kind; Luxprax finds the matter and opens it there. This is the working principle "Decisions and their grounds" applied to what waits: the grounds for waiting are what say when the matter is due for another look.
+4. **Review is small, and done together.** The owner and an agent go through what is due, a few matters at a sitting, and each receives a deliberate answer: done; reassess on a stated date, with the reason; or dropped, with the reason. The answer and its grounds are recorded with the matter, in its own home and by the rules of its kind; Luxprax finds the matter and opens it there. This is the working principle "Decisions and their grounds" applied to what waits: the grounds for waiting are what say when the matter is due for another look.
 
 5. **What bears on the work in hand is kept in view.** A matter that a person or an agent judges to matter to the work now is placed in the spotlight, on a shared list by project, so that whoever works near it sees it. Agents may add to the list; only a person removes from it.
 
-6. **The owner's attention is spent sparingly.** Attention is the scarce thing the tool exists to protect. Everything is tracked and little is shown: what is due now, most pressing first, and no count when nothing is due.
+6. **The owner's attention is spent sparingly.** Attention is the scarce thing the tool exists to protect. Everything is tracked and little is shown unasked: what is due now, most pressing first, and no count when nothing is due.
 
 The list above says what each intent is; the sections below say how Luxprax meets each one, and which requirements do so.
 
 ### 1. What is set aside comes back
 
-A due date is set by the owner, on a tangent, a proposal or idea, or a plan, and is kept as a `due` property in the matter's own note; no rule gives a matter a date, and a matter with no date is outstanding and never due (requirements 5 and 6). When a date comes, the matter is counted as due in its row, the menu-bar figure shows the total due, and, where the owner has turned it on, one notification says so (requirement 10). The other six kinds cannot be given a date and are never due; they are kept in view by their outstanding counts.
+A reassessment date is set by the owner, on a tangent, a proposal or idea, or a plan, and is kept as a `due` property in the matter's own note; no rule gives a matter a date, and a matter with no date is outstanding and never due (requirements 5 and 6). When a date comes, the matter is counted as due in its row, the menu-bar figure shows the total due, and, where the owner has turned it on, one notification says so (requirement 10). The other six kinds cannot be given a date and are never due; they are kept in view by their outstanding counts.
 
 ### 2. What is set aside is easily reviewed
 
@@ -61,7 +61,7 @@ At rest the window shows the nine rows, each with how many are due and how many 
 
 ### How the intents reinforce each other
 
-A matter comes back only if it has a date or a count that keeps it in view (the first intent); it can be dealt with only if the list leads straight to its home (the second); what comes back is worth the owner's time only if the record has been checked against the world (the third); the answer given when it comes back carries the grounds that decide when it next returns (the fourth); and what bears on the work in hand is seen whilst the work is done, not only when its date comes (the fifth). The sixth bounds the other five: the matters listed for review are only those due, so that review stays small, whilst the window at rest shows the nine rows with their outstanding counts and the menu bar shows the eye symbol alone when nothing is due. Where the first two and the sixth pull against each other, completeness against brevity, the choice made is that nothing is left untracked and very little is displayed.
+A matter comes back only if it has a date or a count that keeps it in view (the first intent); it can be dealt with only if the list leads straight to its home (the second); what comes back is worth the owner's time only if the record has been checked against the world (the third); the answer given when it comes back carries the grounds that decide when it next returns (the fourth); and what bears on the work in hand is seen whilst the work is done, not only when its date comes (the fifth). The sixth bounds the other five: the matters put first for review are only those due, so that review stays small, and the rest are listed only when asked for, whilst the window at rest shows the nine rows with their outstanding counts and the menu bar shows the eye symbol alone when nothing is due. Where the first two and the sixth pull against each other, completeness against brevity, the choice made is that nothing is left untracked and very little is displayed.
 
 ## Axioms
 
@@ -71,7 +71,7 @@ The same axioms support all the intents, from different angles.
 
 2. **Read the homes afresh each time.** Luxprax builds its rows from what it finds at each reading, so it cannot disagree with the homes, and a matter dealt with where it lives is gone at the next reading with nothing told to Luxprax (requirements 7 and 8).
 
-3. **The answer is the owner's, and its grounds are recorded.** Luxprax and its agents report and propose; an answer is a person's act in the matter's home; a date or a removal from the spotlight is likewise a person's act; and an agent can raise a matter but never quietly lower one (requirements 2, 5 and 12).
+3. **The answer is the owner's, and its grounds are recorded.** Luxprax, and the agents that use it, report and propose; an answer is a person's act in the matter's home; a date or a removal from the spotlight is likewise a person's act; and an agent can raise a matter but never quietly lower one (requirements 2, 5 and 12).
 
 4. **Each kind is answered by its own means.** Every kind of matter has its own way of having its state changed (a tangent's procedure, a plan's status rule, the Library's vocabulary, a pull request, an issue, a file in a repository); Luxprax opens the matter there, uses that kind's own terms for its state, and does not provide a second and worse way (requirements 2 and 7).
 
@@ -84,8 +84,10 @@ Every proposed feature or design decision is tested against these questions. Eac
 - Does it bring a matter back, rather than only store it?
 - Does it lead from the list to the matter's home?
 - Does it leave the matter in its own home?
+- Does it keep the record true to the world?
 - Does it cost the owner less attention than it saves?
 - Is the answer the owner's, and are its grounds recorded?
+- Does it put what bears on the work in hand before whoever is doing it?
 - Is it silent when nothing is due?
 
 ## What Luxprax is not, and does not do
