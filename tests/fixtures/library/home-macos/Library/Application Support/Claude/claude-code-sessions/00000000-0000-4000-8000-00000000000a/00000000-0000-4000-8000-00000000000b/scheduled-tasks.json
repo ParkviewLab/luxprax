@@ -1,0 +1,23 @@
+{
+  "scheduledTasks": [
+    {
+      "id": "example-weekly-watch",
+      "displayName": "Does the example service answer yet?",
+      "cronExpression": "0 9 * * 1",
+      "enabled": true,
+      "filePath": "/home/example/.claude/scheduled-tasks/example-weekly-watch/SKILL.md",
+      "createdAt": 1790874000000,
+      "cwd": "/home/example/dev",
+      "permissionMode": "auto"
+    },
+    {
+      "id": "example-soak-review",
+      "displayName": "Review the example soak after a week",
+      "fireAt": 1795219200000,
+      "enabled": false,
+      "filePath": "/home/example/.claude/scheduled-tasks/example-soak-review/SKILL.md",
+      "createdAt": 1794506400000,
+      "cwd": "/home/example/dev"
+    }
+  ]
+}

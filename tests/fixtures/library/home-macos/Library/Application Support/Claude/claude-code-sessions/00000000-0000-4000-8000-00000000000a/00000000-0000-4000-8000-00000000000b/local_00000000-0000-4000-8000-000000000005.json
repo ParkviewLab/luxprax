@@ -1,0 +1,17 @@
+{
+  "sessionId": "local_00000000-0000-4000-8000-000000000005",
+  "cliSessionId": "f0000000-0000-4000-8000-000000000005",
+  "cwd": "/home/example/dev",
+  "originCwd": "/home/example/dev",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "permissionMode": "auto",
+  "isArchived": false,
+  "completedTurns": 1,
+  "createdAt": 1795831210000,
+  "lastActivityAt": 1795831920000,
+  "lastTurnEdgeAt": 1795831919985,
+  "titleSetAtMs": 1795831210000,
+  "title": "Luxprax weekly check",
+  "scheduledTaskId": "luxprax-weekly-check"
+}

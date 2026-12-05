@@ -1,0 +1,22 @@
+{
+  "sessionId": "local_00000000-0000-4000-8000-000000000003",
+  "cliSessionId": "f0000000-0000-4000-8000-000000000003",
+  "cwd": "/home/example/dev",
+  "originCwd": "/home/example/dev",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "permissionMode": "auto",
+  "isArchived": false,
+  "completedTurns": 1,
+  "createdAt": 1795219220000,
+  "lastActivityAt": 1795219380000,
+  "lastTurnEdgeAt": 1795219379985,
+  "titleSetAtMs": 1795219220000,
+  "title": "Review the example soak after a week",
+  "scheduledTaskId": "example-soak-review",
+  "lastFocusedAt": 1795219260000,
+  "postTurnSummary": {
+    "status_category": "completed",
+    "status_detail": "the soak found nothing amiss"
+  }
+}
