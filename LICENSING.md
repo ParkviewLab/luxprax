@@ -20,8 +20,6 @@ Different kinds of content carry different licenses (encoded in [`REUSE.toml`](R
 | The Luxprax icon and brand assets (`build/icon.*`) | All rights reserved (`LicenseRef-AllRightsReserved`), not covered by the AGPL |
 | The Michroma typeface (`src/renderer/src/fonts/`) | `OFL-1.1`, its own copyright |
 
-The icon now in `build/` is a placeholder, to be replaced by the designed icon; it is all rights reserved all the same.
-
 ## The name and icon
 
 The name Luxprax and the Luxprax icon are used as trademarks of this project (unregistered). They identify the official project and its releases. The AGPL grants rights in the code, not in the name or the icon: a modified version may be distributed under the AGPL's terms, but under another name and with another icon, and must not suggest that it is the official Luxprax. Stating that a build is based on Luxprax is permitted. Unmodified releases may be redistributed with the name and icon.
