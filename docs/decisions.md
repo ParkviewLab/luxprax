@@ -7,11 +7,11 @@ SPDX-License-Identifier: CC-BY-4.0
 
 This is the record of Luxprax's decisions: dated entries that describe what was decided and why, kept as history. Entries stand in the order of their dates, oldest first, and an entry is not rewritten when a later decision changes it; the later entry records the change. Each entry names the decision, the reason as it was recorded, and the alternatives set aside; where the record gives no reason or names no alternative, the entry says so rather than supplying one.
 
-The entries of 2026-11-29 record the decisions of the plan by which Luxprax is built, written that day. The rulings on what Luxprax does are recorded, each with its date and ground, in [`requirements.md`](requirements.md) and [`design.md`](design.md). Questions still open are in [`in-flight_ideas.md`](in-flight_ideas.md).
+The entries of 2026-11-29 record the decisions of the plan by which Luxprax is built, written that day. The rulings on what Luxprax does are recorded, each with its date and ground, in [`requirements.md`](requirements.md) and [`design.md`](design.md). Questions still open are in the carried documents themselves: the design's "What remains open" and the requirements' passages headed "To be settled" and "Not yet known".
 
 ## 2026-11-29: the repository, public, and its licensing
 
-Decided: the repository is `ParkviewLab/luxprax`, public, licensed as the lab's two other desktop applications are. Code, build scripts, configuration and lock files under `AGPL-3.0-or-later`; documentation under `CC-BY-4.0`; the icon and brand assets all rights reserved; a commercial licence available on inquiry; the copyright the owner's; the name and icon treated as unregistered trademarks; REUSE-compliant, checked by `reuse lint`. The Michroma typeface shipped with the application is recorded under `OFL-1.1` with its notice. Reason: Scrinotia and garnet-scoping are public on these terms (read in their `LICENSING.md` on the day), and Scrinotia's licence files, legal-notices scripts and release workflow, which Luxprax copies, assume them. Set aside: none recorded.
+Decided: the repository is `ParkviewLab/luxprax`, public, licensed as Scrinotia and garnet-scoping are. Code, build scripts, configuration and lock files under `AGPL-3.0-or-later`; documentation under `CC-BY-4.0`; the icon and brand assets all rights reserved; a commercial licence available on inquiry; the copyright the owner's; the name and icon treated as unregistered trademarks; REUSE-compliant, checked by `reuse lint`. The Michroma typeface shipped with the application is recorded under `OFL-1.1` with its notice. Reason: Scrinotia and garnet-scoping are public on these terms (read in their `LICENSING.md` on the day), and Scrinotia's licence files, legal-notices scripts and release workflow, which Luxprax copies, assume them. Set aside: none recorded.
 
 ## 2026-11-29: four releases, each installable and usable
 
@@ -30,8 +30,8 @@ Decided: the documents of record move into the repository's `docs/` in the first
 
 ## 2026-11-29: the build is started in a session of its own
 
-Decided: the owner opens the session that builds Luxprax and gives it the plan, when the owner chooses; the session that wrote the plan does not start it. Its model and effort are therefore the owner's to set when opening it, and the plan states what the handbook's dispatch rule gives for the work as a recommendation. Reason: not recorded beyond the decision. Set aside: none recorded.
+Decided: the owner opens the session that builds Luxprax and gives it the plan, when the owner chooses; the session that wrote the plan does not start it. Its model and effort are therefore the owner's to set when opening it, and the plan gives, as a recommendation, the model and effort the handbook's dispatch rule assigns to the work. Reason: not recorded beyond the decision. Set aside: none recorded.
 
-## 2026-12-05: the build is carried out in the session that wrote the plan
+## 2026-12-04: the build is carried out in the session that wrote the plan
 
-Decided: the plan is executed in the session that wrote it, which alters the entry of 2026-11-29 above. Reason: that session already holds the design's history, and every drawing the plan refers to was settled in it. Set aside: none recorded.
+Decided: the plan is executed in the session that wrote it, which alters the entry of 2026-11-29 above, "the build is started in a session of its own". Reason: that session already holds the design's history, and every drawing the plan refers to was settled in it. Set aside: none recorded.

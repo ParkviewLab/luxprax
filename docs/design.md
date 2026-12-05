@@ -9,7 +9,7 @@ The design of Luxprax, begun on 29 November 2026 on the owner's word ("Yes, begi
 
 **All eight sections were approved by the owner on 29 November 2026.** What remains open, none of it a decision about what Luxprax does:
 
-- The opened row and the settings were drawn in the approved look and approved on 30 November 2026; the menu-bar figure was settled on 5 December 2026 ("let's go with this for now"). The owner expects to adjust the look.
+- The opened row and the settings were drawn in the approved look and approved on 30 November 2026; the menu-bar figure was settled on 4 December 2026 ("let's go with this for now"). The owner expects to adjust the look.
 - The Claude app's link is untried on Ubuntu; section 8 states what Luxprax does if it fails there.
 - The port of the server for agents is fixed when Luxprax is built.
 
@@ -153,7 +153,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), from a drawing plac
 
 Approved by the owner on 29 November 2026 ("Yes, in the menu bar").
 
-In the menu bar on macOS and the top bar on Ubuntu, Luxprax shows its symbol, a radiant eye, always; whilst anything is due, the total due beside it. Selecting it brings the window forward. (Until 5 December 2026 this said that nothing at all was shown at nought; the symbol replaced that, so that Luxprax can always be reached from the bar.)
+In the menu bar on macOS and the top bar on Ubuntu, Luxprax shows its symbol, a radiant eye, always; whilst anything is due, the total due beside it. Selecting it brings the window forward. (Until 4 December 2026 this said that nothing at all was shown at nought; the symbol replaced that, so that Luxprax can always be reached from the bar.)
 
 **Ground.** The window will often be covered by other work, and this is the one figure that says whether anything needs the owner; showing nothing when nothing is due, it adds no noise. Its cost: the two systems make this differently, so it is built and tried on each.
 
@@ -163,22 +163,22 @@ Approved by the owner on 29 November 2026 ("Yes, we can tweak it later"), from a
 
 ![The look, draft 2: the window at rest](images/display-look-draft-2.png)
 
-**Red removed, 5 December 2026,** on the owner's word on the board: "I do not like red", and of the total due, "This should not be red. It is not a critical state." Red stays in the palette, reserved for more critical states (the owner, 5 December 2026: "Red did not leave, it is reserved for more critical states"); which states those are is not yet settled, and none is so marked. Draft 1, with red on the total due, is superseded.
+**Red removed, 4 December 2026,** on the owner's word on the board: "I do not like red", and of the total due, "This should not be red. It is not a critical state." Red stays in the palette, reserved for more critical states (the owner, 4 December 2026: "Red did not leave, it is reserved for more critical states"); which states those are is not yet settled, and none is so marked. Draft 1, with red on the total due, is superseded.
 
 The owner refused the agent's first recommendation (the dark base Scrinotia and garnet-scoping share, with an amber accent) and asked for the manner of the computer sequence in the film The Incredibles.
 
-- **What is taken is the manner:** a pale aqua ground; near-black wide capitals; dark slate label blocks with white lettering; thin rules; a warm yellow, `#F1B935`, for the total due; a red reserved for more critical states (until 5 December 2026 it marked the total due).
+- **What is taken is the manner:** a pale aqua ground; near-black wide capitals; dark slate label blocks with white lettering; thin rules; a warm yellow, `#F1B935`, for the total due; a red reserved for more critical states (until 4 December 2026 it marked the total due).
 - **Nothing of the film's own is taken:** none of its screens, figures, words or marks. A look in that style is the owner's to use; a copy of the film's artwork is not, and nothing in Luxprax is to be one.
 - **The typeface is Michroma,** the lab's own brand face, openly licensed and already used on the lab's sites and its Dashboard. It is a relative of the Eurostile Extended the film is reported to use, so the look and the lab's brand agree, and no typeface is bought.
 - **Titles of matters are in an ordinary sans,** since whole sentences in wide capitals are hard to read. Names of categories, headings, labels, figures and controls are in the wide face.
-- **What is due is marked by blocks:** the total due as ink lettering on a warm yellow block, `#F1B935`, chosen by the owner on 5 December 2026 ("This is the one") from steps between amber and yellow; each row's due figure above nought as white lettering on a black block. The total's block was red until 5 December 2026, then briefly black, which the owner judged did not stand out enough. This replaces "heavier type" as the one emphasis. It states a fact the owner set and judges nothing, so requirement 4 stands: there is still no colour for the size of a backlog, no trend and no target.
+- **What is due is marked by blocks:** the total due as ink lettering on a warm yellow block, `#F1B935`, chosen by the owner on 4 December 2026 ("This is the one") from steps between amber and yellow; each row's due figure above nought as white lettering on a black block. The total's block was red until 4 December 2026, then briefly black, which the owner judged did not stand out enough. This replaces "heavier type" as the one emphasis. It states a fact the owner set and judges nothing, so requirement 4 stands: there is still no colour for the size of a backlog, no trend and no target.
 - **Project names in the Spotlighted list** are slate label blocks.
 
 **Drawn in this manner on 30 November 2026, at the owner's request, and approved by the owner that day ("Yes, approved"):** the opened row and the settings.
 
 ![An opened row in the approved look, draft 3](images/display-opened-row-draft-3.png)
 
-Draft 3 differs from the approved draft 2 only in having no red (5 December 2026).
+Draft 3 differs from the approved draft 2 only in having no red (4 December 2026).
 
 ![The settings in the approved look, draft 1](images/display-settings-draft-1.png)
 
@@ -191,18 +191,18 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 - **A switch is a pair of cells, "Off" and "On",** the one in force filled.
 - **A change takes effect when it is made;** there is no control to save.
 
-**The menu-bar figure, settled by the owner on 5 December 2026 ("let's go with this for now"),** after a series of drawings on the session's board:
+**The menu-bar figure, settled by the owner on 4 December 2026 ("let's go with this for now"),** after a series of drawings on the session's board:
 
 ![The menu-bar figure, final draft 2](images/display-menu-bar-final-draft-2.png)
 
 - **The symbol is an open eye with eight rays centred on its pupil** (draft T2): "see what's due", and the light of "lux". With nothing due it stands alone, in the bar's own colour, as macOS draws its menu-bar items.
-- **Whilst anything is due, one warm yellow block, `#F1B935`, holds the eye and the count,** both in ink, on a light bar and a dark one alike. The block is 20 points high in the bar's 24, so that the eye and its rays sit wholly inside it, centred (option C of [`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png), chosen by the owner on 5 December 2026: "this one.").
+- **Whilst anything is due, one warm yellow block, `#F1B935`, holds the eye and the count,** both in ink, on a light bar and a dark one alike. The block is 20 points high in the bar's 24, so that the eye and its rays sit wholly inside it, centred (option C of [`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png), chosen by the owner on 4 December 2026: "this one.").
 - **The count is in a bold plain sans,** the system's own face (San Francisco on macOS), not Michroma, which is too wide to read at this size (the owner: "perhaps microma is not good for tiny text"). Above 99 it reads "99+".
 - **Colour in the menu bar is a deliberate departure** from the convention that its items are monochrome; the yellow is meant to be seen.
 
 **How it was reached.** A plain figure in a block (refused: "I do not like red", then wanting "some kind of symbol or icon, something memorable"); a beam, a light, an eye; the light and the eye combined, made rounder away from the Eye of Providence, then smiling, then opened; a magnifying lens with the figure inside, set aside as macOS's own sign for search; a corner frame with the figure inside, from a suggestion the owner brought from another assistant, in which Michroma proved too wide; and last the eye, with its pupil enlarged, its outline thinner and taller, and the count beside it on one yellow block. The drawings are in the Library's `attachments/Ideas/Luxprax/` as `display-menu-bar-*`.
 
-**The fit, settled 5 December 2026.** In final draft 2 the top and bottom rays reached past a 16-point block and the eye sat low; of five ways of fitting them ([`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png)), the owner chose a taller block with the eye unchanged and centred.
+**The fit, settled 4 December 2026.** In final draft 2 the top and bottom rays reached past a 16-point block and the eye sat low; of five ways of fitting them ([`display-menu-bar-fit-draft-1`](images/display-menu-bar-fit-draft-1.png)), the owner chose a taller block with the eye unchanged and centred.
 
 **Covered elsewhere.** Selecting a matter opens it in its right place, as section 8 gives it. "Run the check now" shows that the check is running and cannot be pressed again until the run has finished or reached its limit of time (section 7).
 
