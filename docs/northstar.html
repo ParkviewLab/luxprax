@@ -79,7 +79,7 @@ svg .duefill{fill:var(--due);}
 svg .txt{font-family:var(--sans);font-size:11px;fill:var(--ink);}
 svg .txt.m{fill:var(--grey);}
 svg .txt.w{fill:var(--card);}
-svg .cap{font-family:'Michroma',var(--sans);font-size:8px;letter-spacing:.16em;fill:var(--grey);text-transform:uppercase;}
+svg .tag{font-family:'Michroma',var(--sans);font-size:8px;letter-spacing:.16em;fill:var(--grey);text-transform:uppercase;}
 svg .lead{stroke:var(--slate);stroke-width:1.4;fill:none;}
 svg .lead.dash{stroke-dasharray:4 3;}
 svg .head{fill:var(--slate);}
@@ -128,9 +128,9 @@ svg .numeral{font-family:'Michroma',var(--sans);font-size:14px;fill:var(--ink);}
 
 /* Verdicts (intent 2): a short flow that wraps */
 .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;}
-.flow .step{background:transparent;border:1.5px solid var(--slate);padding:8px 10px;font-size:13.5px;flex:1 1 150px;}
+.flow .step{background:transparent;border:1.5px solid var(--slate);padding:8px 10px;font-size:13px;flex:1 1 112px;}
 .flow .arrow{align-self:center;color:var(--slate);font-family:var(--display);font-size:12px;}
-.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:2 1 260px;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:2 1 230px;}
 .verdict{background:var(--slate);color:var(--card);font-family:var(--display);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:8px 10px;line-height:1.3;}
 
 /* Menu-bar states (intent 4) */
@@ -147,7 +147,7 @@ svg .numeral{font-family:'Michroma',var(--sans);font-size:14px;fill:var(--ink);}
 .axiom{flex:0 0 calc((100% - 36px) / 3);position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--slate);padding:16px 16px 14px;overflow:hidden;}
 .axiom .big{position:absolute;right:10px;top:-6px;font-family:var(--display);font-size:64px;color:var(--faint);line-height:1;pointer-events:none;}
 .axiom .k{font-family:var(--display);font-size:9.5px;color:var(--grey);letter-spacing:.18em;text-transform:uppercase;position:relative;}
-.axiom h4{font-family:var(--display);font-weight:400;font-size:12.5px;line-height:1.45;margin:6px 0 6px;letter-spacing:.01em;position:relative;}
+.axiom h4{font-family:var(--display);font-weight:400;font-size:12.5px;line-height:1.45;margin:6px 0 6px;padding-right:46px;letter-spacing:.01em;position:relative;}
 .axiom p{font-size:14px;color:var(--slate);margin:0;position:relative;}
 
 /* Guiding questions as a checklist */
@@ -237,12 +237,12 @@ footer.site a{color:var(--slate);}
     <svg viewBox="0 0 720 112" role="img" aria-label="the BookStack step fell due about 24 October 2026 and was found by accident on 28 November 2026; nothing brought it back in between" xmlns="http://www.w3.org/2000/svg">
       <line class="lead" x1="20" y1="58" x2="700" y2="58"/>
       <rect class="duefill" x="140" y="46" width="12" height="24"/>
-      <text class="cap" x="146" y="30" text-anchor="middle">about 24 october</text>
+      <text class="tag" x="146" y="30" text-anchor="middle">about 24 october</text>
       <text class="txt" x="146" y="92" text-anchor="middle">the step falls due</text>
       <rect x="158" y="52" width="414" height="12" fill="rgba(93,116,121,.18)"/>
       <text class="txt m" x="365" y="40" text-anchor="middle">nothing brings it back</text>
       <rect class="block" x="578" y="46" width="12" height="24"/>
-      <text class="cap" x="584" y="30" text-anchor="middle">28 november 2026</text>
+      <text class="tag" x="584" y="30" text-anchor="middle">28 november 2026</text>
       <text class="txt" x="584" y="92" text-anchor="middle">found by accident</text>
     </svg>
     <p class="cap">The retirement of BookStack after a seven-day soak, in the plan for the Library vault.</p>
@@ -285,12 +285,12 @@ footer.site a{color:var(--slate);}
         <text class="txt" x="289" y="51" text-anchor="middle">kept as a due property</text>
         <text class="txt" x="289" y="66" text-anchor="middle">in the matter's own note</text>
         <line class="lead" x1="374" y1="53" x2="410" y2="53"/><polygon class="head" points="418,53 410,49 410,57"/>
-        <text class="cap" x="465" y="20" text-anchor="middle">the date comes</text>
+        <text class="tag" x="465" y="20" text-anchor="middle">the date comes</text>
         <rect class="duefill" x="418" y="30" width="292" height="78"/>
         <text class="txt" x="430" y="50">counted as due in its row</text>
         <text class="txt" x="430" y="70">the menu-bar figure shows the total due</text>
         <text class="txt" x="430" y="90">one notification, where the owner has turned it on</text>
-        <text class="cap" x="10" y="126">no rule gives a matter a date</text>
+        <text class="tag" x="10" y="126">no rule gives a matter a date</text>
         <rect class="box" x="10" y="134" width="150" height="34" style="stroke-dasharray:4 3"/>
         <text class="txt" x="85" y="155" text-anchor="middle">no date</text>
         <line class="lead" x1="160" y1="151" x2="196" y2="151"/><polygon class="head" points="204,151 196,147 196,155"/>
@@ -386,7 +386,7 @@ footer.site a{color:var(--slate);}
       <svg viewBox="0 0 720 250" role="img" aria-label="intent 2 makes what comes back worth the owner's time; intent 1 brings a matter back to intent 3, whose answer carries the grounds that decide when it next returns; intent 4 is a frame bounding the other three" xmlns="http://www.w3.org/2000/svg">
         <rect x="14" y="14" width="692" height="222" fill="none" stroke="#2B3A41" stroke-width="2.5"/>
         <rect class="block" x="14" y="14" width="250" height="24"/>
-        <text class="cap" x="26" y="30" style="fill:#F4FBFB">4 · bounds the other three</text>
+        <text class="tag" x="26" y="30" style="fill:#F4FBFB">4 · bounds the other three</text>
         <circle class="node" cx="160" cy="150" r="22"/><text class="numeral" x="160" y="155" text-anchor="middle">1</text>
         <text class="txt" x="160" y="196" text-anchor="middle">comes back</text>
         <circle class="node" cx="360" cy="80" r="22"/><text class="numeral" x="360" y="85" text-anchor="middle">2</text>
@@ -394,7 +394,7 @@ footer.site a{color:var(--slate);}
         <circle class="node" cx="560" cy="150" r="22"/><text class="numeral" x="560" y="155" text-anchor="middle">3</text>
         <text class="txt" x="560" y="196" text-anchor="middle">answered, with grounds</text>
         <line class="lead" x1="340" y1="92" x2="188" y2="140"/><polygon class="head" points="181,142 187,135 190,143"/>
-        <text class="txt m" x="196" y="104">worth the owner's time</text>
+        <text class="txt m" x="300" y="94" text-anchor="end">worth the owner's time</text>
         <path class="lead" d="M184,142 Q360,100 534,142"/><polygon class="head" points="538,143 529,146 531,138"/>
         <text class="txt m" x="360" y="140" text-anchor="middle">when it comes back</text>
         <path class="lead" d="M538,162 Q360,214 182,162"/><polygon class="head" points="178,161 187,158 186,166"/>
