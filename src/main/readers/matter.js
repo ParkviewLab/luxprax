@@ -29,6 +29,9 @@ export const CATEGORIES = [
  * @property {string|null} why  why it waits, as recorded where it lives
  * @property {string|null} due  'YYYY-MM-DD', or null where none is set or none can be
  * @property {LastSaid|null} lastSaid  the most recent answer, if any
+ * @property {string} [fingerprint]  tangents, proposals and plans: the fingerprint of the
+ *           note that carries its properties, as read (./fingerprint.js), by which a
+ *           write is refused if the note has changed since (plan step 8)
  * @property {Object<string, string|number|null>} [facts]  further facts for the opened
  *           row, by name (e.g. project, discovered, repository, status)
  */

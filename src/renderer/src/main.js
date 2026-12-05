@@ -3,10 +3,11 @@
 //
 // The window (design section 4): the bar, Everything with its nine rows, and
 // at the right either Spotlighted or the opened row's matters. It only shows;
-// the readings come from the main process through the preload, and nothing
-// here writes. A matter's title opens it in its right place, by the main
-// process. The answers, spotlighting and the settings come in 0.2.0, the
-// check in 0.4.0.
+// the readings come from the main process through the preload. A matter's
+// title opens it in its right place, by the main process; a tangent, a
+// proposal or a plan carries the four answers (answers.js), which the main
+// process writes. Spotlighting and the settings come in 0.2.0, the check in
+// 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -22,6 +23,7 @@ import {
   whyText,
   whereText,
 } from './format.js'
+import { answerControls, noticeLine } from './answers.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -127,7 +129,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts. Its answers and spotlighting come in 0.2.0. */
+/** One matter, with its facts, and the answers where it takes them. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -155,6 +157,7 @@ function matterItem(m, row) {
   if (facts.childElementCount) item.append(facts)
   if (row.canBeDue) {
     item.append(factPair('Waits because', whyText(m.why)), factPair('Last said', lastSaidText(m.lastSaid)))
+    item.append(answerControls(m, row, api))
   } else {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
@@ -169,6 +172,7 @@ function renderOpened(right, row) {
   const problems = [row.error && `Not read: ${row.error}`, ...(row.reading?.problems ?? [])].filter(Boolean)
   if (row.notCurrent && !problems.length) problems.push('Not current: part of this could not be read.')
   for (const p of problems) body.append(el('p', 'problem', p))
+  body.append(noticeLine(row.id))
   if (!row.reading) {
     if (!row.error) body.append(el('p', 'none-yet small', 'not read yet'))
   } else {

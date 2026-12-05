@@ -9,8 +9,9 @@
 // over IPC through the preload. A matter is opened in its right place
 // (opening.js) when the window asks by its category and id alone, looked up
 // in the last reading; the Dashboard's window, for merges not yet released in
-// a ParkviewLab repository, is dashboardWindow.js's. Nothing is written
-// anywhere.
+// a ParkviewLab repository, is dashboardWindow.js's. An answer to a tangent or
+// a plan is written back to its note (answering.js, plan step 8); nothing else
+// is written.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -32,6 +33,7 @@ import { defaultSettings, loadSettings } from './settings.js'
 import { createReadings } from './reading.js'
 import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
+import { answerById } from './answering.js'
 import { createDashboardOpener } from './dashboardWindow.js'
 
 // The window's least content size, at which no label runs onto a second line;
@@ -69,6 +71,7 @@ function startReading() {
   ipcMain.handle('reading:get', () => payload(readings.latest()))
   ipcMain.handle('reading:openAtStart', () => openAtStart)
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
+  ipcMain.handle('matter:answer', (_event, category, id, shown, given) => answerById(readings, String(category), String(id), String(shown), given))
   readings.start()
 }
 
