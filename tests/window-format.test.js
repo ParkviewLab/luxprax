@@ -41,6 +41,10 @@ describe('a row of Everything', () => {
     expect(totalCell(3)).toEqual({ text: '3 due', marked: true })
     expect(totalCell(0).marked).toBe(false)
   })
+  it('does not count a category never read as nought in the total', () => {
+    expect(totalCell(0, [row({ due: 0 }), row({ reading: null, due: null })])).toEqual({ text: '? due', marked: false })
+    expect(totalCell(1, [row({ due: 1 }), row({ canBeDue: false, due: null })])).toEqual({ text: '1 due', marked: true })
+  })
 })
 
 describe('dates', () => {

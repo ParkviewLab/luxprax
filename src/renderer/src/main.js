@@ -52,7 +52,7 @@ function renderTotal() {
     total.className = 'total block display'
     return
   }
-  const cell = totalCell(view.reading.totalDue)
+  const cell = totalCell(view.reading.totalDue, view.reading.rows)
   total.textContent = cell.text
   total.className = `total block display${cell.marked ? ' marked' : ''}`
 }

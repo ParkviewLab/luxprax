@@ -47,8 +47,13 @@ export function rowNotes(row) {
   return notes
 }
 
-/** The total due on the Everything heading; marked only above nought. */
-export function totalCell(totalDue) {
+/**
+ * The total due on the Everything heading; marked only above nought. Where a
+ * category that can be due has never been read, the total is not known, and
+ * says so rather than counting that category as nought.
+ */
+export function totalCell(totalDue, rows = []) {
+  if (rows.some((r) => r.canBeDue && r.due == null)) return { text: '? due', marked: false }
   return { text: `${totalDue} due`, marked: totalDue > 0 }
 }
 
