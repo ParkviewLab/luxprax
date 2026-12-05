@@ -6,8 +6,10 @@
 // the readings come from the main process through the preload. A matter's
 // title opens it in its right place, by the main process; a tangent, a
 // proposal or a plan carries the four answers (answers.js), which the main
-// process writes. The settings (settings.js) take the place of the two
-// columns whilst open. Spotlighting comes in 0.2.0, the check in 0.4.0.
+// process writes. The Spotlighted list and the control to spotlight a matter
+// are spotlight.js's; they write to the Library's note through the main
+// process. The settings (settings.js) take the place of the two columns
+// whilst open. The check comes in 0.4.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -25,6 +27,7 @@ import {
 } from './format.js'
 import { answerControls, noticeLine } from './answers.js'
 import { createSettingsView } from './settings.js'
+import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount, spotlightParts } from './spotlight.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -118,11 +121,7 @@ function heading(name, figure) {
 }
 
 function renderSpotlighted(right) {
-  // The Spotlighted list comes in 0.2.0 (plan step 9).
-  right.append(heading('Spotlighted', el('span', 'heading-figure display', '')))
-  const body = el('div', 'right-body')
-  body.append(el('p', 'none-yet small', 'none yet'))
-  right.append(body)
+  right.append(heading('Spotlighted', el('span', 'heading-figure display', spotlightCount())), spotlightBody())
 }
 
 function factPair(label, value) {
@@ -131,7 +130,7 @@ function factPair(label, value) {
   return pair
 }
 
-/** One matter, with its facts, and the answers where it takes them. */
+/** One matter, with its facts, the answers where it takes them, and the control to spotlight it. */
 function matterItem(m, row) {
   const { today, home } = view.reading
   const item = el('article', 'matter')
@@ -159,10 +158,17 @@ function matterItem(m, row) {
   if (facts.childElementCount) item.append(facts)
   if (row.canBeDue) {
     item.append(factPair('Waits because', whyText(m.why)), factPair('Last said', lastSaidText(m.lastSaid)))
-    item.append(answerControls(m, row, api))
+    // The control to spotlight it stands at the right end of the answers' row
+    // (display-opened-row-draft-3), its form beneath them.
+    const answers = answerControls(m, row, api)
+    const spot = spotlightParts(m, row)
+    answers.querySelector('.answer-buttons').append(spot.control)
+    if (spot.form) answers.append(spot.form)
+    item.append(answers)
   } else {
     const where = whereText(m.where, home)
     if (where) item.append(factPair('Where', where))
+    item.append(spotlightControl(m, row))
   }
   return item
 }
@@ -204,7 +210,7 @@ function renderOpened(right, row) {
   const back = el('button', 'foot-link', '← Spotlighted')
   back.type = 'button'
   back.addEventListener('click', () => open(null))
-  foot.append(back, el('span', 'heading-figure display', ''))
+  foot.append(back, el('span', 'heading-figure display', spotlightCount()))
   right.append(foot)
 }
 
@@ -268,11 +274,18 @@ setInterval(() => {
 api.onReading((reading) => {
   view.reading = reading
   render()
+  refreshSpotlight()
 })
+
+initSpotlight(api, () => render())
+refreshSpotlight()
+// The note may be edited by hand elsewhere; it is read again on coming back.
+window.addEventListener('focus', refreshSpotlight)
 
 render()
 Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {
   if (reading && !view.reading) view.reading = reading
   if (openAtStart) view.opened = openAtStart
   render()
+  refreshSpotlight()
 })

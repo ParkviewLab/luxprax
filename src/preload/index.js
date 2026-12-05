@@ -3,8 +3,8 @@
 //
 // The window's only way to the main process: the readings, the asking for a
 // matter to be opened, and the asking for an answer to be written, each named
-// by the matter's category and id, never by a path; and the settings, which
-// are written when changed.
+// by the matter's category and id, never by a path; the settings, which are
+// written when changed; and the Spotlighted note's list and its two controls.
 import { contextBridge, ipcRenderer } from 'electron'
 import pkg from '../../package.json'
 
@@ -16,6 +16,13 @@ contextBridge.exposeInMainWorld('luxprax', {
   openAtStart: () => ipcRenderer.invoke('reading:openAtStart'),
   /** Opens a matter in its right place, named by its category and id alone. */
   openMatter: (category, id) => ipcRenderer.invoke('matter:open', category, id),
+  /** The Spotlighted note: its list, and adding, removing and opening an entry (design section 5). */
+  spotlight: {
+    get: () => ipcRenderer.invoke('spotlight:get'),
+    add: (category, id, project, why, version) => ipcRenderer.invoke('spotlight:add', category, id, project, why, version),
+    remove: (index, version) => ipcRenderer.invoke('spotlight:remove', index, version),
+    open: (index) => ipcRenderer.invoke('spotlight:open', index),
+  },
   /** Writes an answer back to a matter's note, if it is as the window showed it (plan step 8). */
   answerMatter: (category, id, fingerprint, given) => ipcRenderer.invoke('matter:answer', category, id, fingerprint, given),
   /** The settings in force. */

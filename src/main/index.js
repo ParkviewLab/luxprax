@@ -13,7 +13,9 @@
 // a plan is written back to its note (answering.js, plan step 8). The settings
 // are changed from the window and written to that file (settings-ipc.js);
 // each reading sets the figure in the menu bar (tray.js) and is compared with
-// the last for what to announce (notify.js). Nothing else is written.
+// the last for what to announce (notify.js). The Library's Spotlighted note is
+// read and written by the window's controls (spotlightIpc.js). Nothing else
+// is written.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -42,6 +44,7 @@ import { fixtureReading } from './fixture.js'
 import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
 import { answerById } from './answering.js'
 import { createDashboardOpener } from './dashboardWindow.js'
+import { registerSpotlight } from './spotlightIpc.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -94,6 +97,15 @@ function startReading() {
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
   ipcMain.handle('matter:answer', (_event, category, id, shown, given) => answerById(readings, String(category), String(id), String(shown), given))
   handleSettings({ store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
+  registerSpotlight({
+    ipcMain,
+    settings: () => settings,
+    latest: () => readings.latest(),
+    home: homedir(),
+    openById,
+    openMatter: openThis,
+    openExternal: (url) => shell.openExternal(url),
+  })
   readings.start()
 }
 
@@ -128,6 +140,11 @@ async function openById(category, id) {
   const row = readings?.latest()?.rows.find((r) => r.id === category)
   const matter = row?.reading?.matters.find((m) => m.id === id)
   if (!matter) return { opened: false, message: 'This matter is no longer in the reading.' }
+  return openThis(matter)
+}
+
+/** Opens a matter in its right place; says what could not be done. */
+async function openThis(matter) {
   const can = await scrinotiaInstalled()
   const plan = howToOpen(matter, { scrinotia: can.open, find: can.find, dashboard: settings?.dashboardAddress })
   try {
