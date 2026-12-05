@@ -155,7 +155,7 @@ Approved by the owner on 29 November 2026 ("Yes, in the menu bar").
 
 In the menu bar on macOS and the top bar on Ubuntu, Luxprax shows its symbol, a radiant eye, always; whilst anything is due, the total due beside it. Selecting it brings the window forward. (Until 4 December 2026 this said that nothing at all was shown at nought; the symbol replaced that, so that Luxprax can always be reached from the bar.)
 
-**Ground.** The window will often be covered by other work, and this is the one figure that says whether anything needs the owner; showing nothing when nothing is due, it adds no noise. Its cost: the two systems make this differently, so it is built and tried on each.
+**Ground.** The window will often be covered by other work, and this is the one figure that says whether anything needs the owner; showing no count when nothing is due, it adds no noise. Its cost: the two systems make this differently, so it is built and tried on each.
 
 ### The look
 

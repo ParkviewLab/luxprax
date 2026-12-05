@@ -35,3 +35,7 @@ Decided: the owner opens the session that builds Luxprax and gives it the plan, 
 ## 2026-12-04: the build is carried out in the session that wrote the plan
 
 Decided: the plan is executed in the session that wrote it, which alters the entry of 2026-11-29 above, "the build is started in a session of its own". Reason: that session already holds the design's history, and every drawing the plan refers to was settled in it. Set aside: none recorded.
+
+## 2026-12-04: the fourth intent says "no count" when nothing is due
+
+Decided: the fourth intent of the northstar ends "and no count when nothing is due", in place of "and nothing at all when nothing is due"; the design's ground for the menu-bar figure is worded to match. Reason: the menu-bar figure was settled to show the eye symbol at all times; the bare eye shows no number and asks for nothing, and it keeps Luxprax one click away. Set aside: hiding the eye when nothing is due, as the design first had it on 29 November 2026.

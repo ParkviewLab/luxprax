@@ -27,7 +27,7 @@ Luxprax serves four complementary intents: facets of one purpose, presented as p
 
 3. **Review is small, and done together.** The owner and an agent go through what is due, a few matters at a sitting, and each receives a deliberate answer: done; look again on a stated date, with the reason; or dropped, with the reason. The answer and its grounds are recorded with the matter. This is the working principle "Decisions and their grounds" applied to what waits: the grounds for waiting are what say when the matter is due for another look.
 
-4. **The owner's attention is spent sparingly.** Attention is the scarce thing the tool exists to protect. Everything is tracked and little is shown: what is due now, most pressing first, and nothing at all when nothing is due.
+4. **The owner's attention is spent sparingly.** Attention is the scarce thing the tool exists to protect. Everything is tracked and little is shown: what is due now, most pressing first, and no count when nothing is due.
 
 ### 1. What is set aside comes back
 
