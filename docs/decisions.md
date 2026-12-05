@@ -63,7 +63,7 @@ Decided: the icon in `build/` is the menu-bar figure's eye, with its eight rays,
 
 ## 2026-12-04: the person named in a Spotlighted line
 
-Decided, as a choice of means the owner may change: the name written as "by" when a person adds an entry to the Spotlighted note, and as "removed by" when one is removed, is read from the operating-system account each time: the first word of the account's full name (`id -F` on macOS, the `passwd` entry's comment on Ubuntu), or the account's name where the full name is empty. No setting is added. Reason: design section 5 asks for "the owner's name", which is not among the ten settings of section 3, and the account already carries it on each machine. Set aside: a new setting for the name; the fixed word "Gary".
+Decided, as a choice of means the owner may change: the name written as "by" when a person adds an entry to the Spotlighted note, and as "removed by" when one is removed, is read from the operating-system account each time: the first word of the account's full name (`id -F` on macOS, the `passwd` entry's comment on Ubuntu), or the account's name where the full name is empty, its first letter made a capital ("gary" gives "Gary"). No setting is added. Reason: design section 5 asks for "the owner's name", which is not among the ten settings of section 3, and the account already carries it on each machine; the capital, because the full name of the owner's account on the Mac reads "gary", whilst the design's example reads "by Gary". Set aside: a new setting for the name; the fixed word "Gary".
 
 ## 2026-12-04: the link that names a matter in a repository or the plans folder
 
