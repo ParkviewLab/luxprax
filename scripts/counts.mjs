@@ -15,3 +15,4 @@ for (const r of rows) {
   console.log(pad(r.label, 28) + pad(r.due ?? '-', 6) + pad(r.outstanding ?? '?', 6) + extra)
 }
 console.log(`\ntotal due: ${totalDue}`)
+for (const r of rows) for (const p of r.reading?.problems ?? []) console.log(`  ${r.label}: ${p}`)
