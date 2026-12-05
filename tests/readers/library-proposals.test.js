@@ -12,7 +12,7 @@ const library = join(fixtures, 'vault')
 const deps = { now: () => new Date('2026-12-05T12:00:00'), home: join(fixtures, 'home'), env: {} }
 
 describe('proposals and ideas', () => {
-  it('counts a book whose status is proposal, ruled or deferred, and no other', async () => {
+  it('counts a book whose status is proposal, ruled or deferred, and not one built, completed or withdrawn', async () => {
     const { matters, source } = await read({ library }, deps)
     expect(source).toBe('files')
     expect(matters.map((m) => `${m.facts.collection}/${m.what} (${m.facts.status})`)).toEqual([
