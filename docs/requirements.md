@@ -145,7 +145,7 @@ Settled 28 November 2026 ("Yes, reads them itself").
 
 When it starts, when the owner brings it forward, and at a regular interval whilst it runs, the tool looks at each of the nine places and builds its rows from what it finds at that moment.
 
-- **Files on the machine:** the tangents, the proposals and ideas, the plans, the in-flight files, the runbooks.
+- **Files on the machine:** the tangents, the proposals and ideas, the plans, the in-flight files, the runbooks. *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 - **GitHub, through `gh`:** pull requests and issues. Merges not yet released are read from the repositories' own clones. (Altered 29 November 2026: for the ParkviewLab organisation these three are read from the Engineering Dashboard's endpoints where it can be reached, and through `gh` otherwise; see section 2 of [the design](design.md).) Altered 4 December 2026: issues are read through `gh` for both accounts (see [decisions.md](decisions.md)); merges not yet released are read from the Dashboard and `gh`, not from the clones (design section 2).
 - **The desktop app:** the reports of scheduled runs.
 - **Nothing is remembered between readings** but the last result, kept for speed and thrown away at the next reading.
@@ -154,7 +154,7 @@ When it starts, when the owner brings it forward, and at a regular interval whil
 
 **Limits.**
 
-- The figures for plans and for in-flight ideas will be rough until two things are dealt with: plans carrying a status a program can read (the draft rule gives it to new plans, not to the 64 that exist), and an agreed way of telling where one in-flight idea ends.
+- The figures for plans and for in-flight ideas will be rough until two things are dealt with: plans carrying a status a program can read (the draft rule gives it to new plans, not to the 64 that exist), and an agreed way of telling where one in-flight idea ends. *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 - The GitHub figures need the network; offline, those rows show their last known figure, marked as such.
 - This covers what a program can read. Checking the record against the world, the second purpose, needs an agent and is a separate requirement.
 
@@ -283,7 +283,7 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 
 - **Which copy of a file in a repository:** the one in the `main` worktree, which is the released state and always present.
 - **Which folders are vaults:** 34 of the 37 ideas files are under `~/dev/github/ParkviewLab`; the other three, and the Development-Lab runbooks with every open item, are under `~/dev/github/garycoding`. Both are to be vaults Scrinotia knows, or one vault over `~/dev/github`.
-- **Plans:** read and opened where they are, in `~/dev/plans`, on the assumption that Scrinotia can open that folder as a vault. Should the proposal to move the plans into the Library be approved, the plan's row becomes "the Library vault".
+- **Plans:** read and opened where they are, in `~/dev/plans`, on the assumption that Scrinotia can open that folder as a vault. Should the proposal to move the plans into the Library be approved, the plan's row becomes "the Library vault". *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 
 **Ground.** Scrinotia is the owner's vault client and a requirement of every workstation, and the owner observed that it can open the repositories' folder as a vault and so show the Markdown files of every repository. The description note is where a proposal is entered, since it says what the proposal is and lists its pages. A merge not yet released has no file, and the comparison page is the nearest thing to the matter itself.
 
@@ -294,7 +294,7 @@ Every Markdown matter opens in Scrinotia, and the tool needs to know three appli
 **To be established before design.**
 
 - Whether another program can ask Scrinotia to open a given note, at a given heading, in a given vault. If it cannot today, that is a requirement on Scrinotia arising from this tool.
-- Whether Scrinotia can open `~/dev/plans` as a vault.
+- Whether Scrinotia can open `~/dev/plans` as a vault. *(Altered 5 December 2026: `~/dev/plans` is not read for now; the plans read are the books of the Library's Near-term Plans. See requirement 21.)*
 - Whether the Claude desktop app can be asked to show a given session. If it cannot, the tool shows the report's text itself and says which session it came from.
 
 These are settled in section 8 of [the design](design.md) (pointer added 4 December 2026).
