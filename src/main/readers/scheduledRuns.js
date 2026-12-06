@@ -8,11 +8,14 @@
 //
 // 1. A weekly check's report: one note in the Library's `Luxprax/Weekly
 //    checks` (design section 7), outstanding unless its head says
-//    `opened: true`, the property Luxprax is to write when the owner opens
-//    it (design section 2), from 0.6.0; nothing writes it before then. A
-//    report with no `opened` property, or no head, is outstanding. The
-//    book does not exist until the weekly check, planned for release
-//    0.6.0, makes it, and a missing book gives no matters.
+//    `opened: true`, which Luxprax writes when the owner opens the report
+//    through it (design section 2; writers/opened.js). A report with no
+//    `opened` property, or no head, is outstanding. Of the head only `opened`
+//    and `model` are read; the date is the first ten characters of the file's
+//    name, `<date>.md`, a later run of the same day being `<date> (2).md`,
+//    `<date> (3).md` and so on. A missing book gives no matters. The reading
+//    also gives `lastReport`, the newest report, opened or not, for the
+//    window's bar (design section 4), or null where there is none.
 //
 // 2. A run of any other scheduled task: one session in the Claude desktop
 //    app's own records, `claude-code-sessions/<account>/<organisation>/
@@ -61,19 +64,43 @@ export function sessionStores(home) {
  */
 export async function read(settings, deps) {
   const problems = []
-  const reports = await readReports(settings.library, problems)
+  const { matters: reports, lastReport } = await readReports(settings.library, problems)
   const runs = await readRuns(deps, problems)
-  return { matters: [...reports, ...runs], source: 'files', problems }
+  return { matters: [...reports, ...runs], source: 'files', problems, lastReport }
+}
+
+/**
+ * A report's place in the order of reports, from its file name: its date and
+ * its run number on that day, a name without a number being the first; null
+ * for a name that does not begin with a date.
+ * @returns {{date: string, run: number}|null}
+ */
+export function reportOrder(name) {
+  const m = /^(\d{4}-\d{2}-\d{2})(?: \((\d+)\))?\.md$/.exec(name)
+  return m && asDate(m[1]) ? { date: m[1], run: m[2] ? Number(m[2]) : 1 } : null
+}
+
+/** The newest of reports given as {name, ...}: by date, then by run number; null where none has a date. */
+export function newestReport(reports) {
+  let best = null
+  for (const r of reports) {
+    const o = reportOrder(r.name)
+    if (!o) continue
+    if (!best || o.date > best.o.date || (o.date === best.o.date && o.run > best.o.run)) best = { r, o }
+  }
+  return best ? best.r : null
 }
 
 async function readReports(library, problems) {
   const folder = join(library, 'Luxprax', 'Weekly checks')
   const matters = []
+  const all = []
   for (const name of await listNotes(folder, problems)) {
     const path = join(folder, name)
-    const { data } = await readNote(path, problems)
-    if (data.opened === true) continue
+    const { data, fingerprint } = await readNote(path, problems)
     const title = name.slice(0, -'.md'.length)
+    all.push({ name, path, date: reportOrder(name)?.date ?? null, opened: data.opened === true })
+    if (data.opened === true) continue
     matters.push({
       category: 'scheduledRuns',
       id: path,
@@ -82,9 +109,11 @@ async function readReports(library, problems) {
       why: null,
       due: null,
       facts: { kind: 'weekly check', date: asDate(title.slice(0, 10)), model: text(data.model) },
+      fingerprint,
     })
   }
-  return matters
+  const newest = newestReport(all)
+  return { matters, lastReport: newest && { path: newest.path, date: newest.date, opened: newest.opened } }
 }
 
 async function readRuns(deps, problems) {

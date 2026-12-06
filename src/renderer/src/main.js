@@ -12,7 +12,9 @@
 // process. The settings (settings.js) take the place of the two columns
 // whilst open. The bar's control "Dashboard" shows the Dashboard's window, by
 // the main process, and is disabled whilst no address is set for it. The
-// check comes in 0.6.0.
+// control "Run the check now" starts the weekly check, by the main process,
+// which tells the window the run's state (check.js says what is shown of
+// it); the bar's date of the newest report opens that report.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -32,6 +34,7 @@ import { dueControl } from './due.js'
 import { createSettingsView } from './settings.js'
 import { dashboardControl } from './settings-format.js'
 import { showVersion } from './version.js'
+import { checkControl, lastReportCell } from './check.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
@@ -236,7 +239,17 @@ function renderRight() {
   if (body && top) body.scrollTop = top
 }
 
+/** The bar's date of the newest report; hidden where there is none. */
+function renderLastReport() {
+  const node = $('last-report')
+  const cell = lastReportCell(rows().find((r) => r.id === 'scheduledRuns')?.reading?.lastReport)
+  node.hidden = !cell
+  node.textContent = cell?.text ?? ''
+  node.title = cell?.title ?? ''
+}
+
 function render() {
+  renderLastReport()
   renderTotal()
   renderRows()
   renderRight()
@@ -295,11 +308,38 @@ api.onOpenCategory((category) => {
   open(category)
 })
 
-// The control of the bar not yet built is drawn and does nothing until its
-// release; its title says which.
-for (const control of document.querySelectorAll('.bar .control[aria-disabled="true"]')) {
-  control.addEventListener('click', (e) => e.preventDefault())
+/** The control "Run the check now", and what is said beside it, for the run's state. */
+function showCheck(state) {
+  const { disabled, running, title, said } = checkControl(state)
+  const control = $('check-control')
+  if (disabled) control.setAttribute('aria-disabled', 'true')
+  else control.removeAttribute('aria-disabled')
+  control.setAttribute('aria-pressed', String(running))
+  control.title = title
+  control.setAttribute('aria-label', title)
+  $('check-said').textContent = said
+  $('check-said').title = said
+  $('check-said').hidden = !said
 }
+
+$('check-control').addEventListener('click', async () => {
+  if ($('check-control').getAttribute('aria-disabled') === 'true') return
+  showCheck(await api.runCheck())
+})
+// The state is asked for as well as listened to: the window may be made again whilst a run is in progress.
+api.onCheckState(showCheck)
+api.getCheck().then(showCheck)
+
+// The newest report opened from the bar, which marks it opened; what could
+// not be done is said beside the check's control.
+$('last-report').addEventListener('click', async () => {
+  const result = await api.openLastReport()
+  if (result?.message) {
+    $('check-said').textContent = result.message
+    $('check-said').title = result.message
+    $('check-said').hidden = false
+  }
+})
 
 window.addEventListener('resize', placePointer)
 

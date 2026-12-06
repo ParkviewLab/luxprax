@@ -17,6 +17,9 @@ files:
   - '!tests/**'
   - '!.github/**'
   - '!LICENSES/**'
+  # The weekly check's task file is shipped beside legal/ in the resources
+  # (extraResources below), not in the asar.
+  - '!scheduled-tasks/**'
   # Every dependency is bundled into out/ by electron-vite, so no module is
   # loaded from node_modules at run time and none is packaged.
   - '!node_modules/**'
@@ -48,6 +51,12 @@ npmRebuild: false
 extraResources:
   - from: legal
     to: legal
+    filter: ['**/*']
+  # The weekly check's task file, whose body is the prompt of a run started by
+  # the button; read at process.resourcesPath/scheduled-tasks/luxprax-weekly-check/SKILL.md
+  # (src/main/weeklyCheck.js, taskFilePath).
+  - from: scheduled-tasks
+    to: scheduled-tasks
     filter: ['**/*']
 publish:
   provider: github
