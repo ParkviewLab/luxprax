@@ -7,10 +7,8 @@
 // the showing of the Dashboard's window, at the address of the settings; and
 // the application's version, which the bar shows after the name.
 import { contextBridge, ipcRenderer } from 'electron'
-import pkg from '../../package.json'
 
 contextBridge.exposeInMainWorld('luxprax', {
-  version: pkg.version,
   /** The application's version, as the main process gives it (app.getVersion). */
   getVersion: () => ipcRenderer.invoke('version:get'),
   /** The latest reading, or null before the first has finished. */
