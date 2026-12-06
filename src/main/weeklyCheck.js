@@ -129,6 +129,63 @@ export function runEnvironment({ env, home, claude }) {
   return out
 }
 
+/** How long `claude auth status` is given to answer. */
+export const SIGN_IN_TIMEOUT_MS = 15000
+
+/**
+ * Whether Claude Code is signed in, from the outcome of `claude auth status`
+ * (the owner's ruling of 6 December 2026: a run is started only where it is
+ * signed in, and nothing is guessed). The JSON it prints decides where its
+ * `loggedIn` is a boolean; otherwise its exit code, 0 for signed in and 1 for
+ * signed out, as its documentation gives; anything else is unknown. Nothing
+ * of its output is kept or repeated, since it names the account.
+ * @param {{code?: number|null, signal?: string|null, stdout?: string, timedOut?: boolean, error?: string}} o
+ * @returns {{signedIn: true}|{signedIn: false}|{unknown: string}}
+ */
+export function signInFrom({ code = null, signal = null, stdout = '', timedOut = false, error = null }) {
+  if (timedOut) return { unknown: `claude auth status gave no answer within ${SIGN_IN_TIMEOUT_MS / 1000} seconds.` }
+  if (error) return { unknown: `claude auth status could not be run: ${error}` }
+  let parsed = null
+  try {
+    parsed = JSON.parse(String(stdout))
+  } catch {
+    // Not JSON: the exit code decides.
+  }
+  if (typeof parsed?.loggedIn === 'boolean') return { signedIn: parsed.loggedIn }
+  if (code === 0) return { signedIn: true }
+  if (code === 1) return { signedIn: false }
+  if (code == null && signal) return { unknown: `claude auth status was ended by the signal ${signal}.` }
+  return { unknown: `claude auth status ended with code ${code} and did not say whether Claude Code is signed in.` }
+}
+
+/**
+ * Asks Claude Code whether it is signed in: `<claude> auth status`, with the
+ * run's environment, a limit of SIGN_IN_TIMEOUT_MS and no shell.
+ * @param {{claude: string, env: Object, execFile: Function}} o  execFile is node's, or a fake
+ * @returns {Promise<{signedIn: true}|{signedIn: false}|{unknown: string}>}
+ */
+export function askSignedIn({ claude, env, execFile }) {
+  return new Promise((resolve) => {
+    let child
+    try {
+      child = execFile(claude, ['auth', 'status'], { env, timeout: SIGN_IN_TIMEOUT_MS, shell: false, windowsHide: true }, (err, stdout) => {
+        if (!err) return resolve(signInFrom({ code: 0, stdout }))
+        if (err.killed) return resolve(signInFrom({ timedOut: true }))
+        if (typeof err.code !== 'number' && !err.signal) return resolve(signInFrom({ error: err.message ?? String(err) }))
+        resolve(signInFrom({ code: typeof err.code === 'number' ? err.code : null, signal: err.signal ?? null, stdout }))
+      })
+    } catch (err) {
+      return resolve(signInFrom({ error: err?.message ?? String(err) }))
+    }
+    // Nothing is given on standard input, and it is closed, so that nothing waits on it.
+    child?.stdin?.on?.('error', () => {})
+    child?.stdin?.end?.()
+  })
+}
+
+/** What the run's state carries where Claude Code's sign-in could not be found out. */
+export const signInUnknownReason = (why) => `Luxprax could not find out whether Claude Code is signed in: ${why}`
+
 /** The commands a run may use through Bash: gh and git, for reading only. */
 export const READ_COMMANDS = [
   'git log',
@@ -171,8 +228,8 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * PROVISIONAL until the trial that design section 7 calls for, which is made
  * with the owner watching: the names below are those of `claude --help`
  * (Claude Code 2.1.330), but the forms of the permission rules within
- * `--settings` (the Bash rules' patterns, the absolute path of the Write and
- * Edit rules) are not given there and are to be confirmed by that trial.
+ * `--settings` (the Bash rules' patterns, the absolute path of the Edit
+ * rule) are not given there and are to be confirmed by that trial.
  *
  * - `-p`: non-interactive print mode; the prompt is given on standard input,
  *   never as an argument, since several options below take lists and would
@@ -184,9 +241,12 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * - `--strict-mcp-config` with `--mcp-config`: Luxprax's own server, already
  *   answering whilst Luxprax runs, and no other server.
  * - `--settings`: the permissions. Allowed: reading anywhere; gh and git for
- *   reading; the server's three reading tools; the Write and Edit tools only
- *   within the Library's `Luxprax/Weekly checks/`. Denied: the server's
- *   `spotlight`. Not yet closed: `git diff`, `git log` and `git show` take
+ *   reading; the server's three reading tools; the file-editing tools only
+ *   within the Library's `Luxprax/Weekly checks/`, by an Edit rule, which
+ *   covers the Write tool as well (the first trial found a Write rule
+ *   ignored: Claude Code matches only Edit rules in its file permission
+ *   checks). Denied: the server's `spotlight`. Hooks are turned off
+ *   (`disableAllHooks`). Not yet closed: `git diff`, `git log` and `git show` take
  *   `--output=<file>`, which writes a file, and whether the Bash rules admit
  *   a shell redirection is not known; both are for the trial.
  *
@@ -202,12 +262,16 @@ export function claudeArguments({ model, library, port = AGENT_PORT, host = AGEN
     'Grep',
     ...READ_COMMANDS.flatMap((c) => [`Bash(${c})`, `Bash(${c} *)`]),
     ...SERVER_READING_TOOLS.map((t) => `mcp__luxprax__${t}`),
-    `Write(${reports})`,
+    // Covers every file-editing tool, Write among them; a Write(path) rule is ignored.
     `Edit(${reports})`,
   ]
   const deny = ['mcp__luxprax__spotlight']
   const servers = { mcpServers: { luxprax: { type: 'http', url: `http://${host}:${port}/mcp` } } }
-  const settings = { permissions: { allow, deny, defaultMode: 'dontAsk' } }
+  // Hooks off (managed-policy hooks excepted): in the first trial a hook of
+  // one of the owner's plugins, started at the end of the run's turn, kept
+  // Claude Code alive after its report was written, so that the run would
+  // have ended only at its limit.
+  const settings = { permissions: { allow, deny, defaultMode: 'dontAsk' }, disableAllHooks: true }
   return [
     '-p',
     '--model', model,
@@ -238,6 +302,7 @@ function lastLine(text) {
  *   { state: 'finished', since, at }
  *   { state: 'limit', since, at, limitMinutes }       stopped at its limit of time
  *   { state: 'unstartable', at, reason }               could not be started
+ *   { state: 'signedOut', at }                         not started, or failed, and Claude Code is not signed in
  *   { state: 'failed', since, at, reason }             ended with a failure
  *
  * @param {Object} o
@@ -245,6 +310,7 @@ function lastLine(text) {
  * @param {(cmd: string, args: string[], options: Object) => Object} o.spawn   node's spawn, or a fake
  * @param {(pid: number, signal: string) => void} o.killGroup   sends a signal to the run's process group
  * @param {() => Promise<string|null>} o.findClaude
+ * @param {(claude: string) => Promise<{signedIn: boolean}|{unknown: string}>} o.signedIn   whether Claude Code is signed in (askSignedIn, bound)
  * @param {() => Promise<string>} o.readTask     the task file's text
  * @param {(path: string) => Promise<boolean>} o.isFolder
  * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
@@ -254,11 +320,12 @@ function lastLine(text) {
  * @param {() => Date} [o.now]
  * @param {number} [o.graceMs]
  */
-export function createCheckRunner({ settings, spawn, killGroup, findClaude, readTask, isFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
+export function createCheckRunner({ settings, spawn, killGroup, findClaude, signedIn, readTask, isFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
   let state = { state: 'idle' }
   let busy = false // from the press until the run has ended, the awaits before its start included
   let child = null
   let stopping = null // 'limit' or 'quit', once a stop has been asked for
+  let quitting = false // once Luxprax is quitting, no run is started
   let limitTimer = null
   let ended = null // resolves when the run has ended
   let finishRun = null // ends the run's state, where no end is reported after SIGKILL
@@ -295,16 +362,34 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
     }
     const claude = await findClaude()
     if (!claude) return cannot(notFound)
+    // Started only where Claude Code says it is signed in; nothing is guessed.
+    let sign
+    try {
+      sign = await signedIn(claude)
+    } catch (err) {
+      sign = { unknown: err?.message ?? String(err) }
+    }
+    if (sign?.signedIn === false) {
+      busy = false
+      return set({ state: 'signedOut', at: iso() })
+    }
+    if (sign?.signedIn !== true) return cannot(signInUnknownReason(sign?.unknown ?? 'no answer was given.'))
+    // Luxprax began to quit whilst the questions above were being answered:
+    // a run started now would outlive it.
+    if (quitting) {
+      busy = false
+      return state
+    }
     let proc
     try {
       proc = spawn(claude, claudeArguments({ model, library }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
     } catch (err) {
       return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
     }
-    return run(proc, minutes, prompt)
+    return run(proc, minutes, prompt, claude)
   }
 
-  function run(proc, minutes, prompt) {
+  function run(proc, minutes, prompt, claude) {
     child = proc
     stopping = null
     const since = iso()
@@ -338,9 +423,21 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
       if (stopping === 'limit') return finish({ state: 'limit', since, at, limitMinutes: minutes })
       if (stopping === 'quit') return finish({ state: 'failed', since, at, reason: 'Luxprax was quitting, and stopped it.' })
       if (code === 0) return finish({ state: 'finished', since, at })
-      const said = lastLine(err) ?? lastLine(out)
+      // Standard output first: Claude Code writes its failure there, and an
+      // unrelated warning may be the last line of standard error.
+      const said = lastLine(out) ?? lastLine(err)
       const how = signal ? `It was ended by the signal ${signal}.` : `Claude Code ended with code ${code}.`
-      return finish({ state: 'failed', since, at, reason: said ? `${how} It said: ${said}` : how })
+      const failed = { state: 'failed', since, at, reason: said ? `${how} It said: ${said}` : how }
+      // A sign-in may end between the question before the run and the run's
+      // own use of it, and Claude Code then fails. It is asked again, so that
+      // the person is told to sign in rather than shown that failure; what
+      // the failure said is not read for this.
+      Promise.resolve()
+        .then(() => signedIn(claude))
+        .then(
+          (sign) => finishRun(sign?.signedIn === false ? { state: 'signedOut', at } : failed),
+          () => finishRun(failed),
+        )
     })
     proc.stdin?.end(prompt)
     limitTimer = timers.setTimeout(() => stop('limit'), minutes * 60 * 1000)
@@ -354,6 +451,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
    * @returns {Promise<void>} resolved when the run has ended
    */
   function stop(why) {
+    if (why === 'quit') quitting = true
     if (!child) return Promise.resolve()
     if (stopping) return ended
     stopping = why

@@ -21,18 +21,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <!-- What the check says of its run: running since, or how it ended. -->
         <span id="check-said" class="bar-said small" hidden></span>
         <!-- The bar's three controls are icons without words, which move only
-             under the pointer (design section 4); their words are their title
+             under the pointer, the radar also whilst a run of the check is in
+             progress (design section 4); their words are their title
              and accessible name. -->
         <button type="button" id="check-control" class="control icon-control" aria-pressed="false" title="Run the check now" aria-label="Run the check now">
           <svg class="icon radar" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <g class="sweep">
-              <path class="trail" d="M12 12L5.64 5.64A9 9 0 0 1 12 3Z" />
-              <path class="lead" d="M12 12L12 3A9 9 0 0 1 18.36 5.64Z" />
-              <path d="M12 12L18.36 5.64" />
+              <path class="trail" d="M12 12L18.36 18.36A9 9 0 0 1 12 21Z" />
+              <path class="lead" d="M12 12L12 21A9 9 0 0 1 5.64 18.36Z" />
+              <path d="M12 12L5.64 18.36" />
             </g>
-            <circle class="ring" cx="8" cy="15.5" r="2.2" />
-            <circle class="dot" cx="8" cy="15.5" r="2.1" />
+            <circle class="ring" cx="16" cy="8.5" r="2.2" />
+            <circle class="dot" cx="16" cy="8.5" r="2.1" />
           </svg>
         </button>
         <span id="dashboard-said" class="bar-said small" hidden></span>

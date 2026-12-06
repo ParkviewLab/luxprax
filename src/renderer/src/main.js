@@ -310,7 +310,7 @@ api.onOpenCategory((category) => {
 
 /** The control "Run the check now", and what is said beside it, for the run's state. */
 function showCheck(state) {
-  const { disabled, running, title, said } = checkControl(state)
+  const { disabled, running, title, said, saidTitle } = checkControl(state)
   const control = $('check-control')
   if (disabled) control.setAttribute('aria-disabled', 'true')
   else control.removeAttribute('aria-disabled')
@@ -318,7 +318,7 @@ function showCheck(state) {
   control.title = title
   control.setAttribute('aria-label', title)
   $('check-said').textContent = said
-  $('check-said').title = said
+  $('check-said').title = saidTitle
   $('check-said').hidden = !said
 }
 

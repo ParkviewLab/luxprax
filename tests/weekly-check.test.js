@@ -17,6 +17,9 @@ import {
   notFoundReason,
   promptFrom,
   runEnvironment,
+  signInFrom,
+  askSignedIn,
+  SIGN_IN_TIMEOUT_MS,
   taskFilePath,
   STARTED_BY_BUTTON,
   GRACE_MS,
@@ -69,10 +72,14 @@ describe('the options given to Claude Code', () => {
     expect(deny).toContain('mcp__luxprax__spotlight')
   })
 
-  it('gives no rule for writing a file outside the reports\' folder', () => {
+  it('gives no rule for writing a file outside the reports\' folder, and gives it by an Edit rule, which covers Write', () => {
     const writing = allow.filter((r) => /^(Write|Edit|MultiEdit|NotebookEdit)\b/.test(r))
-    expect(writing.length).toBeGreaterThan(0)
-    for (const rule of writing) expect(rule).toMatch(new RegExp(`^(Write|Edit)\\(/${REPORTS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/\\*\\*\\)$`))
+    expect(writing).toEqual([`Edit(/${REPORTS}/**)`])
+    expect(allow.some((r) => r.startsWith('Write'))).toBe(false)
+  })
+
+  it('turns hooks off, so that no hook keeps the run alive after its report', () => {
+    expect(settings.disableAllHooks).toBe(true)
   })
 
   it('permits reading without restriction, and gh and git for reading only', () => {
@@ -119,6 +126,63 @@ describe('finding Claude Code', () => {
   })
 })
 
+describe('whether Claude Code is signed in', () => {
+  it('is decided by the JSON\'s loggedIn where it is a boolean, whatever the exit code', () => {
+    expect(signInFrom({ code: 0, stdout: '{"loggedIn": true, "email": "x"}' })).toEqual({ signedIn: true })
+    expect(signInFrom({ code: 1, stdout: '{"loggedIn": false}' })).toEqual({ signedIn: false })
+    expect(signInFrom({ code: 0, stdout: '{"loggedIn": false}' })).toEqual({ signedIn: false })
+    expect(signInFrom({ code: 1, stdout: '{"loggedIn": true}' })).toEqual({ signedIn: true })
+    expect(signInFrom({ code: 2, stdout: '{"loggedIn": true}' })).toEqual({ signedIn: true })
+  })
+
+  it('is decided by the exit code where the output is not such JSON: 0 signed in, 1 signed out', () => {
+    expect(signInFrom({ code: 0, stdout: 'Logged in' })).toEqual({ signedIn: true })
+    expect(signInFrom({ code: 1, stdout: '' })).toEqual({ signedIn: false })
+    expect(signInFrom({ code: 0, stdout: '{"loggedIn": "true"}' })).toEqual({ signedIn: true })
+    expect(signInFrom({ code: 1, stdout: '{"other": 1}' })).toEqual({ signedIn: false })
+  })
+
+  it('is unknown, with a short reason that repeats none of the output, in every other case', () => {
+    const cases = [
+      [{ timedOut: true, stdout: '{"loggedIn": true}' }, 'claude auth status gave no answer within 15 seconds.'],
+      [{ error: 'spawn /x/claude ENOENT' }, 'claude auth status could not be run: spawn /x/claude ENOENT'],
+      [{ code: 2, stdout: 'someone@example.org' }, 'claude auth status ended with code 2 and did not say whether Claude Code is signed in.'],
+      [{ code: null, signal: 'SIGKILL', stdout: '' }, 'claude auth status was ended by the signal SIGKILL.'],
+    ]
+    for (const [input, unknown] of cases) expect(signInFrom(input)).toEqual({ unknown })
+  })
+
+  it('is asked of claude auth status with the run\'s environment, a limit of 15 seconds and no shell, its standard input closed', async () => {
+    const calls = []
+    const stdin = { ended: false, on() {}, end() { this.ended = true } }
+    const execFile = (cmd, args, options, done) => {
+      calls.push({ cmd, args, options })
+      queueMicrotask(() => done(null, '{"loggedIn": true}', ''))
+      return { stdin }
+    }
+    expect(await askSignedIn({ claude: '/x/claude', env: { PATH: '/x' }, execFile })).toEqual({ signedIn: true })
+    expect(calls).toEqual([{ cmd: '/x/claude', args: ['auth', 'status'], options: expect.objectContaining({ env: { PATH: '/x' }, timeout: 15000, shell: false }) }])
+    expect(SIGN_IN_TIMEOUT_MS).toBe(15000)
+    expect(stdin.ended).toBe(true)
+  })
+
+  it('reads node\'s errors: an exit code, a timeout, a failure to run', async () => {
+    const answering = (err, stdout = '') => (cmd, args, options, done) => (queueMicrotask(() => done(err, stdout, '')), {})
+    const exit = (code) => Object.assign(new Error('Command failed'), { code, killed: false, signal: null })
+    expect(await askSignedIn({ claude: '/x', env: {}, execFile: answering(exit(1), '{"loggedIn": false}') })).toEqual({ signedIn: false })
+    expect(await askSignedIn({ claude: '/x', env: {}, execFile: answering(exit(1), 'not json') })).toEqual({ signedIn: false })
+    expect(await askSignedIn({ claude: '/x', env: {}, execFile: answering(exit(3)) })).toHaveProperty('unknown')
+    const timeout = Object.assign(new Error('Command failed'), { code: null, killed: true, signal: 'SIGTERM' })
+    expect((await askSignedIn({ claude: '/x', env: {}, execFile: answering(timeout, '{"loggedIn": true}') })).unknown).toMatch(/no answer within 15 seconds/)
+    const missing = Object.assign(new Error('spawn /x ENOENT'), { code: 'ENOENT' })
+    expect((await askSignedIn({ claude: '/x', env: {}, execFile: answering(missing) })).unknown).toBe('claude auth status could not be run: spawn /x ENOENT')
+    const throws = () => {
+      throw new Error('EACCES')
+    }
+    expect((await askSignedIn({ claude: '/x', env: {}, execFile: throws })).unknown).toMatch(/EACCES/)
+  })
+})
+
 describe('the task file and the prompt', () => {
   it('is found in the repository in a development build and in the resources when packaged', () => {
     expect(taskFilePath({ packaged: false, resourcesPath: '/r', appPath: '/repo' })).toBe('/repo/scheduled-tasks/luxprax-weekly-check/SKILL.md')
@@ -153,6 +217,7 @@ function harness(over = {}) {
   const started = []
   const signals = []
   const states = []
+  const asked = []
   let settings = { weeklyCheckModel: 'sonnet', weeklyCheckLimitMinutes: 20, library: LIBRARY, ...(over.settings ?? {}) }
   const runner = createCheckRunner({
     settings: () => settings,
@@ -170,6 +235,11 @@ function harness(over = {}) {
       queueMicrotask(() => child.emit('close', null, signal))
     },
     findClaude: async () => ('claude' in over ? over.claude : '/home/someone/.local/bin/claude'),
+    signedIn: async (claude) => {
+      asked.push(claude)
+      if (over.signedInThrows) throw new Error(over.signedInThrows)
+      return typeof over.signedIn === 'function' ? over.signedIn() : (over.signedIn ?? { signedIn: true })
+    },
     readTask: async () => {
       if (over.noTask) throw new Error('ENOENT: no such file')
       return TASK
@@ -179,7 +249,7 @@ function harness(over = {}) {
     notFound: 'Claude Code was not found.',
     onState: (s) => states.push(s),
   })
-  return { runner, started, signals, states, set: (s) => (settings = { ...settings, ...s }) }
+  return { runner, started, signals, states, asked, set: (s) => (settings = { ...settings, ...s }) }
 }
 
 describe('the run started by the button', () => {
@@ -235,7 +305,55 @@ describe('the run started by the button', () => {
     await h.runner.start()
     h.started[0].child.stderr.emit('data', 'something\nError: not logged in\n')
     h.started[0].child.emit('close', 1, null)
+    await vi.runAllTimersAsync()
     expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 1. It said: Error: not logged in' })
+  })
+
+  it('takes the reason from standard output before standard error', async () => {
+    const h = harness()
+    await h.runner.start()
+    h.started[0].child.stdout.emit('data', 'Failed to authenticate: the session expired\n')
+    h.started[0].child.stderr.emit('data', 'Warning: an unrelated matter\n')
+    h.started[0].child.emit('close', 1, null)
+    await vi.runAllTimersAsync()
+    expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 1. It said: Failed to authenticate: the session expired' })
+  })
+
+  it('says to sign in, not the failure, where a run fails and Claude Code is then found signed out', async () => {
+    let answer = { signedIn: true }
+    const h = harness({ signedIn: () => answer })
+    await h.runner.start()
+    answer = { signedIn: false }
+    vi.setSystemTime(new Date('2026-12-06T18:01:00Z'))
+    h.started[0].child.stdout.emit('data', 'Failed to authenticate: the session expired\n')
+    h.started[0].child.emit('close', 1, null)
+    expect(h.runner.running()).toBe(true) // until the question is answered
+    await vi.runAllTimersAsync()
+    expect(h.runner.state()).toEqual({ state: 'signedOut', at: '2026-12-06T18:01:00.000Z' })
+    expect(h.runner.running()).toBe(false)
+    expect(h.asked).toHaveLength(2)
+  })
+
+  it('keeps the failure where the second question cannot be answered', async () => {
+    let fail = false
+    const h = harness({ signedIn: () => { if (fail) throw new Error('broken'); return { signedIn: true } } })
+    await h.runner.start()
+    fail = true
+    h.started[0].child.emit('close', 3, null)
+    await vi.runAllTimersAsync()
+    expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 3.' })
+  })
+
+  it('starts no run once Luxprax is quitting, though the questions before it were under way', async () => {
+    let release
+    const h = harness({ signedIn: () => new Promise((resolve) => (release = () => resolve({ signedIn: true }))) })
+    const starting = h.runner.start()
+    await vi.waitFor(() => expect(h.asked).toHaveLength(1))
+    await h.runner.stop('quit')
+    release()
+    await starting
+    expect(h.started).toHaveLength(0)
+    expect(h.runner.running()).toBe(false)
   })
 
   it('stops the run and whatever it started at its limit, and says so', async () => {
@@ -288,6 +406,34 @@ describe('the run started by the button', () => {
     expect(await h.runner.start()).toMatchObject({ state: 'unstartable', reason: 'Claude Code was not found.' })
     expect(h.started).toHaveLength(0)
     expect(h.runner.running()).toBe(false)
+  })
+
+  it('asks whether Claude Code is signed in, of the claude found, before starting it', async () => {
+    const h = harness()
+    await h.runner.start()
+    expect(h.asked).toEqual(['/home/someone/.local/bin/claude'])
+    expect(h.started).toHaveLength(1)
+  })
+
+  it('starts nothing where Claude Code is not signed in, says so, and starts once it is', async () => {
+    let answer = { signedIn: false }
+    const h = harness({ signedIn: () => answer })
+    expect(await h.runner.start()).toEqual({ state: 'signedOut', at: '2026-12-06T18:00:00.000Z' })
+    expect(h.started).toHaveLength(0)
+    expect(h.runner.running()).toBe(false)
+    answer = { signedIn: true }
+    expect((await h.runner.start()).state).toBe('running')
+    expect(h.started).toHaveLength(1)
+  })
+
+  it('starts nothing where it cannot be found out whether Claude Code is signed in, and says why', async () => {
+    const h = harness({ signedIn: { unknown: 'it timed out.' } })
+    expect(await h.runner.start()).toMatchObject({ state: 'unstartable', reason: 'Luxprax could not find out whether Claude Code is signed in: it timed out.' })
+    expect(h.started).toHaveLength(0)
+    expect(h.runner.running()).toBe(false)
+    const thrown = harness({ signedInThrows: 'broken' })
+    expect(await thrown.runner.start()).toMatchObject({ state: 'unstartable', reason: 'Luxprax could not find out whether Claude Code is signed in: broken' })
+    expect(thrown.runner.running()).toBe(false)
   })
 
   it('could not be started where the task file, the Library, the model or the limit is wanting', async () => {

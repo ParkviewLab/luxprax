@@ -225,22 +225,17 @@ button {
   text-decoration: underline;
 }
 
-/* The check's control whilst a run is in progress: filled, as a pressed
-   control is, and still, being disabled (design section 4). */
-.control.icon-control[aria-pressed='true'] {
-  background: var(--opened);
-}
-
 .bar-said {
   font-size: var(--size-bar-label);
   color: var(--mid);
 }
 
 /* What the check says may be long (a reason it could not start): one line,
-   cut short, given in full on pointing. */
+   cut short, given in full on pointing; wide enough for the words where
+   Claude Code is not signed in to show whole where the bar has room. */
 #check-said {
   min-width: 0;
-  max-width: 36em;
+  max-width: 44em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -271,7 +266,9 @@ button {
 
 /* The bar's three controls: icons without words, which move only under the
    pointer, never on a control shown disabled, never where reduced motion is
-   asked for (design section 4). Every colour is the theme's: the ink is the
+   asked for (design section 4). The one exception is the radar whilst a run
+   of the check is in progress: the control is then lit, as a pressed control
+   is (settings.css), and its radar sweeps for as long as the run lasts. Every colour is the theme's: the ink is the
    control's currentColor, the glint is the paper. */
 .control.icon-control {
   width: var(--icon-control-width);
@@ -367,6 +364,19 @@ button {
 
   .icon-control:not([aria-disabled='true']):hover .turn {
     animation: icon-spin 3.2s linear infinite;
+  }
+
+  /* A run of the check in progress: the radar sweeps without the pointer. */
+  .icon-control[aria-pressed='true'] .sweep {
+    animation: icon-spin 2.6s linear infinite;
+  }
+
+  .icon-control[aria-pressed='true'] .ring {
+    animation: icon-ring 2.6s linear 1.33s infinite;
+  }
+
+  .icon-control[aria-pressed='true'] .dot {
+    animation: icon-swell 2.6s linear 1.33s infinite;
   }
 }
 
