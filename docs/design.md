@@ -128,7 +128,7 @@ Merges not yet released -            6  |
 
 The figures and entries in the sketch are illustrations, not counts.
 
-- **One bar across the top:** the name at the left; at the right the date of the last report, which opens that report, the control "Run the check now", the control "Dashboard" (added 5 December 2026), and the settings (the report's date and the control from 0.5.0; see section 7).
+- **One bar across the top:** the name at the left, followed by the application's version, the plain number ("Luxprax 0.4.0"), on the name's baseline at a slightly smaller size (added 5 December 2026); at the right the date of the last report, which opens that report, the control "Run the check now", the control "Dashboard" (added 5 December 2026), and the settings (the report's date and the control from 0.5.0; see section 7).
 - **Two columns beneath it,** each with a heading that carries its figure on the same line: "Everything" with the total due, and "Spotlighted" with its count.
 - **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current"; altered 5 December 2026: the first is no more, the plans folder not being read) sits beside the row's name on the same line.
 - **Spotlighted** holds the list, grouped by project in alphabetical order with the entries that have no project last, and scrolls by itself when it is longer than its space. Each entry has a control to remove it, which moves it to the dated record (requirement 15); nothing but that control removes one.

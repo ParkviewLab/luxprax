@@ -186,9 +186,12 @@ button {
   flex: none;
 }
 
+/* The name's block is as drawn, and wider only where the version after the
+   name needs it (design section 4). */
 .name {
-  width: var(--name-width);
+  min-width: var(--name-width);
   height: var(--name-height);
+  padding: 0 var(--bar-gap);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -196,6 +199,13 @@ button {
   color: var(--slate-lettering);
   font-size: var(--size-name);
   letter-spacing: var(--track-name);
+}
+
+/* The application's version after the name: on its baseline, in its colour,
+   face and tracking, at 0.8 of its size, and as the version is written. */
+.version {
+  font-size: 0.8em;
+  text-transform: none;
 }
 
 .bar-space {
