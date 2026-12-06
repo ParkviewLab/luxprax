@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { read, sessionStores } from '../../src/main/readers/scheduledRuns.js'
+import { read, sessionStores, newestReport, reportOrder } from '../../src/main/readers/scheduledRuns.js'
 import { localDate } from '../../src/main/readers/matter.js'
 
 const fixtures = fileURLToPath(new URL('../fixtures/library/', import.meta.url))
@@ -35,7 +35,26 @@ describe('reports of scheduled runs: the weekly check\'s reports', () => {
       why: null,
       due: null,
       facts: { kind: 'weekly check', date: '2026-11-27', model: 'sonnet' },
+      fingerprint: expect.stringMatching(/^[0-9a-f]{64}$/),
     })
+  })
+
+  it('gives the newest report, opened or not, by date and then run number', async () => {
+    const { lastReport } = await read({ library }, { now, home: nowhere })
+    expect(lastReport).toEqual({ path: join(library, 'Luxprax', 'Weekly checks', '2026-11-27 (2).md'), date: '2026-11-27', opened: false })
+  })
+
+  it('orders a day\'s reports by run number, a name without one being the first', () => {
+    const names = ['2026-11-27.md', '2026-11-27 (10).md', '2026-11-27 (2).md', '2026-11-20 (3).md', '00 - Weekly checks.md', 'notes.md']
+    expect(newestReport(names.map((name) => ({ name }))).name).toBe('2026-11-27 (10).md')
+    expect(newestReport([{ name: '2026-11-27.md' }, { name: '2026-11-26 (2).md' }]).name).toBe('2026-11-27.md')
+    expect(reportOrder('2026-11-27.md')).toEqual({ date: '2026-11-27', run: 1 })
+    expect(reportOrder('00 - Weekly checks.md')).toBeNull()
+    expect(newestReport([{ name: 'notes.md' }])).toBeNull()
+  })
+
+  it('gives no last report where the book does not exist', async () => {
+    expect((await read({ library: nowhere }, { now, home: nowhere })).lastReport).toBeNull()
   })
 
   it('gives no matters and no error where the book does not exist yet', async () => {

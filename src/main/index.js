@@ -18,7 +18,11 @@
 // read and written by the window's controls (spotlightIpc.js). The server for
 // agents (agentServer.js) answers at http://127.0.0.1:35870/mcp from readings
 // made at the moment of asking, and may add to the Spotlighted note through
-// the window's own path. Nothing else is written.
+// the window's own path. A weekly check's report opened through Luxprax is
+// marked opened in its head (writers/opened.js). The button "Run the check
+// now" starts one run of Claude Code for the weekly check (weeklyCheck.js),
+// whose state is held here and told to the window; the run is stopped at its
+// limit and when Luxprax quits. Nothing else is written.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -28,7 +32,9 @@
 //                              start (a CATEGORIES id, e.g. tangents).
 
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
-import { existsSync, readFileSync } from 'node:fs'
+import { constants as fsConstants, existsSync, readFileSync } from 'node:fs'
+import { access, readFile, stat } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
@@ -52,6 +58,8 @@ import { registerSpotlight } from './spotlightIpc.js'
 import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
+import { createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
+import { markOpened } from './writers/opened.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -66,6 +74,7 @@ let settings = null
 let readings = null
 let dashboard = null
 let agentServer = null
+let check = null
 
 /** Whether a window is other than the main one: About, the licences, the Dashboard, one hidden for drawing the figure. */
 const isOtherWindow = (w) => isAuxiliaryWindow(w) || !!dashboard?.isWindow(w) || isFigureWindow(w)
@@ -121,6 +130,8 @@ function startReading() {
     openMatter: openThis,
     openExternal: (url) => shell.openExternal(url),
   })
+  registerCheck()
+  ipcMain.handle('report:openLast', () => openLastReport())
   readings.start()
   // The server for agents. Each answer is read afresh: readAgain, not readNow,
   // so that a read already running, begun before the question, is not joined.
@@ -137,6 +148,52 @@ function startReading() {
     },
   })
   agentServer.start()
+}
+
+/** Whether a path is a file that can be run. */
+async function isExecutable(path) {
+  try {
+    await access(path, fsConstants.X_OK)
+    return (await stat(path)).isFile()
+  } catch {
+    return false
+  }
+}
+
+/** The run of the weekly check started by the button, and the window's way to it. */
+function registerCheck() {
+  const home = homedir()
+  check = createCheckRunner({
+    settings: () => settings,
+    spawn,
+    // The run leads a process group of its own (detached), so the negative pid reaches all of it.
+    killGroup: (pid, signal) => process.kill(-pid, signal),
+    findClaude: () => findClaude({ env: process.env, home, isExecutable }),
+    readTask: () => readFile(taskFilePath({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, appPath: app.getAppPath() }), 'utf-8'),
+    isFolder: async (path) => {
+      try {
+        return (await stat(path)).isDirectory()
+      } catch {
+        return false
+      }
+    },
+    environment: (claude) => runEnvironment({ env: process.env, home, claude }),
+    notFound: notFoundReason({ home }),
+    onState: (state) => {
+      for (const w of BrowserWindow.getAllWindows()) if (isMainWindow(w)) w.webContents.send('check-state', state)
+      // A run that has ended may have left a report.
+      if (state.state !== 'running') readings?.readAgain()
+    },
+  })
+  handleCheck({ ipcMain, runner: check })
+}
+
+/** Opens the newest weekly report, as the bar's date asks (design section 4); says what could not be done. */
+async function openLastReport() {
+  const row = readings?.latest()?.rows.find((r) => r.id === 'scheduledRuns')
+  const last = row?.reading?.lastReport
+  if (!last) return { opened: false, message: 'There is no report.' }
+  return openThis({ category: 'scheduledRuns', id: last.path, what: 'Weekly check', where: { kind: 'file', path: last.path }, facts: { kind: 'weekly check' } })
 }
 
 /**
@@ -177,8 +234,9 @@ async function openById(category, id) {
 async function openThis(matter) {
   const can = await scrinotiaInstalled()
   const plan = howToOpen(matter, { scrinotia: can.open, find: can.find, dashboard: settings?.dashboardAddress })
+  let result
   try {
-    return await openMatter(plan, {
+    result = await openMatter(plan, {
       openExternal: (url) => shell.openExternal(url),
       openPath: (path) => shell.openPath(path),
       exists: (path) => existsSync(path),
@@ -186,6 +244,21 @@ async function openThis(matter) {
     })
   } catch (err) {
     return { opened: false, message: `It could not be opened: ${err?.message ?? err}` }
+  }
+  return isWeeklyReport(matter) && result.opened && !result.message ? markReportOpened(matter.where.path, result) : result
+}
+
+/** A weekly check's report, as opposed to a run of another scheduled task. */
+const isWeeklyReport = (matter) => matter?.category === 'scheduledRuns' && matter.where?.kind === 'file' && !!matter.where.path
+
+/** Writes `opened: true` in a report just opened, and reads again; says why where it could not. */
+async function markReportOpened(path, result) {
+  try {
+    const { marked } = await markOpened(path)
+    if (marked) readings?.readAgain()
+    return result
+  } catch (err) {
+    return { ...result, message: `The report was opened, but could not be marked opened: ${err?.message ?? err}` }
   }
 }
 
@@ -275,7 +348,15 @@ app.on('window-all-closed', () => {
   if (!keepsRunning) app.quit()
 })
 
-app.on('before-quit', () => {
+// A run of the weekly check is ended, with whatever it started, before
+// Luxprax quits: the quit waits for it, then goes on.
+let quitAfterCheck = false
+app.on('before-quit', (event) => {
   readings?.stop()
   agentServer?.stop()
+  if (check?.running() && !quitAfterCheck) {
+    event.preventDefault()
+    quitAfterCheck = true
+    check.stop('quit').finally(() => app.quit())
+  }
 })

@@ -215,11 +215,35 @@ button {
 .last-report {
   font-size: var(--size-bar-label);
   margin-right: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.last-report:hover {
+  text-decoration: underline;
+}
+
+/* The check's control whilst a run is in progress: filled, as a pressed
+   control is, and still, being disabled (design section 4). */
+.control.icon-control[aria-pressed='true'] {
+  background: var(--opened);
 }
 
 .bar-said {
   font-size: var(--size-bar-label);
   color: var(--mid);
+}
+
+/* What the check says may be long (a reason it could not start): one line,
+   cut short, given in full on pointing. */
+#check-said {
+  min-width: 0;
+  max-width: 36em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .control {
