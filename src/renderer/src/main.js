@@ -12,7 +12,7 @@
 // process. The settings (settings.js) take the place of the two columns
 // whilst open. The bar's control "Dashboard" shows the Dashboard's window, by
 // the main process, and is disabled whilst no address is set for it. The
-// check comes in 0.5.0.
+// check comes in 0.6.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -31,6 +31,7 @@ import {
 import { dueControl } from './due.js'
 import { createSettingsView } from './settings.js'
 import { dashboardControl } from './settings-format.js'
+import { showVersion } from './version.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
@@ -284,6 +285,9 @@ $('dashboard-control').addEventListener('click', async () => {
   said.hidden = !result?.message
 })
 api.getSettings().then(setDashboardControl)
+
+// The application's version after the name in the bar.
+showVersion(api, $('version'))
 
 // A notification selected: the window with that category's row opened.
 api.onOpenCategory((category) => {

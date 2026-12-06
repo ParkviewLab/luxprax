@@ -4,12 +4,13 @@
 // The window's only way to the main process: the readings, the asking for a
 // matter to be opened, and the asking for its due date to be written, each named by the matter's category and id, never by a path; the settings, which are
 // written when changed; the Spotlighted note's list and its two controls; and
-// the showing of the Dashboard's window, at the address of the settings.
+// the showing of the Dashboard's window, at the address of the settings; and
+// the application's version, which the bar shows after the name.
 import { contextBridge, ipcRenderer } from 'electron'
-import pkg from '../../package.json'
 
 contextBridge.exposeInMainWorld('luxprax', {
-  version: pkg.version,
+  /** The application's version, as the main process gives it (app.getVersion). */
+  getVersion: () => ipcRenderer.invoke('version:get'),
   /** The latest reading, or null before the first has finished. */
   getReading: () => ipcRenderer.invoke('reading:get'),
   /** A category to open at start (development fixture only), or null. */
