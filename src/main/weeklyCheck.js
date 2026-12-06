@@ -129,6 +129,63 @@ export function runEnvironment({ env, home, claude }) {
   return out
 }
 
+/** How long `claude auth status` is given to answer. */
+export const SIGN_IN_TIMEOUT_MS = 15000
+
+/**
+ * Whether Claude Code is signed in, from the outcome of `claude auth status`
+ * (the owner's ruling of 6 December 2026: a run is started only where it is
+ * signed in, and nothing is guessed). The JSON it prints decides where its
+ * `loggedIn` is a boolean; otherwise its exit code, 0 for signed in and 1 for
+ * signed out, as its documentation gives; anything else is unknown. Nothing
+ * of its output is kept or repeated, since it names the account.
+ * @param {{code?: number|null, signal?: string|null, stdout?: string, timedOut?: boolean, error?: string}} o
+ * @returns {{signedIn: true}|{signedIn: false}|{unknown: string}}
+ */
+export function signInFrom({ code = null, signal = null, stdout = '', timedOut = false, error = null }) {
+  if (timedOut) return { unknown: `claude auth status gave no answer within ${SIGN_IN_TIMEOUT_MS / 1000} seconds.` }
+  if (error) return { unknown: `claude auth status could not be run: ${error}` }
+  let parsed = null
+  try {
+    parsed = JSON.parse(String(stdout))
+  } catch {
+    // Not JSON: the exit code decides.
+  }
+  if (typeof parsed?.loggedIn === 'boolean') return { signedIn: parsed.loggedIn }
+  if (code === 0) return { signedIn: true }
+  if (code === 1) return { signedIn: false }
+  if (code == null && signal) return { unknown: `claude auth status was ended by the signal ${signal}.` }
+  return { unknown: `claude auth status ended with code ${code} and did not say whether Claude Code is signed in.` }
+}
+
+/**
+ * Asks Claude Code whether it is signed in: `<claude> auth status`, with the
+ * run's environment, a limit of SIGN_IN_TIMEOUT_MS and no shell.
+ * @param {{claude: string, env: Object, execFile: Function}} o  execFile is node's, or a fake
+ * @returns {Promise<{signedIn: true}|{signedIn: false}|{unknown: string}>}
+ */
+export function askSignedIn({ claude, env, execFile }) {
+  return new Promise((resolve) => {
+    let child
+    try {
+      child = execFile(claude, ['auth', 'status'], { env, timeout: SIGN_IN_TIMEOUT_MS, shell: false, windowsHide: true }, (err, stdout) => {
+        if (!err) return resolve(signInFrom({ code: 0, stdout }))
+        if (err.killed) return resolve(signInFrom({ timedOut: true }))
+        if (typeof err.code !== 'number' && !err.signal) return resolve(signInFrom({ error: err.message ?? String(err) }))
+        resolve(signInFrom({ code: typeof err.code === 'number' ? err.code : null, signal: err.signal ?? null, stdout }))
+      })
+    } catch (err) {
+      return resolve(signInFrom({ error: err?.message ?? String(err) }))
+    }
+    // Nothing is given on standard input, and it is closed, so that nothing waits on it.
+    child?.stdin?.on?.('error', () => {})
+    child?.stdin?.end?.()
+  })
+}
+
+/** What the run's state carries where Claude Code's sign-in could not be found out. */
+export const signInUnknownReason = (why) => `Luxprax could not find out whether Claude Code is signed in: ${why}`
+
 /** The commands a run may use through Bash: gh and git, for reading only. */
 export const READ_COMMANDS = [
   'git log',
@@ -245,6 +302,7 @@ function lastLine(text) {
  *   { state: 'finished', since, at }
  *   { state: 'limit', since, at, limitMinutes }       stopped at its limit of time
  *   { state: 'unstartable', at, reason }               could not be started
+ *   { state: 'signedOut', at }                         not started: Claude Code is not signed in
  *   { state: 'failed', since, at, reason }             ended with a failure
  *
  * @param {Object} o
@@ -252,6 +310,7 @@ function lastLine(text) {
  * @param {(cmd: string, args: string[], options: Object) => Object} o.spawn   node's spawn, or a fake
  * @param {(pid: number, signal: string) => void} o.killGroup   sends a signal to the run's process group
  * @param {() => Promise<string|null>} o.findClaude
+ * @param {(claude: string) => Promise<{signedIn: boolean}|{unknown: string}>} o.signedIn   whether Claude Code is signed in (askSignedIn, bound)
  * @param {() => Promise<string>} o.readTask     the task file's text
  * @param {(path: string) => Promise<boolean>} o.isFolder
  * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
@@ -261,7 +320,7 @@ function lastLine(text) {
  * @param {() => Date} [o.now]
  * @param {number} [o.graceMs]
  */
-export function createCheckRunner({ settings, spawn, killGroup, findClaude, readTask, isFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
+export function createCheckRunner({ settings, spawn, killGroup, findClaude, signedIn, readTask, isFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
   let state = { state: 'idle' }
   let busy = false // from the press until the run has ended, the awaits before its start included
   let child = null
@@ -302,6 +361,18 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
     }
     const claude = await findClaude()
     if (!claude) return cannot(notFound)
+    // Started only where Claude Code says it is signed in; nothing is guessed.
+    let sign
+    try {
+      sign = await signedIn(claude)
+    } catch (err) {
+      sign = { unknown: err?.message ?? String(err) }
+    }
+    if (sign?.signedIn === false) {
+      busy = false
+      return set({ state: 'signedOut', at: iso() })
+    }
+    if (sign?.signedIn !== true) return cannot(signInUnknownReason(sign?.unknown ?? 'no answer was given.'))
     let proc
     try {
       proc = spawn(claude, claudeArguments({ model, library }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })

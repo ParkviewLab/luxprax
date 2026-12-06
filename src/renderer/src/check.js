@@ -17,6 +17,10 @@ import { isDate, shortDate } from './format.js'
 /** The control's words, its tooltip and accessible name, when it can be pressed. */
 export const RUN_TITLE = 'Run the check now'
 
+/** What is said beside the control where Claude Code is not signed in, and its tooltip. */
+export const SIGNED_OUT_SAID = 'Claude Code is not signed in. Run: claude auth login'
+export const SIGNED_OUT_TITLE = 'Claude Code is not signed in, so the check was not started. Run claude auth login in a terminal, then press Run the check now again.'
+
 /** An ISO time as the local 'HH:MM'. */
 export function clock(iso) {
   const d = new Date(iso)
@@ -26,11 +30,18 @@ export function clock(iso) {
 }
 
 /**
- * The control and the words beside it for a state of the run (weeklyCheck.js).
+ * The control and the words beside it for a state of the run (weeklyCheck.js),
+ * with the words' tooltip, which is the words themselves unless a longer
+ * sentence is given.
  * @param {{state: string, since?: string, at?: string, reason?: string, limitMinutes?: number}|null} s
- * @returns {{disabled: boolean, running: boolean, title: string, said: string}}
+ * @returns {{disabled: boolean, running: boolean, title: string, said: string, saidTitle: string}}
  */
 export function checkControl(s) {
+  const c = control(s)
+  return { ...c, saidTitle: c.saidTitle ?? c.said }
+}
+
+function control(s) {
   const ready = { disabled: false, running: false, title: RUN_TITLE }
   switch (s?.state) {
     case 'running': {
@@ -41,6 +52,8 @@ export function checkControl(s) {
       return { ...ready, said: `The check finished at ${clock(s.at)}` }
     case 'limit':
       return { ...ready, said: `The check was stopped at its limit of ${s.limitMinutes} minutes, at ${clock(s.at)}` }
+    case 'signedOut':
+      return { ...ready, said: SIGNED_OUT_SAID, saidTitle: SIGNED_OUT_TITLE }
     case 'unstartable':
       return { ...ready, said: `The check could not be started. ${s.reason ?? ''}`.trim() }
     case 'failed':

@@ -231,10 +231,11 @@ button {
 }
 
 /* What the check says may be long (a reason it could not start): one line,
-   cut short, given in full on pointing. */
+   cut short, given in full on pointing; wide enough for the words where
+   Claude Code is not signed in to show whole where the bar has room. */
 #check-said {
   min-width: 0;
-  max-width: 36em;
+  max-width: 44em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

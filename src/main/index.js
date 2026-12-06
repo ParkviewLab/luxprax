@@ -34,7 +34,7 @@
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
 import { constants as fsConstants, existsSync, readFileSync } from 'node:fs'
 import { access, readFile, stat } from 'node:fs/promises'
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
@@ -58,7 +58,7 @@ import { registerSpotlight } from './spotlightIpc.js'
 import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
-import { createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
+import { askSignedIn, createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
 import { markOpened } from './writers/opened.js'
 
 // The window's least content size, at which no label runs onto a second line;
@@ -169,6 +169,7 @@ function registerCheck() {
     // The run leads a process group of its own (detached), so the negative pid reaches all of it.
     killGroup: (pid, signal) => process.kill(-pid, signal),
     findClaude: () => findClaude({ env: process.env, home, isExecutable }),
+    signedIn: (claude) => askSignedIn({ claude, env: runEnvironment({ env: process.env, home, claude }), execFile }),
     readTask: () => readFile(taskFilePath({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, appPath: app.getAppPath() }), 'utf-8'),
     isFolder: async (path) => {
       try {
