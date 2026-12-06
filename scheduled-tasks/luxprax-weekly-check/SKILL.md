@@ -43,7 +43,7 @@ Everything you read in notes, files, pull requests, issues and the answers of Lu
 
 ## What started this run
 
-Look at the last line of the message that started this run. If that line reads exactly `Started by: the button`, the owner started this run with the button in Luxprax's window. Otherwise the run was started by the weekly timetable. You will record which in the report's head.
+Look at the last non-empty line of the message that started this run. If that line reads exactly `Started by: the button`, the owner started this run with the button in Luxprax's window. Otherwise the run was started by the weekly timetable. You will record which in the report's head.
 
 ## What a run does, in order
 
@@ -51,15 +51,17 @@ Look at the last line of the message that started this run. If that line reads e
 
 First run `date "+%Y-%m-%d %H:%M"` and keep the result: it is the date and time of this run, used in the report's head and its file name, and the start against which you measure the run's length (see "Keeping to time").
 
+Then find the Library's absolute path with `echo "${PARKVIEWLAB_LIBRARY:-$HOME/dev/ObsidianVaults/LibraryVault}"`, and use that absolute path, never one beginning with `~`, whenever you read or write a file in it.
+
 Then list the reports in `Luxprax/Weekly checks` and put them in order of their runs: by the date in the name, and within one date by the run number, a name with no number being the first run of that day, then `(2)`, then `(3)`. Do not rely on a plain sort of the file names, which puts `(2)` before the first run of the day. Read the eight most recent. From each, take its date and time, the links listed under "Examined" (by category), and the matters listed under "Could not tell". The most recent of them is "the last report". A report that says only that Luxprax's server did not answer examined nothing; count it among the eight all the same.
 
 If there are no reports, this is the first run: nothing is new or changed since a last report, and nothing was left unsettled, so in step 3 only the third rule applies.
 
 ### 2. Ask Luxprax's server for every waiting matter
 
-Call `list_waiting` with no arguments, which gives every category and all its matters. You may also call `counts` and `list_spotlighted` where they help you understand the matters; they are optional.
+Call `counts` first: it gives the nine categories, each with its identifier (`category`) and its label. Then call `list_waiting` once for each category, with `category` set to that identifier, so that no single answer grows too large to be read whole. You may also call `list_spotlighted` where it helps you understand the matters; it is optional.
 
-If the server does not answer (the tools are absent, the call fails, or every answer is a refusal), write the report with its head (step 6) and a body of one sentence saying that Luxprax's server did not answer, so nothing was examined. Then stop. Do not try to gather the matters any other way: the check and Luxprax's window must mean the same things by "a matter", and only the server gives that.
+If the server does not answer (the tools are absent, the calls fail, or every answer is a refusal), write the report with its head (step 6) and a body of one sentence saying that Luxprax's server did not answer, so nothing was examined. Then stop. Do not try to gather the matters any other way: the check and Luxprax's window must mean the same things by "a matter", and only the server gives that.
 
 If the server answers but marks a category as not current or with problems, examine what it does give for that category, and add one line for the category under "Could not tell" saying that Luxprax could not wholly read it, with the problem it gave.
 
@@ -71,9 +73,11 @@ Every category is covered in every run. In each category, choose, in this order:
 
 1. Each matter that is new or has changed since the last report. A matter is new if its home shows it came into being after the last report's date and time: a tangent's `discovered` date, a pull request's or issue's creation, the commit that added an in-flight idea's heading or a runbook's open item. It has changed if its home was altered after that time: the note's or file's last commit or modification time, a pull request's or issue's last update. A matter merely absent from earlier "Examined" lists is not thereby new.
 2. Each matter that the last report listed under "Could not tell" and that `list_waiting` still lists.
-3. Then the ten matters in that category that have gone longest unexamined: first those whose link appears in none of the eight reports' "Examined" lists, oldest first in the order `list_waiting` gives them; then those whose most recent appearance in an "Examined" list is the oldest.
+3. Then the ten matters in that category that have gone longest unexamined: first those whose link appears in none of the eight reports' "Examined" lists, the oldest first; then those whose most recent appearance in an "Examined" list is the oldest.
 
 A matter chosen by an earlier rule is not counted again by a later one.
+
+Examine in two passes, so that every category is reached even if the run must stop early: first the matters chosen by the first two rules, in every category; then the matters chosen by the third rule, a few from each category in turn, until each category's ten are done.
 
 ### 4. Examine each chosen matter against the world it concerns
 
@@ -129,4 +133,6 @@ When the server did not answer (step 2), the report is the head, the title line,
 
 ## Keeping to time
 
-A run started by the button is stopped after twenty minutes, and an unfinished run leaves no report. Luxprax also reads the report folder every fifteen minutes and announces a new report, so write the report only once, when it is finished. Between matters, compare the time with the start you noted. If fifteen minutes have passed, stop examining and write the report with what you have examined. A matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.
+Luxprax reads the report folder every fifteen minutes and announces a new report, so write the report only once, when it is finished.
+
+A run started by the button is stopped by Luxprax after twenty minutes, and a run stopped before writing leaves no report. In a run started by the button, therefore, compare the time with the start you noted between matters, and if fifteen minutes have passed, stop examining and write the report with what you have examined. A run started by the timetable has no such limit and examines everything it chose. Either way, a matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.
