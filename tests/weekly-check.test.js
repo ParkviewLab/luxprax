@@ -305,6 +305,7 @@ describe('the run started by the button', () => {
     await h.runner.start()
     h.started[0].child.stderr.emit('data', 'something\nError: not logged in\n')
     h.started[0].child.emit('close', 1, null)
+    await vi.runAllTimersAsync()
     expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 1. It said: Error: not logged in' })
   })
 
@@ -314,7 +315,45 @@ describe('the run started by the button', () => {
     h.started[0].child.stdout.emit('data', 'Failed to authenticate: the session expired\n')
     h.started[0].child.stderr.emit('data', 'Warning: an unrelated matter\n')
     h.started[0].child.emit('close', 1, null)
+    await vi.runAllTimersAsync()
     expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 1. It said: Failed to authenticate: the session expired' })
+  })
+
+  it('says to sign in, not the failure, where a run fails and Claude Code is then found signed out', async () => {
+    let answer = { signedIn: true }
+    const h = harness({ signedIn: () => answer })
+    await h.runner.start()
+    answer = { signedIn: false }
+    vi.setSystemTime(new Date('2026-12-06T18:01:00Z'))
+    h.started[0].child.stdout.emit('data', 'Failed to authenticate: the session expired\n')
+    h.started[0].child.emit('close', 1, null)
+    expect(h.runner.running()).toBe(true) // until the question is answered
+    await vi.runAllTimersAsync()
+    expect(h.runner.state()).toEqual({ state: 'signedOut', at: '2026-12-06T18:01:00.000Z' })
+    expect(h.runner.running()).toBe(false)
+    expect(h.asked).toHaveLength(2)
+  })
+
+  it('keeps the failure where the second question cannot be answered', async () => {
+    let fail = false
+    const h = harness({ signedIn: () => { if (fail) throw new Error('broken'); return { signedIn: true } } })
+    await h.runner.start()
+    fail = true
+    h.started[0].child.emit('close', 3, null)
+    await vi.runAllTimersAsync()
+    expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 3.' })
+  })
+
+  it('starts no run once Luxprax is quitting, though the questions before it were under way', async () => {
+    let release
+    const h = harness({ signedIn: () => new Promise((resolve) => (release = () => resolve({ signedIn: true }))) })
+    const starting = h.runner.start()
+    await vi.waitFor(() => expect(h.asked).toHaveLength(1))
+    await h.runner.stop('quit')
+    release()
+    await starting
+    expect(h.started).toHaveLength(0)
+    expect(h.runner.running()).toBe(false)
   })
 
   it('stops the run and whatever it started at its limit, and says so', async () => {

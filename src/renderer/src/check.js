@@ -19,7 +19,7 @@ export const RUN_TITLE = 'Run the check now'
 
 /** What is said beside the control where Claude Code is not signed in, and its tooltip. */
 export const SIGNED_OUT_SAID = 'Claude Code is not signed in. Run: claude auth login'
-export const SIGNED_OUT_TITLE = 'Claude Code is not signed in, so the check was not started. Run claude auth login in a terminal, then press Run the check now again.'
+export const SIGNED_OUT_TITLE = 'Claude Code is not signed in, so the check could not run. Run claude auth login in a terminal, then press Run the check now again.'
 
 /** An ISO time as the local 'HH:MM'. */
 export function clock(iso) {

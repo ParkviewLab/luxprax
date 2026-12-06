@@ -48,7 +48,7 @@ describe('the control "Run the check now"', () => {
   it('where Claude Code is not signed in, says how to sign in, gives the longer sentence on pointing, and can be pressed again', () => {
     expect(checkControl({ state: 'signedOut', at: at(18, 0) })).toEqual({ disabled: false, running: false, title: RUN_TITLE, said: SIGNED_OUT_SAID, saidTitle: SIGNED_OUT_TITLE })
     expect(SIGNED_OUT_SAID).toBe('Claude Code is not signed in. Run: claude auth login')
-    expect(SIGNED_OUT_TITLE).toBe('Claude Code is not signed in, so the check was not started. Run claude auth login in a terminal, then press Run the check now again.')
+    expect(SIGNED_OUT_TITLE).toBe('Claude Code is not signed in, so the check could not run. Run claude auth login in a terminal, then press Run the check now again.')
     expect(checkControl({ state: 'running', since: at(18, 4) }).saidTitle).toBe('Check running since 18:04')
   })
 
