@@ -49,6 +49,7 @@ import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
 import { setDueById } from './dueing.js'
 import { createDashboardOpener, handleDashboard } from './dashboardWindow.js'
 import { registerSpotlight } from './spotlightIpc.js'
+import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
 
@@ -108,6 +109,7 @@ function startReading() {
   ipcMain.handle('reading:openAtStart', () => openAtStart)
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
   ipcMain.handle('matter:due', (_event, category, id, shown, due) => setDueById(readings, String(category), String(id), String(shown), due))
+  handleVersion({ ipcMain, version: () => app.getVersion() })
   handleDashboard({ ipcMain, address: () => settings?.dashboardAddress, show: (url) => dashboard.show(url) })
   handleSettings({ ipcMain, nativeTheme, store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
   registerSpotlight({
