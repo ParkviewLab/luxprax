@@ -25,7 +25,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --ink: #10181b; /* lettering, rules, outlines, a row's due block */
   --slate: #2b3a41; /* the name block and project label blocks */
   --mid: #33474d; /* facts beneath a matter's title */
-  --muted: #5d7479; /* small labels, dashes, notes */
+  /* small labels, dashes, notes; #5d7479 until 5 December 2026, darkened to
+     reach a contrast of 4.5 to 1 on the ground and on the opened band */
+  --muted: #4a5d62;
   --paper: #f4fbfb; /* lettering on a dark block */
   --opened: #dcebec; /* the band behind the opened row */
   --due: #f1b935; /* the total due's block, lettered in ink */
