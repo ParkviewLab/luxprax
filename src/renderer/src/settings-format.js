@@ -48,6 +48,22 @@ export const PREFERENCES = [
   { key: 'stayAbove', label: 'Stay above other windows', kind: 'switch' },
   { key: 'weeklyCheckModel', label: "The weekly check's model", kind: 'model' },
   { key: 'weeklyCheckLimitMinutes', label: 'Limit for a run started by the button', kind: 'minutes' },
+  {
+    key: 'appearance',
+    label: 'Appearance',
+    kind: 'switch',
+    cells: [
+      ['Light', 'light'],
+      ['Dark', 'dark'],
+      ['System', 'system'],
+    ],
+  },
+]
+
+/** A switch's cells, as [text, value], where an entry does not give its own: "Off" and "On". */
+export const OFF_ON = [
+  ['Off', false],
+  ['On', true],
 ]
 
 /**

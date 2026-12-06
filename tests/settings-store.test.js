@@ -41,6 +41,7 @@ describe('the settings, changed from the window', () => {
       stayAbove: true,
       weeklyCheckModel: 'opus',
       weeklyCheckLimitMinutes: 30,
+      appearance: 'dark',
     }
     const store = createSettingsStore(file, defaults())
     for (const [key, value] of Object.entries(changes)) store.set(key, value)
@@ -58,6 +59,17 @@ describe('the settings, changed from the window', () => {
     expect(defaults()).not.toHaveProperty('plansFolder')
     expect(MACHINE.map((m) => m.key)).not.toContain('plansFolder')
     expect(READ_SETTINGS.has('plansFolder')).toBe(false)
+  })
+
+  it('follows the system’s appearance where the file holds none, and takes light, dark or system and nothing else', () => {
+    mkdirSync(join(dir, 'userData'))
+    writeFileSync(file, JSON.stringify({ stayAbove: true }))
+    const store = createSettingsStore(file, defaults())
+    expect(defaults().appearance).toBe('system')
+    expect(store.get().appearance).toBe('system')
+    for (const appearance of ['light', 'dark', 'system']) expect(store.set('appearance', appearance).appearance).toBe(appearance)
+    for (const bad of ['Dark', 'auto', '', null, true]) expect(() => store.set('appearance', bad)).toThrow('This setting takes light, dark, system.')
+    expect(JSON.parse(readFileSync(file, 'utf-8'))).toEqual({ stayAbove: true, appearance: 'system' })
   })
 
   it('writes only what was changed, so that an unchanged setting follows its first value', () => {

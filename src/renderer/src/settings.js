@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The settings view (design sections 3 and 4; display-settings-draft-1): in
-// the one window, in place of the two columns, beneath the same bar. The nine
+// the one window, in place of the two columns, beneath the same bar. The ten
 // settings in two groups, "This machine" and "Preferences"; a switch is a
-// pair of cells, the one in force filled. A change takes effect when it is
-// made, and there is no control to save: the main process checks it, writes
-// it and applies it, and the view is drawn again from what it answers.
+// row of cells, "Off" and "On" or a setting's own, the one in force filled.
+// A change takes effect when it is made, and there is no control to save: the
+// main process checks it, writes it and applies it, and the view is drawn
+// again from what it answers.
 
 import './settings.css'
 import { MAX_LIMIT_MINUTES, MODELS } from '../../main/settings-choices.js'
-import { MACHINE, PREFERENCES, accountsText, fromHome, parseAccounts, parseMinutes } from './settings-format.js'
+import { MACHINE, OFF_ON, PREFERENCES, accountsText, fromHome, parseAccounts, parseMinutes } from './settings-format.js'
 
 function el(tag, className, text) {
   const node = document.createElement(tag)
@@ -114,13 +115,10 @@ export function createSettingsView({ api, container, home, onChange = () => {} }
     const line = el('div', 'preference')
     line.append(el('span', 'display preference-label', s.label))
     if (s.kind === 'switch') {
-      const pair = el('span', 'switch')
+      const pair = el('span', s.cells ? 'switch wide' : 'switch')
       pair.setAttribute('role', 'group')
       pair.setAttribute('aria-label', s.label)
-      for (const [text, on] of [
-        ['Off', false],
-        ['On', true],
-      ]) {
+      for (const [text, on] of s.cells ?? OFF_ON) {
         const cell = button(`cell display${value === on ? ' in-force' : ''}`, text, () => value !== on && change(s.key, on))
         cell.setAttribute('aria-pressed', String(value === on))
         pair.append(cell)

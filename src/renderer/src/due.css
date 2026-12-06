@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   padding: 0 6px;
   border: var(--outline) solid var(--ink);
   border-radius: 0;
-  background: var(--paper);
+  background: var(--field);
   color: var(--ink);
   font-family: var(--face-text);
   font-size: var(--size-fact);

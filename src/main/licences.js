@@ -6,7 +6,7 @@
 // handbook's electron-tooling.md, "License notices + in-app viewer"). Their
 // pages are built in licencePages.js; nothing here reaches the network.
 
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, nativeTheme, shell } from 'electron'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
@@ -14,8 +14,7 @@ import themeCss from '../renderer/src/theme.css?raw'
 import michroma from '../renderer/src/fonts/michroma-latin.woff2?asset'
 import pkg from '../../package.json'
 import { aboutPage, licencesPage } from './licencePages.js'
-
-const GROUND = '#bdd5d6' // --ground in theme.css
+import { ground } from './theme-values.js'
 
 function fontBase64() {
   try {
@@ -54,7 +53,7 @@ function openPage(current, options, html) {
   const win = new BrowserWindow({
     ...options,
     useContentSize: true,
-    backgroundColor: GROUND,
+    backgroundColor: ground(themeCss, nativeTheme.shouldUseDarkColors),
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
   auxiliary.add(win)

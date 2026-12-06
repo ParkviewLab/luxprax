@@ -21,6 +21,10 @@ describe('rootValues', () => {
     expect(root).toContain('--face-display:')
   })
 
+  it('carries the dark theme, so that the pages follow the appearance', () => {
+    expect(rootValues(themeCss)).toMatch(/@media\s*\(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{[^}]*--ground:/)
+  })
+
   it('refuses a stylesheet without them', () => {
     expect(() => rootValues('body{}')).toThrow()
   })
