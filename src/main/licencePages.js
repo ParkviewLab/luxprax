@@ -61,11 +61,13 @@ ${CLOSE_ON_ESCAPE}`
 
 // The components named above the full list: the npm packages by their entry
 // in oss-licenses.json, Electron (a development dependency, so absent from
-// the production list) and Michroma (a font file, in no npm list) as given.
+// the production list), Michroma (a font file, in no npm list) and the two
+// Tabler Icons outlines of the bar (held in the page, in no npm list) as given.
 export const HIGHLIGHTS = [
   { pkg: 'electron', label: 'Electron', role: 'Desktop runtime (Chromium and Node.js)', note: 'MIT · bundles Chromium and Node.js', repo: 'https://github.com/electron/electron' },
   { pkg: 'yaml', label: 'yaml', role: 'Frontmatter of notes' },
   { label: 'Michroma', role: 'The display typeface', note: 'OFL-1.1 · © 2011 The Michroma Project Authors', file: 'LICENSES/OFL-1.1.txt', repo: 'https://github.com/googlefonts/Michroma-font' },
+  { label: 'Tabler Icons', role: 'Outlines of two icons in the bar', note: 'MIT · © 2020-2024 Paweł Kuna', file: 'LICENSES/MIT.txt', repo: 'https://github.com/tabler/tabler-icons' },
 ]
 
 /**
