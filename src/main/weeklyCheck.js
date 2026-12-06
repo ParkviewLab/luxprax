@@ -171,8 +171,8 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * PROVISIONAL until the trial that design section 7 calls for, which is made
  * with the owner watching: the names below are those of `claude --help`
  * (Claude Code 2.1.330), but the forms of the permission rules within
- * `--settings` (the Bash rules' patterns, the absolute path of the Write and
- * Edit rules) are not given there and are to be confirmed by that trial.
+ * `--settings` (the Bash rules' patterns, the absolute path of the Edit
+ * rule) are not given there and are to be confirmed by that trial.
  *
  * - `-p`: non-interactive print mode; the prompt is given on standard input,
  *   never as an argument, since several options below take lists and would
@@ -184,9 +184,12 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * - `--strict-mcp-config` with `--mcp-config`: Luxprax's own server, already
  *   answering whilst Luxprax runs, and no other server.
  * - `--settings`: the permissions. Allowed: reading anywhere; gh and git for
- *   reading; the server's three reading tools; the Write and Edit tools only
- *   within the Library's `Luxprax/Weekly checks/`. Denied: the server's
- *   `spotlight`. Not yet closed: `git diff`, `git log` and `git show` take
+ *   reading; the server's three reading tools; the file-editing tools only
+ *   within the Library's `Luxprax/Weekly checks/`, by an Edit rule, which
+ *   covers the Write tool as well (the first trial found a Write rule
+ *   ignored: Claude Code matches only Edit rules in its file permission
+ *   checks). Denied: the server's `spotlight`. Hooks are turned off
+ *   (`disableAllHooks`). Not yet closed: `git diff`, `git log` and `git show` take
  *   `--output=<file>`, which writes a file, and whether the Bash rules admit
  *   a shell redirection is not known; both are for the trial.
  *
@@ -202,12 +205,16 @@ export function claudeArguments({ model, library, port = AGENT_PORT, host = AGEN
     'Grep',
     ...READ_COMMANDS.flatMap((c) => [`Bash(${c})`, `Bash(${c} *)`]),
     ...SERVER_READING_TOOLS.map((t) => `mcp__luxprax__${t}`),
-    `Write(${reports})`,
+    // Covers every file-editing tool, Write among them; a Write(path) rule is ignored.
     `Edit(${reports})`,
   ]
   const deny = ['mcp__luxprax__spotlight']
   const servers = { mcpServers: { luxprax: { type: 'http', url: `http://${host}:${port}/mcp` } } }
-  const settings = { permissions: { allow, deny, defaultMode: 'dontAsk' } }
+  // Hooks off (managed-policy hooks excepted): in the first trial a hook of
+  // one of the owner's plugins, started at the end of the run's turn, kept
+  // Claude Code alive after its report was written, so that the run would
+  // have ended only at its limit.
+  const settings = { permissions: { allow, deny, defaultMode: 'dontAsk' }, disableAllHooks: true }
   return [
     '-p',
     '--model', model,
@@ -338,7 +345,9 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
       if (stopping === 'limit') return finish({ state: 'limit', since, at, limitMinutes: minutes })
       if (stopping === 'quit') return finish({ state: 'failed', since, at, reason: 'Luxprax was quitting, and stopped it.' })
       if (code === 0) return finish({ state: 'finished', since, at })
-      const said = lastLine(err) ?? lastLine(out)
+      // Standard output first: Claude Code writes its failure there, and an
+      // unrelated warning may be the last line of standard error.
+      const said = lastLine(out) ?? lastLine(err)
       const how = signal ? `It was ended by the signal ${signal}.` : `Claude Code ended with code ${code}.`
       return finish({ state: 'failed', since, at, reason: said ? `${how} It said: ${said}` : how })
     })

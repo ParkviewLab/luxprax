@@ -69,10 +69,14 @@ describe('the options given to Claude Code', () => {
     expect(deny).toContain('mcp__luxprax__spotlight')
   })
 
-  it('gives no rule for writing a file outside the reports\' folder', () => {
+  it('gives no rule for writing a file outside the reports\' folder, and gives it by an Edit rule, which covers Write', () => {
     const writing = allow.filter((r) => /^(Write|Edit|MultiEdit|NotebookEdit)\b/.test(r))
-    expect(writing.length).toBeGreaterThan(0)
-    for (const rule of writing) expect(rule).toMatch(new RegExp(`^(Write|Edit)\\(/${REPORTS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/\\*\\*\\)$`))
+    expect(writing).toEqual([`Edit(/${REPORTS}/**)`])
+    expect(allow.some((r) => r.startsWith('Write'))).toBe(false)
+  })
+
+  it('turns hooks off, so that no hook keeps the run alive after its report', () => {
+    expect(settings.disableAllHooks).toBe(true)
   })
 
   it('permits reading without restriction, and gh and git for reading only', () => {
@@ -236,6 +240,15 @@ describe('the run started by the button', () => {
     h.started[0].child.stderr.emit('data', 'something\nError: not logged in\n')
     h.started[0].child.emit('close', 1, null)
     expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 1. It said: Error: not logged in' })
+  })
+
+  it('takes the reason from standard output before standard error', async () => {
+    const h = harness()
+    await h.runner.start()
+    h.started[0].child.stdout.emit('data', 'Failed to authenticate: the session expired\n')
+    h.started[0].child.stderr.emit('data', 'Warning: an unrelated matter\n')
+    h.started[0].child.emit('close', 1, null)
+    expect(h.runner.state()).toMatchObject({ state: 'failed', reason: 'Claude Code ended with code 1. It said: Failed to authenticate: the session expired' })
   })
 
   it('stops the run and whatever it started at its limit, and says so', async () => {
