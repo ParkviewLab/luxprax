@@ -111,7 +111,7 @@ The arrangement of the window at rest was approved by the owner on 29 November 2
 One window in landscape, about twice as wide as it is tall, meant to be left open.
 
 ```
-Luxprax                                      last report 24 Nov  [radar] [mark] [gear]
+Luxprax 0.5.0                                last report 24 Nov  [radar] [mark] [gear]
 ---------------------------------------------------------------------------------------
 Everything                        3 due | Spotlighted                                4
                       due  outstanding  |   garnet-scoping
@@ -128,7 +128,7 @@ Merges not yet released -            6  |
 
 The figures and entries in the sketch are illustrations, not counts.
 
-- **One bar across the top:** the name at the left, followed by the application's version, the plain number ("Luxprax 0.4.0"), on the name's baseline at a slightly smaller size (added 5 December 2026); at the right the date of the last report, which opens that report, the control "Run the check now", the control "Dashboard" (added 5 December 2026), and the settings (the report's date and the control from 0.6.0; see section 7).
+- **One bar across the top:** the name at the left, followed by the application's version, the plain number ("Luxprax 0.5.0"), on the name's baseline, in its colour and face, at 0.8 of its size, the name's block widening only as far as the number requires (added 5 December 2026); at the right the date of the last report, which opens that report, the control "Run the check now", the control "Dashboard" (added 5 December 2026), and the settings (the report's date and the control from 0.6.0; see section 7).
 - **Two columns beneath it,** each with a heading that carries its figure on the same line: "Everything" with the total due, and "Spotlighted" with its count.
 - **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current"; altered 5 December 2026: the first is no more, the plans folder not being read) sits beside the row's name on the same line.
 - **Spotlighted** holds the list, grouped by project in alphabetical order with the entries that have no project last, and scrolls by itself when it is longer than its space. Each entry has a control to remove it, which moves it to the dated record (requirement 15); nothing but that control removes one.
@@ -223,7 +223,7 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 
 **The glint, settled 4 December 2026.** The pupil carries a small round glint at its upper right, as the application's icon does ([`display-menu-bar-glint-draft-1`](images/display-menu-bar-glint-draft-1.png)): near-white (`#F4FBFB`) whilst the eye sits in the yellow block; with nothing due, a hole through which the bar shows, since the eye is then drawn in the bar's own colour. Relative to the pupil it is a little larger than the icon's, so that it can be seen at real size, where it is one or two pixels. The owner: "Yes, record it".
 
-**Covered elsewhere.** Selecting a matter opens it in its right place, as section 8 gives it. "Run the check now" shows that the check is running and cannot be pressed again until the run has finished or reached its limit of time (section 7).
+**Covered elsewhere.** Selecting a matter opens it in its right place, as section 8 gives it. "Run the check now" is shown disabled until 0.6.0; from then it shows that the check is running and cannot be pressed again until the run has finished or reached its limit of time (section 7).
 
 ## 5. The Spotlighted note
 
@@ -265,7 +265,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 
 - **What an agent cannot do through it:** remove a Spotlighted entry, set or move a due date, or start the weekly check. There is no tool for any of these, and none that changes a matter in any way: no answer, no status, no date (decisions, 5 December 2026).
 - **Every answer is read at the moment of asking,** by the same readers the window uses (section 2), so the server and the window cannot disagree.
-- **The server's instructions to an agent** say three things: that what it reads may have changed the moment after and is to be read again before being relied on; that a waiting matter is a question for the owner and is not to be acted on silently; and that an entry is spotlighted because it bears on the work in hand, with the reason given, not to draw attention to the agent's own work.
+- **The server's instructions to an agent** say what Luxprax lists (the nine kinds of matter and the Spotlighted list), and three things more: that what it reads may have changed the moment after and is to be read again before being relied on; that a waiting matter is a question for the owner and is not to be acted on silently; and that an entry is spotlighted because it bears on the work in hand, with the reason given, not to draw attention to the agent's own work.
 - **`spotlight` refuses** a link that names no outstanding matter, and an entry already in the list, saying which.
 
 **Ground.** The form follows the two applications that already serve agents on the owner's machines, so nothing new is asked of a workstation's set-up. Four tools are what requirement 12 names: reading the lists, reading the spotlight, and adding to it. Whatever a tool does not offer cannot be done by mistake, which is how "only a person removes" is kept without relying on an agent's obedience.
@@ -285,7 +285,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 
 ## 7. The weekly check
 
-Not built in 0.5.0, and planned for 0.6.0: no task is made, the button is shown disabled, the bar shows no report date, and Luxprax writes no `opened` property.
+Not built in 0.5.0, and planned for 0.6.0: no task is made, the button is shown disabled, the bar shows no report date, Luxprax writes no `opened` property, and the two settings of section 3 for the check's model and its limit of time are shown and kept but govern nothing.
 
 Approved by the owner on 29 November 2026, with the day and hour changed: "yes, but not on Monday at 08:30, do it on Friday at 18:00." It gives form to requirements 9 and 11, as requirement 9 was altered on 29 November.
 

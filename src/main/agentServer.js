@@ -28,7 +28,7 @@ import { registerTools } from './agentTools.js'
 export const AGENT_PORT = 35870
 export const AGENT_HOST = '127.0.0.1'
 
-/** The three things design section 6 has the server say to an agent. */
+/** What design section 6 has the server say to an agent: what Luxprax lists, and three things more. */
 export const INSTRUCTIONS = [
   'Luxprax lists the owner\'s waiting matters, in the Library and in the repositories of the accounts its settings name (ParkviewLab\'s and the owner\'s own): tangents, in-flight ideas, near-term plans, proposals and ideas, runbooks\' open items, pull requests, reports of scheduled runs, issues and merges not yet released; and a shared list, Spotlighted, of matters that bear on the work in hand.',
   'What these tools give is read afresh at the moment of asking, and may have changed the moment after: read it again before relying on it.',
