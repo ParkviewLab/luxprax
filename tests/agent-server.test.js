@@ -25,7 +25,7 @@ const fixtureNote = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md',
 const home = '/home/someone'
 const today = '2026-12-05'
 
-let library, note, server, client, reads, spotlightedCalls, result
+let library, note, server, client, reads, spotlightedCalls, result, latest
 
 /** The invented matters, under the temporary Library. */
 function matters() {
@@ -110,7 +110,8 @@ async function startServer(o = {}) {
     port: 0,
     log: o.log ?? (() => {}),
     tools: {
-      read: async () => (reads++, result),
+      read: async () => (reads++, (latest = result)),
+      latest: () => latest,
       settings: () => ({ library }),
       home,
       today: () => today,
@@ -280,6 +281,24 @@ describe('list_waiting', () => {
     expect(later.matters.map((m) => m.what)).toEqual(['An undated tangent', 'A later tangent'])
     const beyond = (await call('list_waiting', { category: 'tangents', offset: 4 })).body.categories[0]
     expect(beyond).toMatchObject({ count: 4, offset: 4, next_offset: null, matters: [] })
+  })
+
+  it('reads afresh for a first page, and gives a later page from that same reading', async () => {
+    latest = null
+    reads = 0
+    await call('list_waiting', { category: 'tangents' })
+    expect(reads).toBe(1)
+    const first = result
+    result = makeReading({ unread: ['tangents'] }) // what a fresh reading would now give
+    const later = (await call('list_waiting', { category: 'tangents', offset: 2 })).body.categories[0]
+    expect(reads).toBe(1)
+    expect(later).toMatchObject({ count: 4, offset: 2 })
+    result = first
+    await call('list_waiting', { category: 'tangents', offset: 0 })
+    expect(reads).toBe(2)
+    latest = null // no reading yet: a later page begins one
+    await call('list_waiting', { category: 'tangents', offset: 2 })
+    expect(reads).toBe(3)
   })
 
   it('gives every category offset 0 and next_offset null when no category is named', async () => {

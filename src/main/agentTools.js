@@ -28,6 +28,7 @@ import { rowNotes, openedMatters, stateText, projectFor, words } from '../render
  * What the tools use from the application.
  * @typedef {Object} ToolDeps
  * @property {() => Promise<{rows: Object[], totalDue: number}|null>} read  a reading begun now, never one already running
+ * @property {() => ({rows: Object[], totalDue: number}|null)} [latest]  the last reading made, for a later page of list_waiting
  * @property {() => {library: string}} settings   the settings in force
  * @property {string} home
  * @property {() => string} today                 'YYYY-MM-DD', local
@@ -289,7 +290,13 @@ export const TOOL_NAMES = ['counts', 'list_waiting', 'list_spotlighted', 'spotli
  */
 export function registerTools(server, deps) {
   const now = deps.now ?? Date.now
-  const listWaiting = withReading(deps, (result, args, ctx) => json(waitingOf(result, args, { today: deps.today(), ctx })))
+  const waiting = (result, args, ctx) => json(waitingOf(result, args, { today: deps.today(), ctx }))
+  const listWaiting = withReading(deps, waiting)
+  // A later page (offset above 0) is given from the last reading made, which
+  // is the one its first page began, so that the positions hold from page to
+  // page and the nine places are not read again for each page; where there is
+  // no reading yet, one is begun.
+  const listWaitingOn = withReading({ ...deps, read: async () => deps.latest?.() ?? (await deps.read()) }, waiting)
 
   server.registerTool(
     'counts',
@@ -312,7 +319,7 @@ export function registerTools(server, deps) {
       description:
         'The outstanding matters of one category, or of all, in the order the window lists them: for tangents, near-term plans and proposals, those due first (most overdue first) and then the rest (oldest first); for the other kinds, all of them, oldest first. ' +
         'Name one category: its answer comes in pages, each small enough to be read whole. Each category in an answer gives count (all its matters after the filters), offset (the position of the first matter in this answer) and next_offset (the position to ask for next, or null where this answer reaches the end). ' +
-        'To have all of a category, call again with the same category and filters and offset set to next_offset, and go on until next_offset is null. Without a category the answer gives all nine whole, unpaged, and may be too large to be read whole. ' +
+        'To have all of a category, call again with the same category and filters and offset set to next_offset, and go on until next_offset is null; the first page (offset 0) is read afresh, and the later pages are given from that same reading. Without a category the answer gives all nine whole, unpaged, and may be too large to be read whole. ' +
         'Each matter gives what it is; its project; why it waits; its reassessment date (due); for the three kinds that can be due, its state in its own kind\'s terms; the further facts the window shows; ' +
         'where it lives (the absolute path of its file with the line and heading; or, for a proposal or near-term plan, its description note and the book\'s folder; or the address of its pull request, issue, comparison of trunks, or run); and the link that names it, which is what the spotlight tool takes. ' +
         `The categories are ${categoryList}.`,
@@ -326,7 +333,7 @@ export function registerTools(server, deps) {
     },
     async (args, extra) => {
       if (args?.offset !== undefined && !args?.category) return refusal(OFFSET_ALONE)
-      return listWaiting(args, extra)
+      return (args?.offset > 0 ? listWaitingOn : listWaiting)(args, extra)
     },
   )
 

@@ -139,6 +139,7 @@ function startReading() {
     version: app.getVersion(),
     tools: {
       read: () => readings.readAgain(),
+      latest: () => readings.latest(),
       settings: () => settings,
       home: homedir(),
       today: () => localDate(new Date()),
