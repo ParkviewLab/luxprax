@@ -54,6 +54,7 @@ const LETTERING = [
   ['--ink', '--opened', 'lettering on the opened band and on a control under the pointer'],
   ['--ink', '--field', 'lettering in a field being typed in'],
   ['--mid', '--ground', "facts beneath a matter's title"],
+  ['--mid', '--opened', 'facts on the opened band, as on the licences page'],
   ['--muted', '--ground', 'small labels, dashes and notes'],
   ['--muted', '--opened', "the opened row's notes and dashes"],
   ['--paper', '--ink', "lettering on an ink block (a row's due, a switch's cell in force, the Settings control pressed), and the glint in the eyes"],
