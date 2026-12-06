@@ -1,0 +1,404 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The weekly check started by the button (design section 7, "By the button";
+// requirement 11). Luxprax starts Claude Code for one run: the prompt is the
+// body of the task file `scheduled-tasks/luxprax-weekly-check/SKILL.md`
+// followed, after a blank line, by two final lines, "Limit: <n> minutes" and
+// "Started by: the button" (a contract with the task file); the model is the
+// settings' model for the check; the working folder is the Library; and the
+// run is stopped at the settings' limit of time. One run at a time. The run's
+// state is held here and told to the window.
+//
+// Kept free of Electron, as reading.js is: the starter of processes, the
+// signals, the timers and the finding of files are given, so that tests start
+// no process.
+//
+// Stopping, at the limit and when Luxprax quits: the run is started as the
+// leader of a process group of its own, so that a signal to the group reaches
+// whatever it started (its shell commands among them); the group is sent
+// SIGTERM, and SIGKILL after GRACE_MS where it has not ended; where even then
+// no end is reported (a descendant holding the run's output open), the run
+// is taken as ended after a further GRACE_MS, so that quitting never waits
+// for ever.
+
+import { delimiter, dirname, join } from 'node:path'
+import { parseNote } from './readers/frontmatter.js'
+import { AGENT_HOST, AGENT_PORT } from './agentServer.js'
+import { MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
+
+/** The scheduled task's name, and the folder of its file. */
+export const TASK = 'luxprax-weekly-check'
+
+/** The final line of the prompt of a run started by the button (a contract with the task file). */
+export const STARTED_BY_BUTTON = 'Started by: the button'
+
+/** How long a run is given to end after SIGTERM before it is ended by SIGKILL. */
+export const GRACE_MS = 5000
+
+/** The reports' folder within the Library (design section 7). */
+export const reportsFolder = (library) => join(library, 'Luxprax', 'Weekly checks')
+
+/**
+ * The task file, in a development build (the repository's root, which is the
+ * application's path) and in the packaged application (its resources, where
+ * electron-builder.yml copies it).
+ * @param {{packaged: boolean, resourcesPath: string, appPath: string}} o
+ */
+export function taskFilePath({ packaged, resourcesPath, appPath }) {
+  return join(packaged ? resourcesPath : appPath, 'scheduled-tasks', TASK, 'SKILL.md')
+}
+
+/**
+ * The prompt of a run started by the button: the task file's body, its head
+ * left out, followed after one blank line by two final lines: the limit in
+ * force, by which the run knows when to stop examining and write its report,
+ * and that the button started it, which stays the very last line.
+ * @param {string} text  the task file
+ * @param {number} limitMinutes  the settings' limit, whole minutes
+ * @returns {string}
+ */
+export function promptFrom(text, limitMinutes) {
+  const body = parseNote(String(text)).body.trim()
+  if (!body.trim()) throw new Error('The task file has no prompt in its body.')
+  return `${body}\n\nLimit: ${limitMinutes} minutes\n${STARTED_BY_BUTTON}\n`
+}
+
+/**
+ * Where Claude Code is looked for. An application started from the Finder or
+ * a desktop launcher does not have the shell's PATH, so the folders of PATH
+ * come first (a development build started from a shell has them) and then
+ * the places Claude Code's installers use on macOS and Ubuntu: the native
+ * installer's ~/.local/bin, the older local install in ~/.claude/local,
+ * Homebrew's folders, and npm's global folders.
+ * @param {{env: Object, home: string}} o
+ * @returns {string[]}
+ */
+export function claudeCandidates({ env, home }) {
+  const fromPath = String(env?.PATH ?? '')
+    .split(delimiter)
+    .filter(Boolean)
+    .map((dir) => join(dir, 'claude'))
+  const known = [
+    join(home, '.local', 'bin', 'claude'),
+    join(home, '.claude', 'local', 'claude'),
+    '/opt/homebrew/bin/claude',
+    '/usr/local/bin/claude',
+    join(home, '.npm-global', 'bin', 'claude'),
+    '/usr/bin/claude',
+  ]
+  return [...new Set([...fromPath, ...known])]
+}
+
+/**
+ * The claude executable: the first candidate that is an executable file, or
+ * null where there is none.
+ * @param {{env: Object, home: string, isExecutable: (path: string) => Promise<boolean>}} o
+ * @returns {Promise<string|null>}
+ */
+export async function findClaude({ env, home, isExecutable }) {
+  for (const path of claudeCandidates({ env, home })) if (await isExecutable(path)) return path
+  return null
+}
+
+/** What a person is told where Claude Code is not found. */
+export function notFoundReason({ home }) {
+  const places = claudeCandidates({ env: {}, home }).map((p) => dirname(p))
+  return `Claude Code was not found. Luxprax looked in the folders of PATH and in ${places.join(', ')}. Install Claude Code, or link its claude command into ~/.local/bin, and press the button again.`
+}
+
+/**
+ * The environment of the run: Luxprax's own, with the folders where claude,
+ * gh and git are commonly installed added to PATH, so that the run's shell
+ * commands find them though Luxprax was started from the Finder.
+ */
+export function runEnvironment({ env, home, claude }) {
+  const dirs = [
+    dirname(claude),
+    ...String(env?.PATH ?? '').split(delimiter).filter(Boolean),
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    join(home, '.local', 'bin'),
+    '/usr/bin',
+    '/bin',
+  ]
+  const out = { ...env, PATH: [...new Set(dirs)].join(delimiter) }
+  // A Luxprax started from within a Claude Code session would otherwise pass
+  // on the marker by which Claude Code takes itself to be nested.
+  delete out.CLAUDECODE
+  return out
+}
+
+/** The commands a run may use through Bash: gh and git, for reading only. */
+export const READ_COMMANDS = [
+  'git log',
+  'git show',
+  'git status',
+  'git diff',
+  'git rev-parse',
+  'git ls-files',
+  'git ls-remote',
+  'git merge-base',
+  'git describe',
+  'git blame',
+  'git for-each-ref',
+  'git worktree list',
+  'gh pr view',
+  'gh pr list',
+  'gh pr diff',
+  'gh pr checks',
+  'gh issue view',
+  'gh issue list',
+  'gh repo view',
+  'gh repo list',
+  'gh release view',
+  'gh release list',
+  'gh run view',
+  'gh run list',
+  'gh search',
+]
+
+/** The reading tools of Luxprax's server; its fourth, `spotlight`, is never permitted. */
+export const SERVER_READING_TOOLS = ['counts', 'list_waiting', 'list_spotlighted']
+
+/** The built-in tools the run is given at all. */
+export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
+
+/**
+ * Every option given to Claude Code for a run started by the button, and so
+ * everything that governs what the run may read, write and call, in one place.
+ *
+ * PROVISIONAL until the trial that design section 7 calls for, which is made
+ * with the owner watching: the names below are those of `claude --help`
+ * (Claude Code 2.1.330), but the forms of the permission rules within
+ * `--settings` (the Bash rules' patterns, the absolute path of the Write and
+ * Edit rules) are not given there and are to be confirmed by that trial.
+ *
+ * - `-p`: non-interactive print mode; the prompt is given on standard input,
+ *   never as an argument, since several options below take lists and would
+ *   take a prompt after them for one more item.
+ * - `--model`: the settings' model for the check.
+ * - `--permission-mode dontAsk` and `--permission-prompts none`: nothing asks
+ *   a question and waits; what is not permitted below is refused.
+ * - `--tools`: the built-in tools the run has at all (no agents, no web).
+ * - `--strict-mcp-config` with `--mcp-config`: Luxprax's own server, already
+ *   answering whilst Luxprax runs, and no other server.
+ * - `--settings`: the permissions. Allowed: reading anywhere; gh and git for
+ *   reading; the server's three reading tools; the Write and Edit tools only
+ *   within the Library's `Luxprax/Weekly checks/`. Denied: the server's
+ *   `spotlight`. Not yet closed: `git diff`, `git log` and `git show` take
+ *   `--output=<file>`, which writes a file, and whether the Bash rules admit
+ *   a shell redirection is not known; both are for the trial.
+ *
+ * @param {{model: string, library: string, port?: number, host?: string}} o
+ * @returns {string[]}
+ */
+export function claudeArguments({ model, library, port = AGENT_PORT, host = AGENT_HOST }) {
+  // An absolute path in a permission rule begins with two slashes.
+  const reports = `/${reportsFolder(library)}/**`
+  const allow = [
+    'Read',
+    'Glob',
+    'Grep',
+    ...READ_COMMANDS.flatMap((c) => [`Bash(${c})`, `Bash(${c} *)`]),
+    ...SERVER_READING_TOOLS.map((t) => `mcp__luxprax__${t}`),
+    `Write(${reports})`,
+    `Edit(${reports})`,
+  ]
+  const deny = ['mcp__luxprax__spotlight']
+  const servers = { mcpServers: { luxprax: { type: 'http', url: `http://${host}:${port}/mcp` } } }
+  const settings = { permissions: { allow, deny, defaultMode: 'dontAsk' } }
+  return [
+    '-p',
+    '--model', model,
+    '--permission-mode', 'dontAsk',
+    '--permission-prompts', 'none',
+    '--tools', BUILT_IN_TOOLS.join(','),
+    '--strict-mcp-config',
+    '--mcp-config', JSON.stringify(servers),
+    '--settings', JSON.stringify(settings),
+  ]
+}
+
+/** The last characters of a run's output kept, for saying why it failed. */
+const TAIL = 4000
+
+/** The last line of text that says something, or null. */
+function lastLine(text) {
+  const lines = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+  return lines.length ? lines[lines.length - 1] : null
+}
+
+/**
+ * The run started by the button, one at a time.
+ *
+ * States, each with `state` and the times as ISO text:
+ *   { state: 'idle' }                                  not running, none run yet
+ *   { state: 'running', since, limitMinutes }
+ *   { state: 'finished', since, at }
+ *   { state: 'limit', since, at, limitMinutes }       stopped at its limit of time
+ *   { state: 'unstartable', at, reason }               could not be started
+ *   { state: 'failed', since, at, reason }             ended with a failure
+ *
+ * @param {Object} o
+ * @param {() => Object} o.settings              the settings in force
+ * @param {(cmd: string, args: string[], options: Object) => Object} o.spawn   node's spawn, or a fake
+ * @param {(pid: number, signal: string) => void} o.killGroup   sends a signal to the run's process group
+ * @param {() => Promise<string|null>} o.findClaude
+ * @param {() => Promise<string>} o.readTask     the task file's text
+ * @param {(path: string) => Promise<boolean>} o.isFolder
+ * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
+ * @param {string} o.notFound                    what is said where claude is not found
+ * @param {(state: Object) => void} [o.onState]
+ * @param {{setTimeout: Function, clearTimeout: Function}} [o.timers]
+ * @param {() => Date} [o.now]
+ * @param {number} [o.graceMs]
+ */
+export function createCheckRunner({ settings, spawn, killGroup, findClaude, readTask, isFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
+  let state = { state: 'idle' }
+  let busy = false // from the press until the run has ended, the awaits before its start included
+  let child = null
+  let stopping = null // 'limit' or 'quit', once a stop has been asked for
+  let limitTimer = null
+  let ended = null // resolves when the run has ended
+  let finishRun = null // ends the run's state, where no end is reported after SIGKILL
+
+  const iso = () => now().toISOString()
+  function set(next) {
+    state = next
+    onState(state)
+    return state
+  }
+
+  function cannot(reason) {
+    busy = false
+    return set({ state: 'unstartable', at: iso(), reason })
+  }
+
+  async function start() {
+    if (busy) return state
+    busy = true
+    const s = settings() ?? {}
+    const model = s.weeklyCheckModel
+    if (!MODELS.includes(model)) return cannot(`The check's model in the settings, "${model}", is not one of ${MODELS.join(', ')}.`)
+    const minutes = s.weeklyCheckLimitMinutes
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_LIMIT_MINUTES) {
+      return cannot(`The limit in the settings, "${minutes}", is not a whole number of minutes from 1 to ${MAX_LIMIT_MINUTES}.`)
+    }
+    const library = s.library
+    if (!library || !(await isFolder(library))) return cannot(`The Library's folder in the settings was not found: ${library}.`)
+    let prompt
+    try {
+      prompt = promptFrom(await readTask(), minutes)
+    } catch (err) {
+      return cannot(`The check's task file could not be read: ${err?.message ?? err}`)
+    }
+    const claude = await findClaude()
+    if (!claude) return cannot(notFound)
+    let proc
+    try {
+      proc = spawn(claude, claudeArguments({ model, library }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
+    } catch (err) {
+      return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
+    }
+    return run(proc, minutes, prompt)
+  }
+
+  function run(proc, minutes, prompt) {
+    child = proc
+    stopping = null
+    const since = iso()
+    let out = ''
+    let err = ''
+    let started = false
+    let settle
+    ended = new Promise((resolve) => (settle = resolve))
+    const keep = (text, chunk) => (text + chunk).slice(-TAIL)
+    proc.stdout?.on('data', (d) => (out = keep(out, String(d))))
+    proc.stderr?.on('data', (d) => (err = keep(err, String(d))))
+    proc.stdin?.on('error', () => {}) // a run that ends before reading its prompt
+    proc.on('spawn', () => (started = true))
+    const finish = (next) => {
+      if (limitTimer != null) timers.clearTimeout(limitTimer)
+      limitTimer = null
+      child = null
+      busy = false
+      set(next)
+      settle()
+    }
+    proc.on('error', (e) => {
+      if (child !== proc) return
+      if (!started) return finish({ state: 'unstartable', at: iso(), reason: `Claude Code could not be started: ${e?.message ?? e}` })
+      // An error after the start (a failed signal) is followed by 'close'.
+    })
+    finishRun = (next) => child === proc && finish(next)
+    proc.on('close', (code, signal) => {
+      if (child !== proc) return
+      const at = iso()
+      if (stopping === 'limit') return finish({ state: 'limit', since, at, limitMinutes: minutes })
+      if (stopping === 'quit') return finish({ state: 'failed', since, at, reason: 'Luxprax was quitting, and stopped it.' })
+      if (code === 0) return finish({ state: 'finished', since, at })
+      const said = lastLine(err) ?? lastLine(out)
+      const how = signal ? `It was ended by the signal ${signal}.` : `Claude Code ended with code ${code}.`
+      return finish({ state: 'failed', since, at, reason: said ? `${how} It said: ${said}` : how })
+    })
+    proc.stdin?.end(prompt)
+    limitTimer = timers.setTimeout(() => stop('limit'), minutes * 60 * 1000)
+    return set({ state: 'running', since, limitMinutes: minutes })
+  }
+
+  /**
+   * Ends the run and whatever it started: SIGTERM to its group, then SIGKILL
+   * after the grace where it has not ended.
+   * @param {'limit'|'quit'} why
+   * @returns {Promise<void>} resolved when the run has ended
+   */
+  function stop(why) {
+    if (!child) return Promise.resolve()
+    if (stopping) return ended
+    stopping = why
+    const proc = child
+    const signal = (name) => {
+      try {
+        killGroup(proc.pid, name)
+      } catch {
+        // The group has gone already.
+      }
+    }
+    signal('SIGTERM')
+    const since = state.since
+    const minutes = state.limitMinutes
+    let given = null
+    const forced = timers.setTimeout(() => {
+      if (child !== proc) return
+      signal('SIGKILL')
+      given = timers.setTimeout(() => {
+        const at = iso()
+        finishRun(why === 'limit' ? { state: 'limit', since, at, limitMinutes: minutes } : { state: 'failed', since, at, reason: 'Luxprax was quitting, and stopped it.' })
+      }, graceMs)
+    }, graceMs)
+    return ended.then(() => {
+      timers.clearTimeout(forced)
+      if (given != null) timers.clearTimeout(given)
+    })
+  }
+
+  return {
+    /** Starts a run, unless one is running; resolves the state after it. */
+    start,
+    stop,
+    /** The state, as the window is told it. */
+    state: () => state,
+    /** Whether a run is in progress or being started. */
+    running: () => busy,
+  }
+}
+
+/**
+ * The window's way to the run: its state, and starting it.
+ * @param {{ipcMain: Object, runner: ReturnType<typeof createCheckRunner>}} o
+ */
+export function handleCheck({ ipcMain, runner }) {
+  ipcMain.handle('check:get', () => runner.state())
+  ipcMain.handle('check:run', () => runner.start())
+}

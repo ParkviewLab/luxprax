@@ -1,0 +1,65 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { checkControl, clock, lastReportCell, RUN_TITLE } from '../src/renderer/src/check.js'
+
+const read = (file) => readFileSync(join(__dirname, '..', file), 'utf-8')
+const at = (h, m) => new Date(2026, 11, 6, h, m).toISOString()
+
+describe('the control "Run the check now"', () => {
+  it('can be pressed when no run is in progress, and says nothing', () => {
+    expect(checkControl({ state: 'idle' })).toEqual({ disabled: false, running: false, title: RUN_TITLE, said: '' })
+    expect(checkControl(null)).toEqual({ disabled: false, running: false, title: RUN_TITLE, said: '' })
+    expect(RUN_TITLE).toBe('Run the check now')
+  })
+
+  it('whilst running is pressed and disabled, and says since when', () => {
+    const c = checkControl({ state: 'running', since: at(18, 4), limitMinutes: 20 })
+    expect(c).toMatchObject({ disabled: true, running: true, said: 'Check running since 18:04' })
+    expect(c.title).toMatch(/running, since 18:04/)
+  })
+
+  it('says how each run ended, and can be pressed again', () => {
+    const ended = [
+      [{ state: 'finished', since: at(18, 0), at: at(18, 12) }, 'The check finished at 18:12'],
+      [{ state: 'limit', since: at(18, 0), at: at(18, 20), limitMinutes: 20 }, 'The check was stopped at its limit of 20 minutes, at 18:20'],
+      [{ state: 'unstartable', at: at(18, 0), reason: 'Claude Code was not found.' }, 'The check could not be started. Claude Code was not found.'],
+      [{ state: 'failed', since: at(18, 0), at: at(18, 1), reason: 'Claude Code ended with code 1.' }, 'The check ended with a failure at 18:01. Claude Code ended with code 1.'],
+    ]
+    for (const [state, said] of ended) expect(checkControl(state)).toEqual({ disabled: false, running: false, title: RUN_TITLE, said })
+  })
+
+  it('gives local hours and minutes', () => {
+    expect(clock(at(9, 5))).toBe('09:05')
+    expect(clock('nonsense')).toBe('')
+  })
+
+  it('is enabled in the page, without the words of a release to come', () => {
+    const html = read('src/renderer/index.html')
+    const control = /<button[^>]*id="check-control"[^>]*>/.exec(html)[0]
+    expect(control).not.toContain('aria-disabled')
+    expect(control).toContain('title="Run the check now"')
+    expect(control).toContain('aria-label="Run the check now"')
+    expect(html).not.toContain('0.6.0')
+    expect(html).toContain('class="icon radar"')
+  })
+})
+
+describe('the date of the last report in the bar', () => {
+  it('is the newest report\'s date, which opens it', () => {
+    expect(lastReportCell({ path: '/l/2026-11-27 (2).md', date: '2026-11-27', opened: false })).toEqual({
+      text: 'Last report 27 Nov',
+      title: 'Open the last report, of 27 Nov (not yet opened)',
+    })
+    expect(lastReportCell({ path: '/l/2026-11-20.md', date: '2026-11-20', opened: true }).title).toBe('Open the last report, of 20 Nov')
+  })
+
+  it('is not shown where there is no report', () => {
+    expect(lastReportCell(null)).toBeNull()
+    expect(lastReportCell(undefined)).toBeNull()
+    expect(lastReportCell({ path: '/l/x.md', date: null, opened: false })).toBeNull()
+  })
+})
