@@ -148,3 +148,7 @@ Decided: the five secrets are shared with the repository, so that releases from 
 ## 2026-12-06: the Library's book is completed at 0.6.0
 
 Decided, on the owner's word of 6 December 2026 ("Yes, at 0.6.0"), in answer to the session's question whether the Library's Luxprax book now becomes completed at 0.6.0, with the weekly check: the book `Ideas/Luxprax` becomes "completed" when 0.6.0 is released. This alters the entry of 2026-12-05, "the Library's book is completed at 0.5.0", in that number and nothing else. Reason, put to the owner with the question: the ground of that entry was that the book is finished when the planned work is finished, and since the renumbering of the same day the weekly check, the last of the planned work, is 0.6.0. Set aside: completing the book at 0.5.0, a release without the weekly check.
+
+## 2026-12-06: the northstar's sentence on reassessment dates names a near-term plan
+
+Decided, on the owner's word of 6 December 2026 ("Yes, change it"): in the northstar's sentence on reassessment dates, and in its twin's caption and paragraph, "a tangent, a proposal or idea, or a plan" becomes "a tangent, a proposal or idea, or a near-term plan". Reason: Luxprax sets a date only on a tangent, a proposal or idea, or a near-term plan's book, and reads no plan files; the ruling of 2026-12-05 made the same change in three other sentences, and the check of the documents made before the release of 0.5.0 found this one unchanged. Set aside: none recorded.
