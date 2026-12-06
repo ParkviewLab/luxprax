@@ -4,6 +4,20 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.5.0] - 2026-12-06
+
+### Highlights
+
+The bar now shows the application's version immediately after the name, for example "Luxprax 0.4.0", so the running version can be read without opening About. Apple signing secrets are now shared with the repository, so the existing release workflow is expected to produce a signed and notarized macOS build for the first time; earlier unsigned builds could fail to reach the Dashboard on the local network, though this has yet to be confirmed from an actual release run. The weekly check remains unimplemented and has moved to the next release, with its disabled control's tooltip now reading "Run the check now (from 0.6.0)".
+
+### Features
+
+- Show the application's version after the name in the bar (#36)
+
+### Docs
+
+- Release the version in the bar as 0.5.0, with the Apple secrets shared for a signed macOS build; the weekly check becomes 0.6.0 (#37)
+
 ## [v0.4.0] - 2026-12-05
 
 ### Highlights
