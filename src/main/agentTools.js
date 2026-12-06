@@ -45,6 +45,8 @@ const ENTRY_STATE = {
   asWritten: 'shown as written: its link names no kind of matter Luxprax reads',
 }
 
+const OFFSET_ALONE = 'offset is taken only with category: name one category, and ask again with offset set to the next_offset of its last answer.'
+
 const NOT_READ = 'Luxprax has not yet finished a reading of the nine places, so nothing can be given. Try again in a minute.'
 
 // ---- the answers, as plain functions of a reading ----
@@ -124,19 +126,62 @@ export function ofProject(m, name) {
   return names.some((n) => n === want || n.split('/').pop() === want)
 }
 
+// The most of one category's matters a single answer of list_waiting carries,
+// in characters of the matters' JSON as the tool serialises it (each matter by
+// JSON.stringify with an indent of two, summed). Ground, the runs of the
+// weekly check started by the button on 6 December 2026: an answer of 16.6 KB
+// (the proposals, 20 matters) reached a run whole, whilst one of 59.6 KB (the
+// runbooks' open items, 41 matters) was saved by Claude Code to a file and only
+// a preview given. 12,000 leaves room under the first for the category's
+// other fields and for the indentation the answer's nesting adds to every line.
+export const PAGE_BUDGET = 12000
+
+/**
+ * One page of a list: the items from `offset` on, in order, as many as fit in
+ * the budget by `size`, and always at least one where any is left. `offset` is
+ * the position of the page's first item; `next_offset` the position to ask for
+ * next, or null where this page reaches the end. An offset at or beyond the end
+ * gives no items and `next_offset` null.
+ * @template T
+ * @param {T[]} items
+ * @param {number} offset
+ * @param {(item: T) => number} size
+ * @param {number} [budget]
+ * @returns {{items: T[], offset: number, next_offset: number|null}}
+ */
+export function pageOf(items, offset, size, budget = PAGE_BUDGET) {
+  const page = []
+  let used = 0
+  for (let i = offset; i < items.length; i++) {
+    const n = size(items[i])
+    if (page.length && used + n > budget) break
+    page.push(items[i])
+    used += n
+  }
+  const end = offset + page.length
+  return { items: page, offset, next_offset: end < items.length ? end : null }
+}
+
+/** A matter's size as the tool serialises it, for the page's budget. */
+const matterSize = (m) => JSON.stringify(m, null, 2).length
+
 /**
  * The matters of one category or of all, in the order the window lists them:
  * for a kind that can be due, those due (most overdue first) and then the rest
- * (oldest first); for the others, all of them, oldest first.
- * @param {{category?: string, only_due?: boolean, project?: string}} args
+ * (oldest first); for the others, all of them, oldest first. With a category,
+ * the answer is one page from `offset` (pageOf, PAGE_BUDGET); without one, all
+ * nine whole. `count` is the category's total after the filters either way.
+ * @param {{category?: string, only_due?: boolean, project?: string, offset?: number}} args
  */
-export function waitingOf(result, args, { today, ctx }) {
+export function waitingOf(result, args, { today, ctx, budget = PAGE_BUDGET }) {
   const rows = result.rows.filter((r) => !args.category || r.id === args.category)
   return {
     categories: rows.map((row) => {
       const { due, rest } = openedMatters(row, today)
       let list = args.only_due ? due : [...due, ...rest]
       if (args.project) list = list.filter((m) => ofProject(m, args.project))
+      const all = list.map((m) => matterOf(m, row, today, ctx))
+      const page = args.category ? pageOf(all, args.offset ?? 0, matterSize, budget) : { items: all, offset: 0, next_offset: null }
       return {
         category: row.id,
         label: row.label,
@@ -144,7 +189,9 @@ export function waitingOf(result, args, { today, ctx }) {
         not_current: !!row.notCurrent,
         problems: rowProblems(row),
         count: list.length,
-        matters: list.map((m) => matterOf(m, row, today, ctx)),
+        offset: page.offset,
+        next_offset: page.next_offset,
+        matters: page.items,
       }
     }),
   }
@@ -242,6 +289,7 @@ export const TOOL_NAMES = ['counts', 'list_waiting', 'list_spotlighted', 'spotli
  */
 export function registerTools(server, deps) {
   const now = deps.now ?? Date.now
+  const listWaiting = withReading(deps, (result, args, ctx) => json(waitingOf(result, args, { today: deps.today(), ctx })))
 
   server.registerTool(
     'counts',
@@ -263,17 +311,23 @@ export function registerTools(server, deps) {
       title: 'The waiting matters',
       description:
         'The outstanding matters of one category, or of all, in the order the window lists them: for tangents, near-term plans and proposals, those due first (most overdue first) and then the rest (oldest first); for the other kinds, all of them, oldest first. ' +
+        'Name one category: its answer comes in pages, each small enough to be read whole. Each category in an answer gives count (all its matters after the filters), offset (the position of the first matter in this answer) and next_offset (the position to ask for next, or null where this answer reaches the end). ' +
+        'To have all of a category, call again with the same category and filters and offset set to next_offset, and go on until next_offset is null. Without a category the answer gives all nine whole, unpaged, and may be too large to be read whole. ' +
         'Each matter gives what it is; its project; why it waits; its reassessment date (due); for the three kinds that can be due, its state in its own kind\'s terms; the further facts the window shows; ' +
         'where it lives (the absolute path of its file with the line and heading; or, for a proposal or near-term plan, its description note and the book\'s folder; or the address of its pull request, issue, comparison of trunks, or run); and the link that names it, which is what the spotlight tool takes. ' +
         `The categories are ${categoryList}.`,
       inputSchema: {
-        category: z.enum(IDS).optional().describe('One category; leave it out for all nine.'),
+        category: z.enum(IDS).optional().describe('One category, whose matters are then given in pages; left out, all nine are given whole, which may be too large to be read whole.'),
+        offset: z.number().int().min(0).optional().describe('With category only: the position of the first matter to give, 0 for the first page; for the next page, the next_offset of the last answer. Ask until next_offset is null.'),
         only_due: z.boolean().optional().describe('Only the matters that are due today or earlier. Only tangents, near-term plans and proposals can be due.'),
         project: z.string().optional().describe('Only the matters of this project or repository, given as its name ("luxprax") or as owner and name ("ParkviewLab/luxprax"); case is ignored.'),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    withReading(deps, (result, args, ctx) => json(waitingOf(result, args, { today: deps.today(), ctx }))),
+    async (args, extra) => {
+      if (args?.offset !== undefined && !args?.category) return refusal(OFFSET_ALONE)
+      return listWaiting(args, extra)
+    },
   )
 
   server.registerTool(

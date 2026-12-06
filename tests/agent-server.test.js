@@ -271,6 +271,39 @@ describe('list_waiting', () => {
     const res = await client.callTool({ name: 'list_waiting', arguments: { category: 'plans' } })
     expect(res.isError).toBe(true)
   })
+
+  it('gives a category in pages: its total, the first position, and the position to ask for next', async () => {
+    const { body } = await call('list_waiting', { category: 'tangents' })
+    expect(body.categories[0]).toMatchObject({ count: 4, offset: 0, next_offset: null })
+    const later = (await call('list_waiting', { category: 'tangents', offset: 2 })).body.categories[0]
+    expect(later).toMatchObject({ count: 4, offset: 2, next_offset: null })
+    expect(later.matters.map((m) => m.what)).toEqual(['An undated tangent', 'A later tangent'])
+    const beyond = (await call('list_waiting', { category: 'tangents', offset: 4 })).body.categories[0]
+    expect(beyond).toMatchObject({ count: 4, offset: 4, next_offset: null, matters: [] })
+  })
+
+  it('gives every category offset 0 and next_offset null when no category is named', async () => {
+    const { body } = await call('list_waiting')
+    expect(body.categories).toHaveLength(9)
+    for (const c of body.categories) expect(c).toMatchObject({ offset: 0, next_offset: null })
+  })
+
+  it('refuses an offset without a category, or one that is not a whole number of 0 or more, and reads nothing', async () => {
+    const alone = await call('list_waiting', { offset: 0 })
+    expect(alone.res.isError).toBe(true)
+    expect(alone.text).toMatch(/^offset is taken only with category/)
+    expect(reads).toBe(0)
+    expect((await client.callTool({ name: 'list_waiting', arguments: { category: 'tangents', offset: -1 } })).isError).toBe(true)
+    expect((await client.callTool({ name: 'list_waiting', arguments: { category: 'tangents', offset: 1.5 } })).isError).toBe(true)
+  })
+
+  it('tells an agent, in the tool\'s own description, to name a category and ask until next_offset is null', async () => {
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'list_waiting')
+    expect(tool.description).toMatch(/Name one category/)
+    expect(tool.description).toMatch(/go on until next_offset is null/)
+    expect(tool.inputSchema.properties.offset).toMatchObject({ type: 'integer', minimum: 0 })
+    expect(tool.inputSchema.properties.offset.description).toMatch(/next_offset/)
+  })
 })
 
 describe('list_spotlighted', () => {
