@@ -294,6 +294,7 @@ Approved by the owner on 29 November 2026, with the day and hour changed: "yes, 
 - **By the timetable:** a scheduled task of the Claude desktop app, `luxprax-weekly-check`, on Friday at 18:00 (the owner's choice; the agent had proposed Monday at 08:30), its file carrying `model: sonnet` from the moment it is made (the lesson of the trial in "Found out before design").
 - **By the button:** Luxprax starts Claude Code for one run with the same task's prompt, the same model, the Library as its folder, and a limit of twenty minutes, after which Luxprax stops it and says so. The exact options that let such a run read freely and write only its report are fixed by a trial when it is built.
 - Either way the run is the same check and leaves the same kind of report in the same place.
+- The prompt's source is kept in the repository as `scheduled-tasks/luxprax-weekly-check/SKILL.md`, the form in which the task's file is installed under `~/.claude/scheduled-tasks/`.
 
 **What a run does, in order.**
 
