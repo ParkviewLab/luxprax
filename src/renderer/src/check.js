@@ -6,11 +6,11 @@
 // said beside it, and the date of the newest report. Kept apart from the
 // page so that it can be tested alone.
 //
-// Whilst a run is in progress the control is shown pressed and disabled, so
-// that it cannot be pressed again and its radar does not move (the icons
-// move only under the pointer, never on a disabled control); the words
-// beside it say since when the check has run. Nothing moves, so reduced
-// motion needs nothing further.
+// Whilst a run is in progress the control is shown lit, as a pressed control
+// is, and disabled, so that it cannot be pressed again; its radar sweeps for
+// as long as the run lasts, the one exception to the icons moving only under
+// the pointer, and stays still where reduced motion is asked for (theme.css).
+// The words beside it say since when the check has run.
 
 import { isDate, shortDate } from './format.js'
 

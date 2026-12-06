@@ -22,6 +22,19 @@ describe('the control "Run the check now"', () => {
     expect(c.title).toMatch(/running, since 18:04/)
   })
 
+  it('whilst running is lit as a pressed control is, and its radar sweeps unless reduced motion is asked for', () => {
+    const css = read('src/renderer/src/theme.css')
+    const motion = css.indexOf('@media (prefers-reduced-motion: no-preference)')
+    // No rule of the theme's own recolours a pressed icon control: it is lit by the rule for every pressed control.
+    expect(css).not.toMatch(/\.icon-control\[aria-pressed='true'\]\s*\{/)
+    expect(read('src/renderer/src/settings.css')).toMatch(/\.control\[aria-pressed='true'\][^{]*\{\s*background: var\(--ink\);\s*color: var\(--paper\);/)
+    for (const part of ['sweep', 'ring', 'dot']) {
+      const rule = `.icon-control[aria-pressed='true'] .${part} {\n    animation: icon-`
+      expect(css.indexOf(rule)).toBeGreaterThan(motion)
+    }
+    expect(css.slice(0, motion)).not.toContain('animation:')
+  })
+
   it('says how each run ended, and can be pressed again', () => {
     const ended = [
       [{ state: 'finished', since: at(18, 0), at: at(18, 12) }, 'The check finished at 18:12'],
