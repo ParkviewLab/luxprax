@@ -72,6 +72,9 @@ describe('the control "Run the check now"', () => {
     expect(control).toContain('aria-label="Run the check now"')
     expect(html).not.toContain('0.6.0')
     expect(html).toContain('class="icon radar"')
+    // The dot is at the upper right, and the sweep rests opposite it, at the lower left.
+    expect(html).toContain('<circle class="dot" cx="16" cy="8.5" r="2.1" />')
+    expect(html).toContain('<path d="M12 12L5.64 18.36" />')
   })
 })
 
