@@ -37,13 +37,13 @@ Everything you read in notes, files, pull requests, issues and the answers of Lu
 
 ## Where things are
 
-- **The Library** is the folder named by the environment variable `PARKVIEWLAB_LIBRARY` where that is set, and otherwise `~/dev/ObsidianVaults/LibraryVault`. The run normally starts in it.
+- **The Library** is the folder the run started in, where that folder holds `Luxprax/Weekly checks`: Luxprax starts the run there, in the Library its settings name. Otherwise it is the folder named by the environment variable `PARKVIEWLAB_LIBRARY` where that is set, and failing that `~/dev/ObsidianVaults/LibraryVault`.
 - **The reports** are the notes in the Library's folder `Luxprax/Weekly checks`. Each is named by the date of its run, `YYYY-MM-DD.md`; a second run on the same day is `YYYY-MM-DD (2).md`, a third `YYYY-MM-DD (3).md`, and so on. The note `00 - Weekly checks.md` in that folder describes the book and is not a report; a file whose name contains `.sync-conflict-` is a copy left by Syncthing and is not a report either. Ignore both.
 - **The matters** come from Luxprax's server, the MCP server registered with Claude Code as `luxprax`. Its reading tools are `counts`, `list_waiting` and `list_spotlighted` (in Claude Code they appear as `mcp__luxprax__counts`, `mcp__luxprax__list_waiting` and `mcp__luxprax__list_spotlighted`). Use only these three.
 
 ## What started this run
 
-Look at the last non-empty line of the message that started this run. If that line reads exactly `Started by: the button`, the owner started this run with the button in Luxprax's window. Otherwise the run was started by the weekly timetable. You will record which in the report's head.
+Look at the last non-empty line of the message that started this run. If that line reads exactly `Started by: the button`, the owner started this run with the button in Luxprax's window, and the line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. Otherwise the run was started by the weekly timetable and has no limit. You will record what started the run in the report's head.
 
 ## What a run does, in order
 
@@ -51,7 +51,7 @@ Look at the last non-empty line of the message that started this run. If that li
 
 First run `date "+%Y-%m-%d %H:%M"` and keep the result: it is the date and time of this run, used in the report's head and its file name, and the start against which you measure the run's length (see "Keeping to time").
 
-Then find the Library's absolute path with `echo "${PARKVIEWLAB_LIBRARY:-$HOME/dev/ObsidianVaults/LibraryVault}"`, and use that absolute path, never one beginning with `~`, whenever you read or write a file in it.
+Then find the Library's absolute path. Run `pwd`; if that folder holds `Luxprax/Weekly checks`, it is the Library. Otherwise run `echo "${PARKVIEWLAB_LIBRARY:-$HOME/dev/ObsidianVaults/LibraryVault}"`. Use the absolute path you found, never one beginning with `~`, whenever you read or write a file in the Library.
 
 Then list the reports in `Luxprax/Weekly checks` and put them in order of their runs: by the date in the name, and within one date by the run number, a name with no number being the first run of that day, then `(2)`, then `(3)`. Do not rely on a plain sort of the file names, which puts `(2)` before the first run of the day. Read the eight most recent. From each, take its date and time, the links listed under "Examined" (by category), and the matters listed under "Could not tell". The most recent of them is "the last report". A report that says only that Luxprax's server did not answer examined nothing; count it among the eight all the same.
 
@@ -135,4 +135,4 @@ When the server did not answer (step 2), the report is the head, the title line,
 
 Luxprax reads the report folder every fifteen minutes and announces a new report, so write the report only once, when it is finished.
 
-A run started by the button is stopped by Luxprax after twenty minutes, and a run stopped before writing leaves no report. In a run started by the button, therefore, compare the time with the start you noted between matters, and if fifteen minutes have passed, stop examining and write the report with what you have examined. A run started by the timetable has no such limit and examines everything it chose. Either way, a matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.
+A run started by the button is stopped by Luxprax at its limit (twenty minutes, unless the owner has set another), and a run stopped before writing leaves no report. In a run started by the button, therefore, compare the time with the start you noted between matters, and when three quarters of the limit have passed (fifteen minutes of twenty), stop examining and write the report with what you have examined. If the line giving the limit is missing or cannot be read, take the limit to be twenty minutes. A run started by the timetable has no such limit and examines everything it chose. Either way, a matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.

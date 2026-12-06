@@ -46,6 +46,8 @@ describe('the weekly check\'s prompt', () => {
 
   it('names the line by which the button says it started the run, never as a line of its own', () => {
     expect(body).toContain(`\`${BUTTON_LINE}\``)
+    // The line before it, which tells a run started by the button its limit.
+    expect(body).toContain('`Limit:`')
     const lines = body.split('\n').map((l) => l.trim())
     expect(lines).not.toContain(BUTTON_LINE)
     expect(lines.filter(Boolean).at(-1)).not.toBe(BUTTON_LINE)
