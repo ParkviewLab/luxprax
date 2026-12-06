@@ -37,13 +37,15 @@ describe('licencesPage', () => {
     expect(page).toMatch(/<td class="m">ISC<\/td>/)
   })
 
-  it('names Electron, yaml and Michroma among the key components', () => {
+  it('names Electron, yaml, Michroma and Tabler Icons among the key components', () => {
     expect(page).toContain('MIT · bundles Chromium and Node.js')
     expect(page).toContain('ISC · v2.9.1')
     expect(page).toContain('Frontmatter of notes<')
     expect(page).not.toContain('and plans')
     expect(page).toContain('OFL-1.1 · © 2011 The Michroma Project Authors')
     expect(page).toContain(`href="${href('LICENSES/OFL-1.1.txt')}"`)
+    expect(page).toContain('MIT · © 2020-2024 Paweł Kuna')
+    expect(page).toContain(`href="${href('LICENSES/MIT.txt')}"`)
   })
 
   it('links the notices and the app’s own licence in legal/', () => {

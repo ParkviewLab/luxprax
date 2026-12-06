@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest'
-import { MACHINE, PREFERENCES, accountsText, fromHome, parseAccounts, parseMinutes } from '../src/renderer/src/settings-format.js'
+import { MACHINE, PREFERENCES, accountsText, dashboardControl, fromHome, parseAccounts, parseMinutes } from '../src/renderer/src/settings-format.js'
 import { defaultSettings } from '../src/main/settings.js'
 
 describe('the settings view', () => {
@@ -28,5 +28,18 @@ describe('the settings view', () => {
     expect(parseMinutes(' 25 ')).toBe(25)
     expect(parseMinutes('2.5')).toBeNaN()
     expect(parseMinutes('')).toBeNaN()
+  })
+})
+
+describe('the bar’s control "Dashboard"', () => {
+  it('is enabled where the settings hold the Dashboard’s address', () => {
+    expect(dashboardControl(defaultSettings({ env: {}, home: '/h' }))).toEqual({ disabled: false, title: 'Show Dashboard' })
+    expect(dashboardControl({ dashboardAddress: 'https://dashboard.example' }).disabled).toBe(false)
+  })
+  it('is disabled, saying why, where they hold none', () => {
+    for (const dashboardAddress of [undefined, null, '', '  ', 'file:///etc/passwd']) {
+      expect(dashboardControl({ dashboardAddress })).toEqual({ disabled: true, title: 'No address is set for the Dashboard in the settings' })
+    }
+    expect(dashboardControl(null).disabled).toBe(true)
   })
 })

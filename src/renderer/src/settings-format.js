@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // What the settings view says of a setting, and how it reads what is typed
-// (design section 4, display-settings-draft-1); kept apart from the page so
-// that it can be tested alone.
+// (design section 4, display-settings-draft-1), and what the settings make of
+// the bar's control "Dashboard"; kept apart from the page so that it can be
+// tested alone.
 
 /** A path as shown: from home with '~' where it lies within it. */
 export function fromHome(path, home) {
@@ -48,3 +49,14 @@ export const PREFERENCES = [
   { key: 'weeklyCheckModel', label: "The weekly check's model", kind: 'model' },
   { key: 'weeklyCheckLimitMinutes', label: 'Limit for a run started by the button', kind: 'minutes' },
 ]
+
+/**
+ * The bar's control "Dashboard" for the settings in force: disabled, and
+ * saying why, where no web address is set for the Dashboard (design section 4).
+ * The control shows only its icon, so the title is also its accessible name.
+ */
+export function dashboardControl(settings) {
+  const address = settings?.dashboardAddress
+  if (typeof address === 'string' && /^https?:\/\/\S/i.test(address.trim())) return { disabled: false, title: 'Show Dashboard' }
+  return { disabled: true, title: 'No address is set for the Dashboard in the settings' }
+}
