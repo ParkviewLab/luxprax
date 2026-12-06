@@ -78,7 +78,7 @@ Luxprax reads when it starts, when it is brought forward, and every fifteen minu
 
 Approved by the owner on 29 November 2026 ("Yes, write it in"), after the owner proposed that the folders holding repositories be a list kept in Luxprax's settings and asked what else belonged there.
 
-A thing is a setting only if it differs from one machine to another, or is a preference the requirements or the design give the owner. There are ten. *Altered 5 December 2026: there are nine, the plans folder having been removed (requirement 21); a value stored for it by an earlier build is ignored.*
+A thing is a setting only if it differs from one machine to another, or is a preference the requirements or the design give the owner. There are ten. *Altered 5 December 2026: there are nine, the plans folder having been removed (requirement 21); a value stored for it by an earlier build is ignored. Altered again 5 December 2026: there are ten, the appearance having been added on the owner's word ("can we add a setting to the settings screen for choosing light mode, dark mode, or system").*
 
 | Setting | First value |
 |---|---|
@@ -92,6 +92,7 @@ A thing is a setting only if it differs from one machine to another, or is a pre
 | The Engineering Dashboard's address (added 29 November 2026) | `http://trixie.local:35850` |
 | Stay above other windows (added 29 November 2026, "Yes, a setting") | off |
 | The weekly check's model, and the limit of time for a run started by the button | Sonnet; twenty minutes (section 7) |
+| Appearance: Light, Dark or System (added 5 December 2026); System follows the machine's appearance and changes with it | System |
 
 **Where they are kept.** In a file on each machine, in the place the operating system gives an application for its settings, and not in the Library, since the paths differ from machine to machine. This is a store of settings and not of matters, so requirement 8 stands.
 
@@ -182,6 +183,14 @@ The owner refused the agent's first recommendation (the dark base Scrinotia and 
 - **What is due is marked by blocks:** the total due as ink lettering on a warm yellow block, `#F1B935`, chosen by the owner on 4 December 2026 ("This is the one") from steps between amber and yellow; each row's due figure above nought as white lettering on a black block. The total's block was red until 4 December 2026, then briefly black, which the owner judged did not stand out enough. This replaces "heavier type" as the one emphasis. It states a fact the owner set and judges nothing, so requirement 4 stands: there is still no colour for the size of a backlog, no trend and no target.
 - **Project names in the Spotlighted list** are slate label blocks.
 
+**The dark theme, added 5 December 2026,** on the owner's word ("can we add a setting to the settings screen for choosing light mode, dark mode, or system") and the proposal the owner accepted ("Yes, build both"). The setting Appearance (section 3) chooses Light, Dark or System, and takes effect at once. The main process gives it to Electron's `nativeTheme` as its `themeSource`, at start and on every change; every window's page then takes the dark values of its stylesheet under `@media (prefers-color-scheme: dark)`, the window's native parts (scrollbars, a date's picker, a list's popup) agree with it by `color-scheme`, and System follows the machine as it changes, with no code of Luxprax's. The windows' grounds whilst their pages load are read from the stylesheet for the appearance in force.
+
+- **The principle:** the light theme's ink and ground exchanged (`--ground` `#10181b`, `--ink` `#bdd5d6`); the slate, `#2b3a41`, behind the opened row and under the pointer (`--opened`); the amber of due, `#F1B935`, kept and lettered dark. Facts and small labels are paler steps below the ink (`--mid` `#a3babc`, `--muted` `#94adb0`). These are a first version, to be judged by the owner in a development build and adjusted from what they see.
+- **Variables split where a meaning did not survive the exchange,** each named for its role: `--paper` is now lettering on an ink block only, and the glint in the eyes of the Dashboard's control, so on the dark theme it is dark lettering on a pale block and the eyes are pale with a dark glint; `--slate-lettering` letters the slate blocks (the name, the project labels), pale in both themes; `--due-lettering` letters the amber block, dark in both; `--field` is the ground of a field being typed in, which was the paper. The thin rules between rows are `--rule-row-colour`, the ink faded by `--rule-row-opacity`, where each rule had written the ink as a literal. No colour is written as a literal anywhere but in the two sets of definitions in `theme.css`; the figure in the menu bar keeps its own, being drawn for the menu bar and not the window.
+- **The thresholds:** every pairing of lettering and its background that the window draws keeps a contrast of at least 4.5 to 1 in both themes, and the outlines of controls and the rules at least 3 to 1; a test computes each from the stylesheet's definitions (`tests/window-theme.test.js`). Meeting it changed one value of the approved light theme: `--muted`, `#5d7479`, stood at 3.2 to 1 on the ground and 4.0 on the opened band, and is darkened to `#4a5d62` (4.5 and 5.6).
+- **The About and Open Source Licenses pages** take the dark block with the rest of the named values, and so follow the appearance as the main window does.
+- **A consequence for the Dashboard's window:** `themeSource` applies to every window of the application, so the Dashboard's window is told the same appearance, and the Dashboard's own page shows its dark style, if it has one, whenever Luxprax's appearance is dark. Nothing counters this.
+
 **Drawn in this manner on 30 November 2026, at the owner's request, and approved by the owner that day ("Yes, approved"):** the opened row and the settings.
 
 ![An opened row in the approved look, draft 3](images/display-opened-row-draft-3.png)
@@ -195,7 +204,7 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 - **The opened row is marked** by a paler band, a black bar at its left end and a pointer on the rule between the columns; and not by a colour.
 - **The opened category's due figure** is white on a black block, as a row's is.
 - **The settings take the place of both columns,** beneath the same bar, with the "Settings" control shown filled whilst they are open; selecting it again returns to the two columns.
-- **The ten settings (nine from 5 December 2026) are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
+- **The ten settings (nine from 5 December 2026, ten again with the appearance the same day) are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
 - **A switch is a pair of cells, "Off" and "On",** the one in force filled.
 - **A change takes effect when it is made;** there is no control to save.
 
