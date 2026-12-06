@@ -19,6 +19,7 @@ Different kinds of content carry different licenses (encoded in [`REUSE.toml`](R
 | Documentation (`docs/`, `README.md`, this file) | `CC-BY-4.0` |
 | The Luxprax icon and brand assets (`build/icon.*`) | All rights reserved (`LicenseRef-AllRightsReserved`), not covered by the AGPL |
 | The Michroma typeface (`src/renderer/src/fonts/`) | `OFL-1.1`, its own copyright |
+| Two icon outlines from Tabler Icons (in `src/renderer/index.html`) | `MIT`, their own copyright |
 
 ## The name and icon
 
@@ -27,6 +28,12 @@ The name Luxprax and the Luxprax icon are used as trademarks of this project (un
 ## The Michroma typeface
 
 [`src/renderer/src/fonts/michroma-latin.woff2`](src/renderer/src/fonts/) is the Michroma typeface, copied unchanged from the ParkviewLab handbook's `brand/fonts/`. It is Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font), and is licensed under the SIL Open Font License 1.1 (`OFL-1.1`, text in [`LICENSES/OFL-1.1.txt`](LICENSES/OFL-1.1.txt)), a third-party licence that travels with the font and is not replaced by this project's. Its notice is beside it, in [`NOTICE.txt`](src/renderer/src/fonts/NOTICE.txt), and the licence text ships in the packages' `legal/LICENSES/`.
+
+## The icons of the bar
+
+The outlines of two of the bar's icons, GitHub's mark (`brand-github`) and the gear (`settings`), are taken unchanged from Tabler Icons (outline set), Copyright (c) 2020-2026 Paweł Kuna (https://github.com/tabler/tabler-icons), and are licensed under the MIT License (`MIT`, text in [`LICENSES/MIT.txt`](LICENSES/MIT.txt)), a third-party licence not replaced by this project's. They are held inline in [`src/renderer/index.html`](src/renderer/index.html), marked there as SPDX snippets with that copyright and licence; this notice and the licence text ship in the packages' `legal/`. The radar and the eyes are this project's own.
+
+The mark on the Dashboard's control is GitHub's logo, a trademark of GitHub, Inc., used to denote GitHub, with eyes added by this project; it is not covered by this project's licences.
 
 ## REUSE compliance
 

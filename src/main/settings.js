@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The nine settings of design section 3, with their first values. Kept in a
+// The ten settings of design section 3, with their first values. Kept in a
 // file in the operating system's place for an application's settings.
 
 import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs'
@@ -21,6 +21,7 @@ export function defaultSettings({ env, home }) {
     stayAbove: false,
     weeklyCheckModel: 'sonnet',
     weeklyCheckLimitMinutes: 20,
+    appearance: 'system',
   }
 }
 

@@ -10,7 +10,9 @@
 // each kind's own home having its own way of changing a matter's state. The Spotlighted list and the control to spotlight a matter
 // are spotlight.js's; they write to the Library's note through the main
 // process. The settings (settings.js) take the place of the two columns
-// whilst open. The check comes in 0.4.0.
+// whilst open. The bar's control "Dashboard" shows the Dashboard's window, by
+// the main process, and is disabled whilst no address is set for it. The
+// check comes in 0.5.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -28,6 +30,7 @@ import {
 } from './format.js'
 import { dueControl } from './due.js'
 import { createSettingsView } from './settings.js'
+import { dashboardControl } from './settings-format.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
@@ -244,7 +247,18 @@ function open(id) {
   render()
 }
 
-const settingsView = createSettingsView({ api, container: $('settings'), home: () => view.reading?.home ?? null })
+/** The control "Dashboard" as the settings in force allow it, its title and accessible name with it; what it said is cleared. */
+function setDashboardControl(settings) {
+  const { disabled, title } = dashboardControl(settings)
+  const control = $('dashboard-control')
+  if (disabled) control.setAttribute('aria-disabled', 'true')
+  else control.removeAttribute('aria-disabled')
+  control.title = title
+  control.setAttribute('aria-label', title)
+  $('dashboard-said').hidden = true
+}
+
+const settingsView = createSettingsView({ api, container: $('settings'), home: () => view.reading?.home ?? null, onChange: setDashboardControl })
 
 /** Shows the settings in place of the two columns, or the columns again. */
 function showSettings(on) {
@@ -257,6 +271,19 @@ function showSettings(on) {
 }
 
 $('settings-control').addEventListener('click', () => showSettings(!view.settings))
+
+// The Dashboard's window, as it is; where it could not be shown, the bar says
+// why beside the control (design section 8).
+$('dashboard-control').addEventListener('click', async () => {
+  const control = $('dashboard-control')
+  const said = $('dashboard-said')
+  if (control.getAttribute('aria-disabled') === 'true') return
+  said.hidden = true
+  const result = await api.showDashboard()
+  said.textContent = result?.message ?? ''
+  said.hidden = !result?.message
+})
+api.getSettings().then(setDashboardControl)
 
 // A notification selected: the window with that category's row opened.
 api.onOpenCategory((category) => {

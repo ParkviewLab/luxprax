@@ -6,7 +6,7 @@
 // with the note's version as it was shown; the main process looks both up and
 // never takes a path or an address from the window. The note's path is the
 // Library's from the settings. Only the window removes an entry; the server
-// for agents (0.3.0) will add and never remove.
+// for agents adds and never removes.
 
 import { execFileSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'

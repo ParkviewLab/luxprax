@@ -19,17 +19,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 }
 
 :root {
-  /* Colours. Red is reserved for more critical states and none is so marked
+  /* Colours, of the light theme; the dark theme's are below. Red is reserved for more critical states and none is so marked
      yet (5 December 2026), so it is named here and used nowhere. */
   --ground: #bdd5d6; /* the pale aqua ground */
   --ink: #10181b; /* lettering, rules, outlines, a row's due block */
   --slate: #2b3a41; /* the name block and project label blocks */
   --mid: #33474d; /* facts beneath a matter's title */
-  --muted: #5d7479; /* small labels, dashes, notes */
-  --paper: #f4fbfb; /* lettering on a dark block */
-  --opened: #dcebec; /* the band behind the opened row */
-  --due: #f1b935; /* the total due's block, lettered in ink */
+  /* small labels, dashes, notes; #5d7479 until 5 December 2026, darkened to
+     reach a contrast of 4.5 to 1 on the ground and on the opened band */
+  --muted: #4a5d62;
+  --paper: #f4fbfb; /* lettering on an ink block, and the glint in the eyes */
+  --slate-lettering: #f4fbfb; /* lettering on a slate block */
+  --field: #f4fbfb; /* the ground of a field being typed in */
+  --opened: #dcebec; /* the band behind the opened row, and under the pointer */
+  --due: #f1b935; /* the total due's block */
+  --due-lettering: #10181b; /* lettering on the total due's block */
   --reserved-critical: #c8281e; /* not used: reserved; display-look-draft-1's red */
+  /* The thin rules between rows: the ink, faded. */
+  --rule-row-colour: color-mix(in srgb, var(--ink) var(--rule-row-opacity), transparent);
+  /* The window's native parts (scrollbars, a date's picker, a list's popup)
+     follow the appearance as the page does. */
+  color-scheme: light dark;
 
   /* Faces: the wide display face for names, headings, figures and controls;
      an ordinary sans for titles of matters and for the small labels. */
@@ -64,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --rule-heavy: 2px;
   --rule-thin: 0.6px;
   --rule-row: 0.5px;
-  --rule-row-opacity: 0.55;
+  --rule-row-opacity: 55%;
   --outline: 1.5px;
 
   /* Geometry. */
@@ -75,6 +85,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --name-height: 36px;
   --control-height: 28px;
   --control-pad: 30px;
+  --icon-control-width: 34px; /* the bar's three icon controls, equal in size */
+  --icon-size: 20px; /* the radar and the gear */
+  --icon-size-mark: 24px; /* GitHub's mark, drawn 1.2 times the others */
   --bar-gap: 12px;
   --bar-rule-gap: 14px;
   --column-top: 18px;
@@ -96,6 +109,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --pointer: 10px;
   --project-height: 20px;
   --fact-label-width: 97px;
+}
+
+/* The dark theme (design section 4, "The look", 5 December 2026): the ink
+   and the ground exchanged, the slate behind the opened row and under the
+   pointer, the amber of due kept and lettered dark. Shown where the
+   Appearance setting is Dark, or System on a machine set to dark: the main
+   process sets the appearance (settings-ipc.js), and this follows it. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #10181b;
+    --ink: #bdd5d6;
+    --slate: #2b3a41;
+    --mid: #a3babc;
+    --muted: #94adb0;
+    --paper: #10181b;
+    --slate-lettering: #f4fbfb;
+    --field: #0a0f11;
+    --opened: #2b3a41;
+    --due: #f1b935;
+    --due-lettering: #10181b;
+  }
 }
 
 * {
@@ -159,7 +193,7 @@ button {
   align-items: center;
   justify-content: center;
   background: var(--slate);
-  color: var(--paper);
+  color: var(--slate-lettering);
   font-size: var(--size-name);
   letter-spacing: var(--track-name);
 }
@@ -171,6 +205,11 @@ button {
 .last-report {
   font-size: var(--size-bar-label);
   margin-right: 4px;
+}
+
+.bar-said {
+  font-size: var(--size-bar-label);
+  color: var(--mid);
 }
 
 .control {
@@ -194,6 +233,161 @@ button {
 
 .control:not([aria-disabled='true']):hover {
   background: var(--opened);
+}
+
+/* The bar's three controls: icons without words, which move only under the
+   pointer, never on a control shown disabled, never where reduced motion is
+   asked for (design section 4). Every colour is the theme's: the ink is the
+   control's currentColor, the glint is the paper. */
+.control.icon-control {
+  width: var(--icon-control-width);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.mark {
+  width: var(--icon-size-mark);
+  height: var(--icon-size-mark);
+  stroke-width: 1.6;
+}
+
+/* The radar: a sweep that turns, and a dot that swells as the sweep's leading
+   line passes it, sending out a ring of one weight that fades. */
+.radar .sweep {
+  transform-origin: 12px 12px;
+}
+
+.radar .trail,
+.radar .lead,
+.radar .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.radar .trail {
+  fill-opacity: 0.15;
+}
+
+.radar .lead {
+  fill-opacity: 0.35;
+}
+
+.radar .ring,
+.radar .dot,
+.mark .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.radar .ring {
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+
+/* GitHub's mark with eyes, which blink twice and pause. */
+.mark .pupil {
+  fill: currentColor;
+  stroke: none;
+}
+
+.mark .glint {
+  fill: var(--paper);
+  stroke: none;
+}
+
+/* The gear turns about its centre. */
+.gear .turn {
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon-control:not([aria-disabled='true']):hover .sweep {
+    animation: icon-spin 2.6s linear infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .ring {
+    animation: icon-ring 2.6s linear 1.33s infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .dot {
+    animation: icon-swell 2.6s linear 1.33s infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .eye {
+    animation: icon-blink 2.2s linear infinite;
+  }
+
+  .icon-control:not([aria-disabled='true']):hover .turn {
+    animation: icon-spin 3.2s linear infinite;
+  }
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes icon-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes icon-swell {
+  0% {
+    transform: scale(1);
+  }
+  6% {
+    transform: scale(1.45);
+  }
+  30%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes icon-blink {
+  0% {
+    transform: scaleY(1);
+  }
+  5% {
+    transform: scaleY(0.08);
+  }
+  10%,
+  15% {
+    transform: scaleY(1);
+  }
+  20% {
+    transform: scaleY(0.08);
+  }
+  25.5%,
+  100% {
+    transform: scaleY(1);
+  }
 }
 
 .bar-rule {
@@ -271,7 +465,7 @@ button {
 
 .total.marked {
   background: var(--due);
-  color: var(--ink);
+  color: var(--due-lettering);
 }
 
 .opened-figure:not(.marked) {
@@ -295,7 +489,7 @@ button {
 .column-heads {
   margin-top: 14px;
   height: 18px;
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .column-heads span {
@@ -308,7 +502,7 @@ button {
 .row {
   position: relative;
   height: var(--row-height);
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .row-label {
@@ -406,7 +600,7 @@ button {
   min-height: 0;
   overflow-y: auto;
   margin-top: 12px;
-  border-top: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-top: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .none-yet {
@@ -415,7 +609,7 @@ button {
 
 .matter {
   padding: 10px 0 12px;
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .title {
@@ -465,7 +659,7 @@ button {
   height: var(--project-height);
   padding: 0 11px;
   background: var(--slate);
-  color: var(--paper);
+  color: var(--slate-lettering);
   font-size: var(--size-project);
   letter-spacing: var(--track-control);
 }

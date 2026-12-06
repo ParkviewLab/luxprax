@@ -16,10 +16,51 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <header class="bar">
         <div class="name display">Luxprax</div>
         <span class="bar-space"></span>
-        <!-- The date of the last report, which opens it: from 0.4.0. -->
+        <!-- The date of the last report, which opens it: from 0.5.0. -->
         <span id="last-report" class="last-report small"></span>
-        <button type="button" class="control" aria-disabled="true" title="from 0.4.0">Run the check now</button>
-        <button type="button" id="settings-control" class="control" aria-pressed="false">Settings</button>
+        <!-- The bar's three controls are icons without words, which move only
+             under the pointer (design section 4); their words are their title
+             and accessible name. -->
+        <button type="button" class="control icon-control" aria-disabled="true" title="Run the check now (from 0.5.0)" aria-label="Run the check now (from 0.5.0)">
+          <svg class="icon radar" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <g class="sweep">
+              <path class="trail" d="M12 12L5.64 5.64A9 9 0 0 1 12 3Z" />
+              <path class="lead" d="M12 12L12 3A9 9 0 0 1 18.36 5.64Z" />
+              <path d="M12 12L18.36 5.64" />
+            </g>
+            <circle class="ring" cx="8" cy="15.5" r="2.2" />
+            <circle class="dot" cx="8" cy="15.5" r="2.1" />
+          </svg>
+        </button>
+        <span id="dashboard-said" class="bar-said small" hidden></span>
+        <button type="button" id="dashboard-control" class="control icon-control" title="Show Dashboard" aria-label="Show Dashboard">
+          <!-- GitHub's mark, a trademark of GitHub, Inc., used to denote GitHub
+               (LICENSING.md), with eyes added by this project. -->
+          <svg class="icon mark" viewBox="0 0 24 24" aria-hidden="true">
+            <!-- SPDX-SnippetBegin -->
+            <!-- SPDX-SnippetCopyrightText: 2020-2026 Paweł Kuna -->
+            <!-- SPDX-License-Identifier: MIT -->
+            <!-- Tabler Icons, brand-github (outline), https://github.com/tabler/tabler-icons -->
+            <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+            <!-- SPDX-SnippetEnd -->
+            <g class="eye"><ellipse class="pupil" cx="9" cy="9.7" rx="2.2" ry="2.7" /><circle class="glint" cx="9.6" cy="8.8" r=".8" /></g>
+            <g class="eye"><ellipse class="pupil" cx="15" cy="9.7" rx="2.2" ry="2.7" /><circle class="glint" cx="15.6" cy="8.8" r=".8" /></g>
+          </svg>
+        </button>
+        <button type="button" id="settings-control" class="control icon-control" aria-pressed="false" title="Settings" aria-label="Settings">
+          <svg class="icon gear" viewBox="0 0 24 24" aria-hidden="true">
+            <!-- SPDX-SnippetBegin -->
+            <!-- SPDX-SnippetCopyrightText: 2020-2026 Paweł Kuna -->
+            <!-- SPDX-License-Identifier: MIT -->
+            <!-- Tabler Icons, settings (outline), https://github.com/tabler/tabler-icons -->
+            <g class="turn">
+              <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" />
+              <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+            </g>
+            <!-- SPDX-SnippetEnd -->
+          </svg>
+        </button>
       </header>
       <div class="bar-rule"></div>
       <div class="columns">
