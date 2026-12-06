@@ -31,7 +31,7 @@ The name Luxprax and the Luxprax icon are used as trademarks of this project (un
 
 ## The icons of the bar
 
-The outlines of two of the bar's icons, GitHub's mark (`brand-github`) and the gear (`settings`), are taken unchanged from Tabler Icons (outline set), Copyright (c) 2020-2024 Paweł Kuna (https://github.com/tabler/tabler-icons), and are licensed under the MIT License (`MIT`, text in [`LICENSES/MIT.txt`](LICENSES/MIT.txt)), a third-party licence not replaced by this project's. They are held inline in [`src/renderer/index.html`](src/renderer/index.html), marked there as SPDX snippets with that copyright and licence; this notice and the licence text ship in the packages' `legal/`. The radar and the eyes are this project's own.
+The outlines of two of the bar's icons, GitHub's mark (`brand-github`) and the gear (`settings`), are taken unchanged from Tabler Icons (outline set), Copyright (c) 2020-2026 Paweł Kuna (https://github.com/tabler/tabler-icons), and are licensed under the MIT License (`MIT`, text in [`LICENSES/MIT.txt`](LICENSES/MIT.txt)), a third-party licence not replaced by this project's. They are held inline in [`src/renderer/index.html`](src/renderer/index.html), marked there as SPDX snippets with that copyright and licence; this notice and the licence text ship in the packages' `legal/`. The radar and the eyes are this project's own.
 
 The mark on the Dashboard's control is GitHub's logo, a trademark of GitHub, Inc., used to denote GitHub, with eyes added by this project; it is not covered by this project's licences.
 

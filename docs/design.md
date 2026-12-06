@@ -111,7 +111,7 @@ The arrangement of the window at rest was approved by the owner on 29 November 2
 One window in landscape, about twice as wide as it is tall, meant to be left open.
 
 ```
-Luxprax           last report 24 Nov                             [radar] [mark] [gear]
+Luxprax                                      last report 24 Nov  [radar] [mark] [gear]
 ---------------------------------------------------------------------------------------
 Everything                        3 due | Spotlighted                                4
                       due  outstanding  |   garnet-scoping
@@ -168,7 +168,7 @@ In the menu bar on macOS and the top bar on Ubuntu, Luxprax shows its symbol, a 
 
 ### The look
 
-Approved by the owner on 29 November 2026 ("Yes, we can tweak it later"), from a drawing placed on the session's board. It is a first version and is expected to be adjusted. The colours given here are the light theme's; the dark theme, added 5 December 2026, follows them below.
+Approved by the owner on 29 November 2026 ("Yes, we can tweak it later"), from a drawing placed on the session's board. It is a first version and is expected to be adjusted. The colours named in this section are the light theme's; the dark theme's, added 5 December 2026, are given in their own paragraph below.
 
 ![The look, draft 2: the window at rest](images/display-look-draft-2.png)
 
@@ -185,7 +185,7 @@ The owner refused the agent's first recommendation (the dark base Scrinotia and 
 
 **The dark theme, added 5 December 2026,** on the owner's word ("can we add a setting to the settings screen for choosing light mode, dark mode, or system") and the proposal the owner accepted ("Yes, build both"). The setting Appearance (section 3) chooses Light, Dark or System, and takes effect at once. The main process gives it to Electron's `nativeTheme` as its `themeSource`, at start and on every change; every window's page then takes the dark values of its stylesheet under `@media (prefers-color-scheme: dark)`, the window's native parts (scrollbars, a date's picker, a list's popup) agree with it by `color-scheme`, and System follows the machine as it changes, with no code of Luxprax's. The windows' grounds whilst their pages load are read from the stylesheet for the appearance in force.
 
-- **The principle:** the light theme's ink and ground exchanged (`--ground` `#10181b`, `--ink` `#bdd5d6`); the slate, `#2b3a41`, behind the opened row and under the pointer (`--opened`); the amber of due, `#F1B935`, kept and lettered dark. Facts and small labels are paler steps below the ink (`--mid` `#a3babc`, `--muted` `#94adb0`). These are a first version, to be judged by the owner in a development build and adjusted from what they see.
+- **The principle:** the light theme's ink and ground exchanged (`--ground` `#10181b`, `--ink` `#bdd5d6`); the slate, `#2b3a41`, behind the opened row and under the pointer (`--opened`); the amber of due, `#F1B935`, kept and lettered dark. Facts and small labels are dimmer steps below the ink (`--mid` `#a3babc`, `--muted` `#94adb0`). These are a first version, which the owner tried in a development build before its release in 0.4.0 (decisions, 5 December 2026).
 - **Variables split where a meaning did not survive the exchange,** each named for its role: `--paper` is now lettering on an ink block only, and the glint in the eyes of the Dashboard's control, so on the dark theme it is dark lettering on a pale block and the eyes are pale with a dark glint; `--slate-lettering` letters the slate blocks (the name, the project labels), pale in both themes; `--due-lettering` letters the amber block, dark in both; `--field` is the ground of a field being typed in, which was the paper. The thin rules between rows are `--rule-row-colour`, the ink faded by `--rule-row-opacity`, where each rule had written the ink as a literal. No colour is written as a literal anywhere but in the two sets of definitions in `theme.css`; the figure in the menu bar keeps its own, being drawn for the menu bar and not the window.
 - **The thresholds:** every pairing of lettering and its background that the window draws keeps a contrast of at least 4.5 to 1 in both themes, and the outlines of controls and the rules at least 3 to 1; a test computes each from the stylesheet's definitions (`tests/window-theme.test.js`). Meeting it changed one value of the approved light theme: `--muted`, `#5d7479`, stood at 3.2 to 1 on the ground and 4.0 on the opened band, and is darkened to `#4a5d62` (4.5 and 5.6).
 - **The About and Open Source Licenses pages** take the dark block with the rest of the named values, and so follow the appearance as the main window does.
@@ -205,7 +205,7 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 - **The opened category's due figure** is white on a black block, as a row's is.
 - **The settings take the place of both columns,** beneath the same bar, with the "Settings" control shown filled whilst they are open; selecting it again returns to the two columns.
 - **The ten settings (nine from 5 December 2026, ten again with the appearance the same day) are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
-- **A switch is a pair of cells, "Off" and "On",** the one in force filled.
+- **A switch is a row of cells, "Off" and "On", or for the appearance (added 5 December 2026) "Light", "Dark" and "System",** the one in force filled.
 - **A change takes effect when it is made;** there is no control to save.
 
 **The menu-bar figure, settled by the owner on 4 December 2026 ("let's go with this for now"),** after a series of drawings on the session's board:
