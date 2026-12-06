@@ -69,7 +69,7 @@ describe('the options given to Claude Code', () => {
     expect(deny).toContain('mcp__luxprax__spotlight')
   })
 
-  it('permits writing nowhere but the reports\' folder', () => {
+  it('gives no rule for writing a file outside the reports\' folder', () => {
     const writing = allow.filter((r) => /^(Write|Edit|MultiEdit|NotebookEdit)\b/.test(r))
     expect(writing.length).toBeGreaterThan(0)
     for (const rule of writing) expect(rule).toMatch(new RegExp(`^(Write|Edit)\\(/${REPORTS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/\\*\\*\\)$`))
@@ -114,6 +114,7 @@ describe('finding Claude Code', () => {
   it('gives the run a PATH with the usual folders of gh and git', () => {
     const env = runEnvironment({ env: { PATH: '/usr/bin:/bin', OTHER: 'x' }, home, claude: '/x/bin/claude' })
     expect(env.OTHER).toBe('x')
+    expect(runEnvironment({ env: { CLAUDECODE: '1' }, home, claude: '/x/claude' })).not.toHaveProperty('CLAUDECODE')
     expect(env.PATH.split(':')).toEqual(['/x/bin', '/usr/bin', '/bin', '/opt/homebrew/bin', '/usr/local/bin', join(home, '.local/bin')])
   })
 })
@@ -165,7 +166,7 @@ function harness(over = {}) {
     killGroup: (pid, signal) => {
       signals.push([pid, signal])
       const child = started.at(-1)?.child
-      if (over.ignoresTerm && signal === 'SIGTERM') return
+      if (over.neverCloses || (over.ignoresTerm && signal === 'SIGTERM')) return
       queueMicrotask(() => child.emit('close', null, signal))
     },
     findClaude: async () => ('claude' in over ? over.claude : '/home/someone/.local/bin/claude'),
@@ -256,6 +257,20 @@ describe('the run started by the button', () => {
     await vi.advanceTimersByTimeAsync(GRACE_MS)
     expect(h.signals).toEqual([[4242, 'SIGTERM'], [4242, 'SIGKILL']])
     expect(h.runner.state().state).toBe('limit')
+  })
+
+  it('lets quitting go on where no end is reported even after SIGKILL', async () => {
+    const h = harness({ neverCloses: true })
+    await h.runner.start()
+    let done = false
+    h.runner.stop('quit').then(() => (done = true))
+    await vi.advanceTimersByTimeAsync(GRACE_MS)
+    expect(h.signals).toEqual([[4242, 'SIGTERM'], [4242, 'SIGKILL']])
+    expect(done).toBe(false)
+    await vi.advanceTimersByTimeAsync(GRACE_MS)
+    expect(done).toBe(true)
+    expect(h.runner.running()).toBe(false)
+    expect(h.runner.state().state).toBe('failed')
   })
 
   it('stops the run when Luxprax quits, resolving once it has ended', async () => {

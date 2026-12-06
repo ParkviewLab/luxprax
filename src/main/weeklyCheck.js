@@ -17,7 +17,10 @@
 // Stopping, at the limit and when Luxprax quits: the run is started as the
 // leader of a process group of its own, so that a signal to the group reaches
 // whatever it started (its shell commands among them); the group is sent
-// SIGTERM, and SIGKILL after GRACE_MS where it has not ended.
+// SIGTERM, and SIGKILL after GRACE_MS where it has not ended; where even then
+// no end is reported (a descendant holding the run's output open), the run
+// is taken as ended after a further GRACE_MS, so that quitting never waits
+// for ever.
 
 import { delimiter, dirname, join } from 'node:path'
 import { parseNote } from './readers/frontmatter.js'
@@ -119,7 +122,11 @@ export function runEnvironment({ env, home, claude }) {
     '/usr/bin',
     '/bin',
   ]
-  return { ...env, PATH: [...new Set(dirs)].join(delimiter) }
+  const out = { ...env, PATH: [...new Set(dirs)].join(delimiter) }
+  // A Luxprax started from within a Claude Code session would otherwise pass
+  // on the marker by which Claude Code takes itself to be nested.
+  delete out.CLAUDECODE
+  return out
 }
 
 /** The commands a run may use through Bash: gh and git, for reading only. */
@@ -177,8 +184,11 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * - `--strict-mcp-config` with `--mcp-config`: Luxprax's own server, already
  *   answering whilst Luxprax runs, and no other server.
  * - `--settings`: the permissions. Allowed: reading anywhere; gh and git for
- *   reading; the server's three reading tools; writing only within the
- *   Library's `Luxprax/Weekly checks/`. Denied: the server's `spotlight`.
+ *   reading; the server's three reading tools; the Write and Edit tools only
+ *   within the Library's `Luxprax/Weekly checks/`. Denied: the server's
+ *   `spotlight`. Not yet closed: `git diff`, `git log` and `git show` take
+ *   `--output=<file>`, which writes a file, and whether the Bash rules admit
+ *   a shell redirection is not known; both are for the trial.
  *
  * @param {{model: string, library: string, port?: number, host?: string}} o
  * @returns {string[]}
@@ -251,6 +261,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
   let stopping = null // 'limit' or 'quit', once a stop has been asked for
   let limitTimer = null
   let ended = null // resolves when the run has ended
+  let finishRun = null // ends the run's state, where no end is reported after SIGKILL
 
   const iso = () => now().toISOString()
   function set(next) {
@@ -320,6 +331,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
       if (!started) return finish({ state: 'unstartable', at: iso(), reason: `Claude Code could not be started: ${e?.message ?? e}` })
       // An error after the start (a failed signal) is followed by 'close'.
     })
+    finishRun = (next) => child === proc && finish(next)
     proc.on('close', (code, signal) => {
       if (child !== proc) return
       const at = iso()
@@ -354,10 +366,21 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, read
       }
     }
     signal('SIGTERM')
+    const since = state.since
+    const minutes = state.limitMinutes
+    let given = null
     const forced = timers.setTimeout(() => {
-      if (child === proc) signal('SIGKILL')
+      if (child !== proc) return
+      signal('SIGKILL')
+      given = timers.setTimeout(() => {
+        const at = iso()
+        finishRun(why === 'limit' ? { state: 'limit', since, at, limitMinutes: minutes } : { state: 'failed', since, at, reason: 'Luxprax was quitting, and stopped it.' })
+      }, graceMs)
     }, graceMs)
-    return ended.then(() => timers.clearTimeout(forced))
+    return ended.then(() => {
+      timers.clearTimeout(forced)
+      if (given != null) timers.clearTimeout(given)
+    })
   }
 
   return {
