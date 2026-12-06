@@ -19,17 +19,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 }
 
 :root {
-  /* Colours. Red is reserved for more critical states and none is so marked
+  /* Colours, of the light theme; the dark theme's are below. Red is reserved for more critical states and none is so marked
      yet (5 December 2026), so it is named here and used nowhere. */
   --ground: #bdd5d6; /* the pale aqua ground */
   --ink: #10181b; /* lettering, rules, outlines, a row's due block */
   --slate: #2b3a41; /* the name block and project label blocks */
   --mid: #33474d; /* facts beneath a matter's title */
-  --muted: #5d7479; /* small labels, dashes, notes */
-  --paper: #f4fbfb; /* lettering on a dark block */
-  --opened: #dcebec; /* the band behind the opened row */
-  --due: #f1b935; /* the total due's block, lettered in ink */
+  /* small labels, dashes, notes; #5d7479 until 5 December 2026, darkened to
+     reach a contrast of 4.5 to 1 on the ground and on the opened band */
+  --muted: #4a5d62;
+  --paper: #f4fbfb; /* lettering on an ink block, and the glint in the eyes */
+  --slate-lettering: #f4fbfb; /* lettering on a slate block */
+  --field: #f4fbfb; /* the ground of a field being typed in */
+  --opened: #dcebec; /* the band behind the opened row, and under the pointer */
+  --due: #f1b935; /* the total due's block */
+  --due-lettering: #10181b; /* lettering on the total due's block */
   --reserved-critical: #c8281e; /* not used: reserved; display-look-draft-1's red */
+  /* The thin rules between rows: the ink, faded. */
+  --rule-row-colour: color-mix(in srgb, var(--ink) var(--rule-row-opacity), transparent);
+  /* The window's native parts (scrollbars, a date's picker, a list's popup)
+     follow the appearance as the page does. */
+  color-scheme: light dark;
 
   /* Faces: the wide display face for names, headings, figures and controls;
      an ordinary sans for titles of matters and for the small labels. */
@@ -64,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --rule-heavy: 2px;
   --rule-thin: 0.6px;
   --rule-row: 0.5px;
-  --rule-row-opacity: 0.55;
+  --rule-row-opacity: 55%;
   --outline: 1.5px;
 
   /* Geometry. */
@@ -99,6 +109,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --pointer: 10px;
   --project-height: 20px;
   --fact-label-width: 97px;
+}
+
+/* The dark theme (design section 4, "The look", 5 December 2026): the ink
+   and the ground exchanged, the slate behind the opened row and under the
+   pointer, the amber of due kept and lettered dark. Shown where the
+   Appearance setting is Dark, or System on a machine set to dark: the main
+   process sets the appearance (settings-ipc.js), and this follows it. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #10181b;
+    --ink: #bdd5d6;
+    --slate: #2b3a41;
+    --mid: #a3babc;
+    --muted: #94adb0;
+    --paper: #10181b;
+    --slate-lettering: #f4fbfb;
+    --field: #0a0f11;
+    --opened: #2b3a41;
+    --due: #f1b935;
+    --due-lettering: #10181b;
+  }
 }
 
 * {
@@ -162,7 +193,7 @@ button {
   align-items: center;
   justify-content: center;
   background: var(--slate);
-  color: var(--paper);
+  color: var(--slate-lettering);
   font-size: var(--size-name);
   letter-spacing: var(--track-name);
 }
@@ -434,7 +465,7 @@ button {
 
 .total.marked {
   background: var(--due);
-  color: var(--ink);
+  color: var(--due-lettering);
 }
 
 .opened-figure:not(.marked) {
@@ -458,7 +489,7 @@ button {
 .column-heads {
   margin-top: 14px;
   height: 18px;
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .column-heads span {
@@ -471,7 +502,7 @@ button {
 .row {
   position: relative;
   height: var(--row-height);
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .row-label {
@@ -569,7 +600,7 @@ button {
   min-height: 0;
   overflow-y: auto;
   margin-top: 12px;
-  border-top: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-top: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .none-yet {
@@ -578,7 +609,7 @@ button {
 
 .matter {
   padding: 10px 0 12px;
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .title {
@@ -628,7 +659,7 @@ button {
   height: var(--project-height);
   padding: 0 11px;
   background: var(--slate);
-  color: var(--paper);
+  color: var(--slate-lettering);
   font-size: var(--size-project);
   letter-spacing: var(--track-control);
 }

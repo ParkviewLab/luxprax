@@ -27,11 +27,12 @@
 //   LUXPRAX_FIXTURE=<category> the same, with that category's row opened at
 //                              start (a CATEGORIES id, e.g. tangents).
 
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
+import themeCss from '../renderer/src/theme.css?raw'
 import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
@@ -49,6 +50,7 @@ import { setDueById } from './dueing.js'
 import { createDashboardOpener, handleDashboard } from './dashboardWindow.js'
 import { registerSpotlight } from './spotlightIpc.js'
 import { createAgentServer } from './agentServer.js'
+import { ground } from './theme-values.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -107,7 +109,7 @@ function startReading() {
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
   ipcMain.handle('matter:due', (_event, category, id, shown, due) => setDueById(readings, String(category), String(id), String(shown), due))
   handleDashboard({ ipcMain, address: () => settings?.dashboardAddress, show: (url) => dashboard.show(url) })
-  handleSettings({ store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
+  handleSettings({ ipcMain, nativeTheme, store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
   registerSpotlight({
     ipcMain,
     settings: () => settings,
@@ -193,7 +195,8 @@ function createWindow() {
     minHeight: MIN_HEIGHT,
     useContentSize: true,
     title: 'Luxprax',
-    backgroundColor: '#bdd5d6', // the ground, --ground in theme.css
+    // The ground of the appearance in force (set by handleSettings, before the first window), so that the window does not flash the other whilst it loads.
+    backgroundColor: ground(themeCss, nativeTheme.shouldUseDarkColors),
     alwaysOnTop: !!settings?.stayAbove,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

@@ -9,7 +9,7 @@
 
 import { readFileSync } from 'node:fs'
 import { saveSettings } from './settings.js'
-import { MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
+import { APPEARANCES, MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
 
 const text = (v) => typeof v === 'string' && v.trim() !== ''
 const list = (v) => Array.isArray(v) && v.every(text)
@@ -27,6 +27,7 @@ const CHECKS = {
   stayAbove: { ok: (v) => typeof v === 'boolean', says: 'on or off' },
   weeklyCheckModel: { ok: (v) => MODELS.includes(v), says: MODELS.join(', ') },
   weeklyCheckLimitMinutes: { ok: (v) => Number.isInteger(v) && v >= 1 && v <= MAX_LIMIT_MINUTES, says: `whole minutes from 1 to ${MAX_LIMIT_MINUTES}` },
+  appearance: { ok: (v) => APPEARANCES.includes(v), says: APPEARANCES.join(', ') },
 }
 
 /** The settings whose change alters what is read, so that a reading follows at once. */

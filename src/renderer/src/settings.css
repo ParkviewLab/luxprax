@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --field-face: Menlo, Monaco, monospace;
   --size-field: 11.5px;
   --switch-cell: 50px;
+  --switch-cell-wide: 66px; /* a cell of a setting's own words, as "System" */
   --choice-width: 100px;
   --preference-height: 33px;
 }
@@ -97,7 +98,7 @@ input.field,
 
 input.field:focus,
 .field:focus-within {
-  background: var(--paper);
+  background: var(--field);
 }
 
 .folder-line {
@@ -142,12 +143,12 @@ input.field:focus,
 }
 
 .preference-list {
-  border-top: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-top: var(--rule-row) solid var(--rule-row-colour);
   margin-top: 28px;
 }
 
 .preference-wrap {
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .preference {
@@ -181,6 +182,10 @@ input.field:focus,
   color: var(--ink);
   font-size: var(--size-control-small);
   letter-spacing: var(--track-control);
+}
+
+.switch.wide .cell {
+  width: var(--switch-cell-wide);
 }
 
 .cell + .cell {

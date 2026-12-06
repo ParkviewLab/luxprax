@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   gap: 10px;
   min-height: 31px;
   padding: 0 0 0 12px;
-  border-bottom: var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
 }
 
 .spot-title {
@@ -80,7 +80,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 .spot-control .control.spot-done[aria-disabled='true'] {
   background: var(--slate);
   border-color: var(--slate);
-  color: var(--paper);
+  color: var(--slate-lettering);
 }
 
 .spot-form {
@@ -96,7 +96,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   min-width: 0;
   height: 24px;
   padding: 0 6px;
-  background: var(--paper);
+  background: var(--field);
   border: var(--outline) solid var(--ink);
   border-radius: 0;
   color: var(--ink);

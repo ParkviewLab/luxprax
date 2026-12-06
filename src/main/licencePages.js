@@ -4,19 +4,18 @@
 // The pages of the About and Open Source Licenses windows (licences.js), as
 // HTML strings built from their data alone, so that they can be tested
 // without Electron. Both take the look from the window's own stylesheet: the
-// named values of theme.css's :root, and Michroma given as data, since a page
-// loaded from a data: URL cannot reach the font's file.
+// named values of theme.css's :root and of its dark theme, so that they follow
+// the appearance as the main window does, and Michroma given as data, since a
+// page loaded from a data: URL cannot reach the font's file.
+
+import { themeBlocks } from './theme-values.js'
 
 export const SOURCE_URL = 'https://github.com/ParkviewLab/luxprax'
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-/** The :root block of theme.css, which holds every named value of the look. */
-export function rootValues(themeCss) {
-  const m = /:root\s*\{[^}]*\}/.exec(themeCss)
-  if (!m) throw new Error('theme.css has no :root block')
-  return m[0]
-}
+/** The :root block of theme.css, which holds every named value of the look, and the dark theme's block. */
+export const rootValues = themeBlocks
 
 /** The style both pages share: the named values, Michroma, and the ground. */
 function baseStyle({ themeCss, fontBase64 }) {
@@ -29,10 +28,10 @@ function baseStyle({ themeCss, fontBase64 }) {
   html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--face-text);font-size:var(--size-fact);line-height:1.5;-webkit-font-smoothing:antialiased;cursor:default}
   .display{font-family:var(--face-display);text-transform:uppercase;white-space:nowrap}
   .small{font-size:var(--size-note);font-weight:500;letter-spacing:var(--track-small);text-transform:uppercase;color:var(--muted);white-space:nowrap}
-  .name{display:inline-flex;align-items:center;justify-content:center;width:var(--name-width);height:var(--name-height);background:var(--slate);color:var(--paper);font-size:var(--size-name);letter-spacing:var(--track-name)}
+  .name{display:inline-flex;align-items:center;justify-content:center;width:var(--name-width);height:var(--name-height);background:var(--slate);color:var(--slate-lettering);font-size:var(--size-name);letter-spacing:var(--track-name)}
   .bar-rule{border-top:var(--rule-heavy) solid var(--ink);border-bottom:var(--rule-thin) solid var(--ink);height:calc(var(--rule-heavy) + 2px + var(--rule-thin))}
   a{color:var(--ink);text-decoration:underline;text-decoration-thickness:var(--rule-thin);text-underline-offset:2px;cursor:pointer}
-  a:hover{color:var(--slate)}`
+  a:hover{color:var(--mid)}`
 }
 
 // Escape dismisses the window, as it does a dialog.
@@ -47,7 +46,7 @@ export function aboutPage({ version, description, themeCss, fontBase64 }) {
   .ver{font-size:var(--size-control);letter-spacing:var(--track-control)}
   .bar-rule{margin-top:var(--bar-rule-gap)}
   p{margin:14px 0 0;font-size:var(--size-title)}
-  .copy{margin-top:auto;padding-top:14px;border-top:var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity));display:flex;justify-content:space-between;align-items:baseline}
+  .copy{margin-top:auto;padding-top:14px;border-top:var(--rule-row) solid var(--rule-row-colour);display:flex;justify-content:space-between;align-items:baseline}
   .copy a{font-size:var(--size-fact)}
 </style>
 <div class="wrap">
@@ -106,12 +105,12 @@ export function licencesPage({ list, href, themeCss, fontBase64 }) {
   .sub{margin:10px 0 0;color:var(--mid)}
   main{flex:1;overflow-y:auto;padding:0 var(--margin) var(--margin);-webkit-user-select:text;user-select:text}
   .st{margin:20px 0 6px}
-  .card{padding:8px 0 9px;border-bottom:var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity))}
-  .cards{border-top:var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity))}
+  .card{padding:8px 0 9px;border-bottom:var(--rule-row) solid var(--rule-row-colour)}
+  .cards{border-top:var(--rule-row) solid var(--rule-row-colour)}
   .hn{font-size:var(--size-title)} .hr{color:var(--mid)} .hm{color:var(--muted)}
   table{width:100%;border-collapse:collapse}
-  th{text-align:left;padding:0 10px 4px 0;border-bottom:var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity))}
-  td{padding:6px 10px 6px 0;border-bottom:var(--rule-row) solid rgb(16 24 27 / var(--rule-row-opacity))}
+  th{text-align:left;padding:0 10px 4px 0;border-bottom:var(--rule-row) solid var(--rule-row-colour)}
+  td{padding:6px 10px 6px 0;border-bottom:var(--rule-row) solid var(--rule-row-colour)}
   td.m{color:var(--mid);white-space:nowrap}
   .foot{margin-top:18px;color:var(--muted);line-height:1.8}
   .missing{padding:48px 0;text-align:center;color:var(--mid);line-height:1.9}
