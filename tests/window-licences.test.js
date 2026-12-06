@@ -48,7 +48,7 @@ describe('licencesPage', () => {
     expect(page).not.toContain('and plans')
     expect(page).toContain('OFL-1.1 · © 2011 The Michroma Project Authors')
     expect(page).toContain(`href="${href('LICENSES/OFL-1.1.txt')}"`)
-    expect(page).toContain('MIT · © 2020-2024 Paweł Kuna')
+    expect(page).toContain('MIT · © 2020-2026 Paweł Kuna')
     expect(page).toContain(`href="${href('LICENSES/MIT.txt')}"`)
   })
 

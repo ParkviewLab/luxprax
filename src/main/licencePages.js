@@ -66,7 +66,7 @@ export const HIGHLIGHTS = [
   { pkg: 'electron', label: 'Electron', role: 'Desktop runtime (Chromium and Node.js)', note: 'MIT · bundles Chromium and Node.js', repo: 'https://github.com/electron/electron' },
   { pkg: 'yaml', label: 'yaml', role: 'Frontmatter of notes' },
   { label: 'Michroma', role: 'The display typeface', note: 'OFL-1.1 · © 2011 The Michroma Project Authors', file: 'LICENSES/OFL-1.1.txt', repo: 'https://github.com/googlefonts/Michroma-font' },
-  { label: 'Tabler Icons', role: 'Outlines of two icons in the bar', note: 'MIT · © 2020-2024 Paweł Kuna', file: 'LICENSES/MIT.txt', repo: 'https://github.com/tabler/tabler-icons' },
+  { label: 'Tabler Icons', role: 'Outlines of two icons in the bar', note: 'MIT · © 2020-2026 Paweł Kuna', file: 'LICENSES/MIT.txt', repo: 'https://github.com/tabler/tabler-icons' },
 ]
 
 /**

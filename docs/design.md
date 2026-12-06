@@ -67,7 +67,7 @@ Luxprax reads when it starts, when it is brought forward, and every fifteen minu
   - **Every answer carries** `gathered_at`, `age_seconds` and `problems`. The service answers 200 for any answer, a partial one included, and 503 only where the gather itself failed, in which case Luxprax falls back to `gh`.
   - **Luxprax allows these requests 20 seconds,** since a fresh gather may take 15.
 - **Merges not yet released are no longer read from the clones,** as first approved. A clone that is behind its remote would have given a figure different from the Dashboard's for the same repository, and the Dashboard's would have been the true one. Where `gh` is the source, Luxprax applies the Dashboard's written rule as nearly as `gh` allows and says that the figure is approximate.
-- **Whether a weekly report has been opened** is a property in the report's own note, written when the owner opens it through Luxprax (from 0.4.0; see section 7).
+- **Whether a weekly report has been opened** is a property in the report's own note, written when the owner opens it through Luxprax (from 0.5.0; see section 7).
 - **Whether a run of another scheduled task has been opened** is read from the Claude app's own record of the session, which holds the task's name, when the run last did anything, and when the session was last looked at; a run looked at after it finished counts as opened. This was found in the app's files on the owner's Mac on the day and answers the question requirement 9 left open. It is the app's private record, which may change without notice; should it stop being readable, such runs are shown for fourteen days after they finish.
 
 **Ground.** One reader for each category keeps a fault in one from hiding the rest, and makes each rule of counting a thing that can be read in one place and tested by itself. Every rule in the table is one already settled in the requirements; the particulars are the choices of means the requirements left open.
@@ -111,7 +111,7 @@ The arrangement of the window at rest was approved by the owner on 29 November 2
 One window in landscape, about twice as wide as it is tall, meant to be left open.
 
 ```
-Luxprax           last report 24 Nov                             [radar] [mark] [gear]
+Luxprax                                      last report 24 Nov  [radar] [mark] [gear]
 ---------------------------------------------------------------------------------------
 Everything                        3 due | Spotlighted                                4
                       due  outstanding  |   garnet-scoping
@@ -128,7 +128,7 @@ Merges not yet released -            6  |
 
 The figures and entries in the sketch are illustrations, not counts.
 
-- **One bar across the top:** the name at the left; at the right the date of the last report, which opens that report, the control "Run the check now", the control "Dashboard" (added 5 December 2026), and the settings (the report's date and the control from 0.4.0; see section 7).
+- **One bar across the top:** the name at the left; at the right the date of the last report, which opens that report, the control "Run the check now", the control "Dashboard" (added 5 December 2026), and the settings (the report's date and the control from 0.5.0; see section 7).
 - **Two columns beneath it,** each with a heading that carries its figure on the same line: "Everything" with the total due, and "Spotlighted" with its count.
 - **Everything** holds the nine rows, each with the category's name, how many are due and how many outstanding. The six kinds that cannot be due show a dash and not a nought. A note that belongs to a row ("+52 unclassified", "not current"; altered 5 December 2026: the first is no more, the plans folder not being read) sits beside the row's name on the same line.
 - **Spotlighted** holds the list, grouped by project in alphabetical order with the entries that have no project last, and scrolls by itself when it is longer than its space. Each entry has a control to remove it, which moves it to the dated record (requirement 15); nothing but that control removes one.
@@ -137,7 +137,7 @@ The figures and entries in the sketch are illustrations, not counts.
 
 **Amended 5 December 2026,** on the owner's word ("i think we should add a button to the Luxprax top chrome to show the dashboard window. sometime i just want to see the daskboard to see what's going on there."). The bar carries a control "Dashboard" immediately to the left of "Settings", drawn as the bar's other controls are. Selecting it shows the Dashboard's window (section 8). Whilst the settings hold no web address for the Dashboard, the control is shown disabled, as "Run the check now" is, and its title says that no address is set for the Dashboard in the settings; it is enabled, without a restart, once an address is set in the settings view, and disabled again should the settings cease to hold one. Where the window cannot be shown, the bar says why beside the control until the control is next selected or the settings change.
 
-**Amended 5 December 2026,** on the owner's word ("icons only. make the gear turn on mouse over."), chosen from drawings put to the owner that day. The bar's three controls show icons and no words; in the sketch above they are `[radar]`, `[mark]` and `[gear]`. Each control keeps the theme's outline and height, and the three are of one size. "Run the check now" is a radar: a circle with a sweep and a dot. The Dashboard's control is GitHub's mark in outline (Tabler Icons' `brand-github`), with two eyes added by this project (LICENSING.md). "Settings" is a gear (Tabler Icons' `settings`). Each moves only whilst the pointer is over it, never at rest, never whilst the control is shown disabled, and never where the system asks for reduced motion: the radar's sweep turns once in 2.6 seconds, and as its leading line passes the dot the dot swells and a ring spreads from it and fades; the eyes blink twice and pause, every 2.2 seconds; the gear turns once in 3.2 seconds. So "Run the check now" stays still until 0.4.0. The words become each control's tooltip and its accessible name: "Run the check now", shown until 0.4.0 as "Run the check now (from 0.4.0)"; "Show Dashboard", or, whilst no address is set, "No address is set for the Dashboard in the settings"; and "Settings". The icons take every colour from the theme's variables, so that a change of the variables alone recolours them.
+**Amended 5 December 2026,** on the owner's word ("icons only. make the gear turn on mouse over."), chosen from drawings put to the owner that day. The bar's three controls show icons and no words; in the sketch above they are `[radar]`, `[mark]` and `[gear]`. Each control keeps the theme's outline and height, and the three are of one size. "Run the check now" is a radar: a circle with a sweep and a dot. The Dashboard's control is GitHub's mark in outline (Tabler Icons' `brand-github`), with two eyes added by this project (LICENSING.md). "Settings" is a gear (Tabler Icons' `settings`). Each moves only whilst the pointer is over it, never at rest, never whilst the control is shown disabled, and never where the system asks for reduced motion: the radar's sweep turns once in 2.6 seconds, and as its leading line passes the dot the dot swells and a ring spreads from it and fades; the eyes blink twice and pause, every 2.2 seconds; the gear turns once in 3.2 seconds. So "Run the check now" stays still until 0.5.0. The words become each control's tooltip and its accessible name: "Run the check now", shown until 0.5.0 as "Run the check now (from 0.5.0)"; "Show Dashboard", or, whilst no address is set, "No address is set for the Dashboard in the settings"; and "Settings". The icons take every colour from the theme's variables, so that a change of the variables alone recolours them.
 
 **How it was reached.** The agent first drew a tall, narrow window with the total at the top, the rows, the list beneath them and the controls at the foot. The owner judged it "terrible", cut the drawing into its four parts on the session's board and laid them out as above: the bar across the top, the rows at the left, the list at the right. At that width the first drawing had also let labels run onto two lines and a button's text out of its box. The owner then moved the total due onto the left column's heading line, to match the count on Spotlighted's. For that column's heading the owner had written "Everything" and asked whether a better word existed; the agent proposed "Waiting" and, asked whether it was really better, withdrew it.
 
@@ -168,7 +168,7 @@ In the menu bar on macOS and the top bar on Ubuntu, Luxprax shows its symbol, a 
 
 ### The look
 
-Approved by the owner on 29 November 2026 ("Yes, we can tweak it later"), from a drawing placed on the session's board. It is a first version and is expected to be adjusted.
+Approved by the owner on 29 November 2026 ("Yes, we can tweak it later"), from a drawing placed on the session's board. It is a first version and is expected to be adjusted. The colours named in this section are the light theme's; the dark theme's, added 5 December 2026, are given in their own paragraph below.
 
 ![The look, draft 2: the window at rest](images/display-look-draft-2.png)
 
@@ -185,7 +185,7 @@ The owner refused the agent's first recommendation (the dark base Scrinotia and 
 
 **The dark theme, added 5 December 2026,** on the owner's word ("can we add a setting to the settings screen for choosing light mode, dark mode, or system") and the proposal the owner accepted ("Yes, build both"). The setting Appearance (section 3) chooses Light, Dark or System, and takes effect at once. The main process gives it to Electron's `nativeTheme` as its `themeSource`, at start and on every change; every window's page then takes the dark values of its stylesheet under `@media (prefers-color-scheme: dark)`, the window's native parts (scrollbars, a date's picker, a list's popup) agree with it by `color-scheme`, and System follows the machine as it changes, with no code of Luxprax's. The windows' grounds whilst their pages load are read from the stylesheet for the appearance in force.
 
-- **The principle:** the light theme's ink and ground exchanged (`--ground` `#10181b`, `--ink` `#bdd5d6`); the slate, `#2b3a41`, behind the opened row and under the pointer (`--opened`); the amber of due, `#F1B935`, kept and lettered dark. Facts and small labels are paler steps below the ink (`--mid` `#a3babc`, `--muted` `#94adb0`). These are a first version, to be judged by the owner in a development build and adjusted from what they see.
+- **The principle:** the light theme's ink and ground exchanged (`--ground` `#10181b`, `--ink` `#bdd5d6`); the slate, `#2b3a41`, behind the opened row and under the pointer (`--opened`); the amber of due, `#F1B935`, kept and lettered dark. Facts and small labels are dimmer steps below the ink (`--mid` `#a3babc`, `--muted` `#94adb0`). These are a first version, which the owner tried in a development build before its release in 0.4.0 (decisions, 5 December 2026).
 - **Variables split where a meaning did not survive the exchange,** each named for its role: `--paper` is now lettering on an ink block only, and the glint in the eyes of the Dashboard's control, so on the dark theme it is dark lettering on a pale block and the eyes are pale with a dark glint; `--slate-lettering` letters the slate blocks (the name, the project labels), pale in both themes; `--due-lettering` letters the amber block, dark in both; `--field` is the ground of a field being typed in, which was the paper. The thin rules between rows are `--rule-row-colour`, the ink faded by `--rule-row-opacity`, where each rule had written the ink as a literal. No colour is written as a literal anywhere but in the two sets of definitions in `theme.css`; the figure in the menu bar keeps its own, being drawn for the menu bar and not the window.
 - **The thresholds:** every pairing of lettering and its background that the window draws keeps a contrast of at least 4.5 to 1 in both themes, and the outlines of controls and the rules at least 3 to 1; a test computes each from the stylesheet's definitions (`tests/window-theme.test.js`). Meeting it changed one value of the approved light theme: `--muted`, `#5d7479`, stood at 3.2 to 1 on the ground and 4.0 on the opened band, and is darkened to `#4a5d62` (4.5 and 5.6).
 - **The About and Open Source Licenses pages** take the dark block with the rest of the named values, and so follow the appearance as the main window does.
@@ -205,7 +205,7 @@ Choices in these two drawings that were the agent's, put to the owner with the d
 - **The opened category's due figure** is white on a black block, as a row's is.
 - **The settings take the place of both columns,** beneath the same bar, with the "Settings" control shown filled whilst they are open; selecting it again returns to the two columns.
 - **The ten settings (nine from 5 December 2026, ten again with the appearance the same day) are in two groups,** "This machine" (the places Luxprax reads) and "Preferences", after the two reasons section 3 gives for a thing being a setting.
-- **A switch is a pair of cells, "Off" and "On",** the one in force filled.
+- **A switch is a row of cells, "Off" and "On", or for the appearance (added 5 December 2026) "Light", "Dark" and "System",** the one in force filled.
 - **A change takes effect when it is made;** there is no control to save.
 
 **The menu-bar figure, settled by the owner on 4 December 2026 ("let's go with this for now"),** after a series of drawings on the session's board:
@@ -285,7 +285,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 
 ## 7. The weekly check
 
-Not built in 0.3.0: no task is made, the button is shown disabled, the bar shows no report date, and Luxprax writes no `opened` property.
+Not built in 0.4.0, and planned for 0.5.0: no task is made, the button is shown disabled, the bar shows no report date, and Luxprax writes no `opened` property.
 
 Approved by the owner on 29 November 2026, with the day and hour changed: "yes, but not on Monday at 08:30, do it on Friday at 18:00." It gives form to requirements 9 and 11, as requirement 9 was altered on 29 November.
 

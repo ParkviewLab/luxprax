@@ -9,10 +9,10 @@
 // 1. A weekly check's report: one note in the Library's `Luxprax/Weekly
 //    checks` (design section 7), outstanding unless its head says
 //    `opened: true`, the property Luxprax is to write when the owner opens
-//    it (design section 2), from 0.4.0; nothing writes it in 0.3.0. A
+//    it (design section 2), from 0.5.0; nothing writes it before then. A
 //    report with no `opened` property, or no head, is outstanding. The
 //    book does not exist until the weekly check, planned for release
-//    0.4.0, makes it, and a missing book gives no matters.
+//    0.5.0, makes it, and a missing book gives no matters.
 //
 // 2. A run of any other scheduled task: one session in the Claude desktop
 //    app's own records, `claude-code-sessions/<account>/<organisation>/
