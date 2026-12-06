@@ -4,6 +4,21 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.4.0] - 2026-12-05
+
+### Highlights
+
+The toolbar gains a control that opens the Dashboard window directly, and its three controls — the check, the Dashboard and Settings — are now icons with the former wording kept as tooltips and accessible names. A new Appearance setting offers Light, Dark and System, defaulting to System and taking effect immediately, with a dark theme applied across the application's windows including the About and Open Source Licenses pages. The Dashboard control is disabled while no Dashboard address is configured, and the weekly check is now scheduled for a later release, as its control's label states.
+
+### Features
+
+- A control in the bar shows the Dashboard's window, and the bar's controls become icons (#32)
+- Add an Appearance setting (Light, Dark, System) and a dark theme (#33)
+
+### Docs
+
+- Release the Dashboard's control, the bar's icons and the Appearance setting as 0.4.0; the weekly check becomes 0.5.0 (#34)
+
 ## [v0.3.0] - 2026-12-05
 
 ### Highlights
