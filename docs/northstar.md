@@ -37,7 +37,7 @@ The list above says what each intent is; the sections below say how Luxprax meet
 
 ### 1. What is set aside comes back
 
-A reassessment date is set by the owner, on a tangent, a proposal or idea, or a plan, and is kept as a `due` property in the matter's own note; no rule gives a matter a date, and a matter with no date is outstanding and never due (requirements 5 and 6). When a date comes, the matter is counted as due in its row, the menu-bar figure shows the total due, and, where the owner has turned it on, one notification says so (requirement 10). The other six kinds cannot be given a date and are never due; they are kept in view by their outstanding counts.
+A reassessment date is set by the owner, on a tangent, a proposal or idea, or a near-term plan, and is kept as a `due` property in the matter's own note; no rule gives a matter a date, and a matter with no date is outstanding and never due (requirements 5 and 6). When a date comes, the matter is counted as due in its row, the menu-bar figure shows the total due, and, where the owner has turned it on, one notification says so (requirement 10). The other six kinds cannot be given a date and are never due; they are kept in view by their outstanding counts.
 
 ### 2. What is set aside is easily reviewed
 

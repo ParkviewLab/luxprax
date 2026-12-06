@@ -12,7 +12,7 @@
 // process. The settings (settings.js) take the place of the two columns
 // whilst open. The bar's control "Dashboard" shows the Dashboard's window, by
 // the main process, and is disabled whilst no address is set for it. The
-// check comes in 0.5.0.
+// check comes in 0.6.0.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
