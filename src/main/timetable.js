@@ -15,8 +15,9 @@
 // a failed run is not tried again, since each run costs money. A run of the
 // button does not count as the timetable's.
 //
-// Whether the run is due is asked at Luxprax's start, once a minute and when
-// the computer wakes (index.js). Whilst a run of either kind is in progress
+// Whether the run is due is asked at Luxprax's start and once a minute
+// (index.js); after the computer wakes nothing is asked for two minutes, so
+// that the network is back first. Whilst a run of either kind is in progress
 // nothing is started, and the due run waits for the next minute after it has
 // ended. A due run that was not started (Claude Code signed out, or the run
 // could not be started) is tried again no sooner than an hour later, so that
@@ -34,6 +35,12 @@ export const RUN_HOUR = 18
 
 /** How often whether the run is due is asked. */
 export const CHECK_EVERY_MS = 60 * 1000
+
+/** How long after the computer wakes nothing is started, so that the network is back first (the owner's ruling of 6 December 2026, "Yes, two minutes"). */
+export const WAKE_DELAY_MS = 2 * 60 * 1000
+
+/** A gap between two askings longer than this is taken as the computer having slept. */
+export const WAKE_GAP_MS = 3 * CHECK_EVERY_MS
 
 /** How long a due run that was not started waits before it is tried again. */
 export const RETRY_AFTER_MS = 60 * 60 * 1000
@@ -123,6 +130,8 @@ export function createTimetable({ runner, readLast, writeLast, now = () => new D
   let retryAt = null // a due run not started is not tried before this
   let interval = null
   let stopped = false
+  let askedAt = null // when whether the run is due was last asked
+  let holdUntil = 0 // after waking, nothing is asked before this
 
   function keep(at) {
     last = at
@@ -160,16 +169,33 @@ export function createTimetable({ runner, readLast, writeLast, now = () => new D
   /** check, with any failure given to onError rather than thrown. */
   const ask = () => check().catch(onError)
 
+  /**
+   * The minute's asking. A gap since the last tick longer than the timer
+   * allows means the computer slept; whichever comes first after waking,
+   * this or the waking itself, holds the asking for two minutes.
+   */
+  function tick() {
+    const at = now().getTime()
+    if (askedAt !== null && at - askedAt > WAKE_GAP_MS) holdUntil = at + WAKE_DELAY_MS
+    askedAt = at
+    if (at < holdUntil) return
+    return ask()
+  }
+
   return {
     check,
     /** Asks at once, then once a minute. */
     start() {
       if (stopped || interval != null) return
+      askedAt = now().getTime()
       ask()
-      interval = timers.setInterval(ask, CHECK_EVERY_MS)
+      interval = timers.setInterval(tick, CHECK_EVERY_MS)
     },
-    /** Asks at once, as on the computer's waking. */
-    wake: ask,
+    /** The computer has woken: nothing is asked for two minutes, so that the network is back first; the minute's timer asks after that. */
+    wake() {
+      holdUntil = now().getTime() + WAKE_DELAY_MS
+      askedAt = now().getTime()
+    },
     /** Asks no more: Luxprax is quitting. */
     stop() {
       stopped = true

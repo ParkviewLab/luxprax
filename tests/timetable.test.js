@@ -285,7 +285,7 @@ describe('the timetable', () => {
     expect(h.written).toEqual([local(2026, 12, 11, 20).toISOString()])
   })
 
-  it('asks at once and then once a minute, on waking, and no more once stopped', async () => {
+  it('asks at once and then once a minute, and no more once stopped', async () => {
     vi.setSystemTime(local(2026, 12, 11, 17, 59))
     const h = harness({ last: local(2026, 12, 4, 18) })
     h.timetable.start()
@@ -296,8 +296,8 @@ describe('the timetable', () => {
     h.runner.busy = false
     h.timetable.stop()
     vi.setSystemTime(local(2026, 12, 18, 18))
-    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS * 3)
-    await h.timetable.wake()
+    h.timetable.wake()
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS * 5)
     expect(h.runner.starts).toEqual(['timetable'])
   })
 
@@ -327,10 +327,33 @@ describe('the timetable', () => {
     expect(runner.starts).toHaveLength(2)
   })
 
-  it('asks when the computer wakes', async () => {
-    vi.setSystemTime(local(2026, 12, 12, 8)) // asleep at 18:00 on the Friday
+  it('starts nothing for two minutes after the computer wakes, then starts the due run', async () => {
+    vi.setSystemTime(local(2026, 12, 11, 17, 58))
     const h = harness({ last: local(2026, 12, 4, 18) })
-    await h.timetable.wake()
+    h.timetable.start()
+    await vi.advanceTimersByTimeAsync(0)
+    // Asleep at 18:00 on the Friday; woken the next morning.
+    vi.setSystemTime(local(2026, 12, 12, 8))
+    h.timetable.wake()
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual([])
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
     expect(h.runner.starts).toEqual(['timetable'])
+    h.timetable.stop()
+  })
+
+  it('holds for two minutes where the minute\'s timer comes before the waking', async () => {
+    vi.setSystemTime(local(2026, 12, 11, 17, 58))
+    const h = harness({ last: local(2026, 12, 4, 18) })
+    h.timetable.start()
+    await vi.advanceTimersByTimeAsync(0)
+    vi.setSystemTime(local(2026, 12, 12, 8)) // the clock jumps as after a sleep
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual([])
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual([])
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual(['timetable'])
+    h.timetable.stop()
   })
 })
