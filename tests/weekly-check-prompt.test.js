@@ -87,7 +87,8 @@ describe('the weekly check\'s prompt', () => {
   })
 
   it('lists each category to its end, by list_waiting\'s offset and next_offset, before choosing', () => {
-    expect(body).toContain('`offset` set to the last answer\'s `next_offset` until `next_offset` is `null`')
+    expect(body).toContain('with `offset` set to the last answer\'s `next_offset` and with `reading` set to the `reading` of that category\'s first answer, until `next_offset` is `null`')
+    expect(body).toContain('If a later page is refused because Luxprax has read again, ask for that category again from `offset` 0.')
     expect(body).toMatch(/every category is listed before anything is chosen/)
     expect(body).toMatch(/saved to a file because of its size, read that file with the Read tool/)
   })
