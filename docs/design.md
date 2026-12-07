@@ -344,7 +344,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), as amended the same
 
 **Notifications.**
 
-- **Two kinds, each with its own switch, each off until turned on** (section 3): a matter has fallen due; a report has arrived.
+- **Two kinds, each with its own switch, each off until turned on** (section 3): a matter has fallen due; a report has arrived. *Altered 7 December 2026, by the owner's ruling that weekly reports are no longer listed as matters (section 2):* as built, a report that has arrived is a run of another scheduled task, since a notification follows the matters of the row.
 - **How "once" is kept without a store.** Luxprax compares each reading with the one before it, which is all it remembers (requirement 8). A matter that was not due at the last reading and is due at this one is announced; so is a report or a run that was not there at the last reading. What was already due or already there when Luxprax started is not announced; it is in the figures and in the menu bar.
 - **Several at one reading** make one notification that gives the number.
 - **Selecting a notification** brings the window forward with that matter's category opened, or opens the report.

@@ -195,7 +195,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 Settled 28 November 2026 ("Yes, once each"), to the first of the options put: a notification once when a matter falls due and once when a report arrives, off until turned on.
 
 - **When a matter falls due:** a tangent, a proposal or a plan whose due date has come.
-- **When a report of a scheduled run arrives,** the weekly check's among them. *Altered 7 December 2026: the weekly check's reports are no longer listed as matters, so, as built, a notification arises only for a run of another scheduled task; the owner has not ruled on whether a weekly report's arrival is to be announced.*
+- **When a report of a scheduled run arrives,** the weekly check's among them. *Altered 7 December 2026, by the owner's ruling: the weekly check's reports are no longer listed as matters, so, as built, a notification of this kind arises only for a run of another scheduled task.*
 - **Each is announced once.** A matter that stays due is not announced again; it waits in its row. Where several fall due together, one notification says how many.
 - **Selecting the notification** brings the tool forward at that matter.
 - **Off until the owner turns them on,** each of the two kinds separately, as speech is in garnet-scoping.
