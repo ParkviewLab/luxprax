@@ -110,6 +110,8 @@ describe('the options given to Claude Code', () => {
     expect(allow).toEqual(expect.arrayContaining(['Read', 'Glob', 'Grep', 'Bash(git log *)', 'Bash(gh pr view *)']))
     const bash = allow.filter((r) => r.startsWith('Bash'))
     for (const rule of bash) expect(rule).toMatch(/^Bash\((git|gh) [a-z-]+( [a-z-]+)?( \*)?\)$/)
+    // `git ls-remote --upload-pack=<program>` runs that program.
+    expect(bash.some((r) => r.includes('ls-remote'))).toBe(false)
     for (const writing of ['push', 'commit', 'merge ', 'checkout', 'reset', 'tag', 'branch', 'gh api', 'pr merge', 'pr create', 'issue create', 'issue close']) {
       expect(bash.some((r) => r.includes(writing))).toBe(false)
     }
@@ -146,6 +148,7 @@ describe('finding Claude Code', () => {
     const env = runEnvironment({ env: { PATH: '/usr/bin:/bin', OTHER: 'x' }, home, claude: '/x/bin/claude' })
     expect(env.OTHER).toBe('x')
     expect(runEnvironment({ env: { CLAUDECODE: '1' }, home, claude: '/x/claude' })).not.toHaveProperty('CLAUDECODE')
+    expect(runEnvironment({ env: {}, home, claude: '/x/claude' }).GIT_OPTIONAL_LOCKS).toBe('0')
     expect(env.PATH.split(':')).toEqual(['/x/bin', '/usr/bin', '/bin', '/opt/homebrew/bin', '/usr/local/bin', join(home, '.local/bin')])
   })
 })
@@ -545,6 +548,15 @@ describe('the run started by the timetable', () => {
     expect((await harness({ claude: null }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
     expect((await harness({ spawnThrows: 'EACCES' }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
     expect(out).toEqual([])
+  })
+
+  it('is not told of a spawn that fails after spawn() has returned', async () => {
+    const told = []
+    const h = harness({ failsToSpawn: true })
+    await h.runner.start('timetable', { onSpawn: (at) => told.push(at) })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(h.runner.state()).toMatchObject({ state: 'unstartable' })
+    expect(told).toEqual([])
   })
 
   it('starts nothing whilst a run of the button is in progress, and the button nothing whilst its run is', async () => {

@@ -139,6 +139,9 @@ export function runEnvironment({ env, home, claude }) {
   // A Luxprax started from within a Claude Code session would otherwise pass
   // on the marker by which Claude Code takes itself to be nested.
   delete out.CLAUDECODE
+  // `git status` may otherwise rewrite a clone's index, a write into the
+  // owner's repository, and hold its lock against the owner's own commands.
+  out.GIT_OPTIONAL_LOCKS = '0'
   return out
 }
 
@@ -207,7 +210,6 @@ export const READ_COMMANDS = [
   'git diff',
   'git rev-parse',
   'git ls-files',
-  'git ls-remote',
   'git merge-base',
   'git describe',
   'git blame',
@@ -425,15 +427,10 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     } catch (err) {
       return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
     }
-    try {
-      onSpawn?.(now())
-    } catch {
-      // What is told of the spawn does not stop the run once it is started.
-    }
-    return run(proc, minutes, prompt, claude)
+    return run(proc, minutes, prompt, claude, onSpawn)
   }
 
-  function run(proc, minutes, prompt, claude) {
+  function run(proc, minutes, prompt, claude, onSpawn) {
     child = proc
     stopping = null
     const since = iso()
@@ -446,7 +443,16 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     proc.stdout?.on('data', (d) => (out = keep(out, String(d))))
     proc.stderr?.on('data', (d) => (err = keep(err, String(d))))
     proc.stdin?.on('error', () => {}) // a run that ends before reading its prompt
-    proc.on('spawn', () => (started = true))
+    proc.on('spawn', () => {
+      started = true
+      // Told only once the process exists: a spawn that fails after spawn()
+      // has returned is not a run.
+      try {
+        onSpawn?.(now())
+      } catch {
+        // What is told of the spawn does not stop the run once it is started.
+      }
+    })
     const finish = (next) => {
       if (limitTimer != null) timers.clearTimeout(limitTimer)
       limitTimer = null

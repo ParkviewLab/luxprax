@@ -127,17 +127,20 @@ export function createTimetable({ runner, readLast, writeLast, now = () => new D
     if (stopped || runner.running()) return
     const at = now()
     if (last === undefined) last = readLast() ?? null
-    if (last === null) return keep(at)
+    // A record later than now (kept whilst the clock was wrong) would hold
+    // the timetable back until that date: it is taken as no record.
+    if (last === null || last.getTime() > at.getTime()) return keep(at)
     if (!isDue(at, last)) return
     if (retryAt && at.getTime() < retryAt) return
-    let spawned = false
+    // Until the run's process exists, a due run counts as not started; the
+    // runner tells of the spawn after start() has resolved.
+    retryAt = at.getTime() + RETRY_AFTER_MS
     await runner.start('timetable', {
       onSpawn: (since) => {
-        spawned = true
+        retryAt = null
         keep(since)
       },
     })
-    retryAt = spawned ? null : at.getTime() + RETRY_AFTER_MS
   }
 
   /** check, with any failure given to onError rather than thrown. */
