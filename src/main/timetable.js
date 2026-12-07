@@ -4,13 +4,14 @@
 // The weekly check started by the timetable (design section 7, "By the
 // timetable"): Luxprax itself runs the check on Friday at 18:00, local time,
 // through the same runner as the button (weeklyCheck.js), with Opus at medium
-// effort. The run is due when the most recent Friday 18:00 at or before now
-// is later than the start of the last run the timetable started; that start
-// is kept in a file of Luxprax's own in its folder for data, written at the
-// moment the run is spawned. Where there is no such record (the first start
-// of a version with the timetable), the present moment is recorded as the
-// baseline, so that the first run is the next Friday 18:00 and nothing runs
-// at once. A run started counts as the week's whether it ends well or not:
+// effort. The run is due when the last run the timetable started began
+// earlier than three days before the most recent Friday 18:00 at or before
+// now, so that a run made up for a missed Friday within three days of the
+// next counts as that Friday's; that start is kept in a file of Luxprax's own
+// in its folder for data, written at the moment the run is spawned. Where
+// there is no such record (the first start of a version with the timetable),
+// the most recent Friday 18:00 is recorded as the baseline, so that the first
+// run is the next Friday 18:00 and nothing runs at once. A run started counts as the week's whether it ends well or not:
 // a failed run is not tried again, since each run costs money. A run of the
 // button does not count as the timetable's.
 //
@@ -55,16 +56,27 @@ export function lastRunTime(now) {
 }
 
 /**
- * Whether the timetable's run is due: the most recent Friday 18:00 at or
- * before now is later than the start of the last run the timetable started.
- * With no record nothing is due; the caller records the baseline.
+ * The days before a Friday 18:00 within which a run counts as that Friday's
+ * (the owner's ruling of 6 December 2026, "Yes, three days"): a run made up
+ * for a missed Friday is not followed by another within three days.
+ */
+export const COUNTS_WITHIN_DAYS = 3
+
+/**
+ * Whether the timetable's run is due: the last run the timetable started
+ * began earlier than three days before the most recent Friday 18:00 at or
+ * before now. The three days are counted by the calendar, so that a change of
+ * the clocks does not move them. With no record nothing is due; the caller
+ * records the baseline.
  * @param {Date} now
  * @param {Date|null} lastStart
  * @returns {boolean}
  */
 export function isDue(now, lastStart) {
   if (!(lastStart instanceof Date) || Number.isNaN(lastStart.getTime())) return false
-  return lastRunTime(now).getTime() > lastStart.getTime()
+  const from = lastRunTime(now)
+  from.setDate(from.getDate() - COUNTS_WITHIN_DAYS)
+  return from.getTime() > lastStart.getTime()
 }
 
 /**
@@ -128,8 +140,10 @@ export function createTimetable({ runner, readLast, writeLast, now = () => new D
     const at = now()
     if (last === undefined) last = readLast() ?? null
     // A record later than now (kept whilst the clock was wrong) would hold
-    // the timetable back until that date: it is taken as no record.
-    if (last === null || last.getTime() > at.getTime()) return keep(at)
+    // the timetable back until that date: it is taken as no record. The
+    // baseline is the most recent Friday 18:00, not the present, so that a
+    // first start within three days before a Friday does not skip that Friday.
+    if (last === null || last.getTime() > at.getTime()) return keep(lastRunTime(at))
     if (!isDue(at, last)) return
     if (retryAt && at.getTime() < retryAt) return
     // Until the run's process exists, a due run counts as not started; the
