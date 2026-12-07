@@ -230,6 +230,9 @@ export const READ_COMMANDS = [
   'gh search',
 ]
 
+/** Commands a run may never use, in any position (the owner's ruling of 6 December 2026, "Yes, deny it"). */
+export const DENIED_COMMANDS = ['gh api', 'git branch', 'git tag']
+
 /** The reading tools of Luxprax's server; its fourth, `spotlight`, is never permitted. */
 export const SERVER_READING_TOOLS = ['counts', 'list_waiting', 'list_spotlighted']
 
@@ -277,7 +280,8 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  *   checks). Denied: the server's `spotlight`. Hooks are turned off
  *   (`disableAllHooks`). Also denied: any command with `--output`, since
  *   `git log --output=<file>` was found to write the file (`git diff` and
- *   `git show` take it too); a shell redirection was found refused.
+ *   `git show` take it too); a shell redirection was found refused. And any
+ *   command with `gh api`, `git branch` or `git tag` (DENIED_COMMANDS).
  *
  * @param {{model: string, effort: string, library: string, repositoryFolders?: string[], port?: number, host?: string}} o
  * @returns {string[]}
@@ -295,8 +299,11 @@ export function claudeArguments({ model, effort, library, repositoryFolders = []
     // Covers every file-editing tool, Write among them; a Write(path) rule is ignored.
     `Edit(${reports})`,
   ]
-  // `git log`, `git show` and `git diff` write a file with `--output`.
-  const deny = ['mcp__luxprax__spotlight', 'Bash(*--output*)']
+  // `git log`, `git show` and `git diff` write a file with `--output`;
+  // `gh api` can send a request that writes, and Claude Code was found to
+  // admit it by its own rules; `git branch` and `git tag` write to `.git`
+  // when given a name.
+  const deny = ['mcp__luxprax__spotlight', 'Bash(*--output*)', ...DENIED_COMMANDS.map((c) => `Bash(*${c}*)`)]
   const servers = { mcpServers: { luxprax: { type: 'http', url: `http://${host}:${port}/mcp` } } }
   // Hooks off (managed-policy hooks excepted): in the first trial a hook of
   // one of the owner's plugins, started at the end of the run's turn, kept

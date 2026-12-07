@@ -18,8 +18,8 @@ The run reads, and writes exactly one file: its own report. This limit exists be
 You may read:
 
 - the Library (an Obsidian vault of Markdown notes; see below where it is);
-- the repositories on this machine, with read-only commands such as `git log`, `git show`, `git status`, `git branch`, `git tag` and reading files;
-- GitHub, through `gh` with read-only commands such as `gh pr view`, `gh pr list`, `gh issue view`, `gh issue list`, `gh release list`, `gh run list` and `gh api` with GET requests only;
+- the repositories on this machine, with read-only commands such as `git log`, `git show`, `git status`, `git for-each-ref`, `git describe` and reading files (never `git branch` or `git tag`, which are refused);
+- GitHub, through `gh` with read-only commands such as `gh pr view`, `gh pr list`, `gh issue view`, `gh issue list`, `gh release list` and `gh run list` (never `gh api`, which is refused);
 - a service or machine that a matter speaks of, by read-only means only: an HTTP GET request, or over SSH a command that only reports state (for example `systemctl status`, `docker ps`, `ls`). A run may find such a command refused, and then treats the matter as "Could not tell".
 
 You must not, in any way:

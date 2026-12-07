@@ -96,6 +96,11 @@ describe('the options given to Claude Code', () => {
     expect(deny).toContain('Bash(*--output*)')
   })
 
+  it('denies gh api, git branch and git tag in any position, and allows none of them', () => {
+    expect(deny).toEqual(expect.arrayContaining(['Bash(*gh api*)', 'Bash(*git branch*)', 'Bash(*git tag*)']))
+    for (const c of ['gh api', 'git branch', 'git tag']) expect(allow.some((r) => r.includes(c))).toBe(false)
+  })
+
   it('gives no rule for writing a file outside the reports\' folder, and gives it by an Edit rule, which covers Write', () => {
     const writing = allow.filter((r) => /^(Write|Edit|MultiEdit|NotebookEdit)\b/.test(r))
     expect(writing).toEqual([`Edit(/${REPORTS}/**)`])
