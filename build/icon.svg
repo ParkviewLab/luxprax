@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The Luxprax icon: the menu-bar eye, enlarged, on teal, its eye filled with yellow. Approved 4 December 2026. -->
+<!-- The Luxprax icon: the menu-bar eye, enlarged, on sky blue, its eye filled with white. Approved 4 December 2026; recoloured 7 December 2026. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="#bdd5d6"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#4cb9f2"/>
   <g transform="translate(242 291.95) scale(27)">
     <clipPath id="lid"><path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z"/></clipPath>
-    <path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z" fill="#f1b935"/>
+    <path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z" fill="#ffffff"/>
     <circle cx="10" cy="8.15" r="4.1" fill="#10181b" clip-path="url(#lid)"/>
     <circle cx="11.6" cy="6.6" r="1.05" fill="#f4fbfb"/>
     <path d="M1.5 11 C4 -0.6 16 -0.6 18.5 11 C15 15.4 5 15.4 1.5 11 Z" fill="none" stroke="#10181b" stroke-width="1.7" stroke-linejoin="round"/>
