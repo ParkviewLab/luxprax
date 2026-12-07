@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // What the bar shows of the weekly check (design section 4): the control
-// "Run the check now" in each state of a run started by the button, what is
-// said beside it, and the date of the newest report. Kept apart from the
-// page so that it can be tested alone.
+// "Run the check now" in each state of a run, started by the button or by
+// the timetable, what is said beside it, and the date of the newest report.
+// Kept apart from the page so that it can be tested alone.
 //
 // Whilst a run is in progress the control is shown lit, as a pressed control
 // is, and disabled, so that it cannot be pressed again; its radar sweeps for

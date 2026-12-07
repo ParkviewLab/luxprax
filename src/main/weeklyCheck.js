@@ -1,14 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The weekly check started by the button (design section 7, "By the button";
-// requirement 11). Luxprax starts Claude Code for one run: the prompt is the
-// body of the task file `scheduled-tasks/luxprax-weekly-check/SKILL.md`
-// followed, after a blank line, by two final lines, "Limit: <n> minutes" and
-// "Started by: the button" (a contract with the task file); the model is the
-// settings' model for the check; the working folder is the Library; and the
-// run is stopped at the settings' limit of time. One run at a time. The run's
-// state is held here and told to the window.
+// The run of the weekly check (design section 7; requirements 9 and 11),
+// started by the button or by the timetable (timetable.js). Luxprax starts
+// Claude Code for one run: the prompt is the body of the task file
+// `scheduled-tasks/luxprax-weekly-check/SKILL.md` followed, after a blank
+// line, by two final lines, "Limit: <n> minutes" and "Started by: the button"
+// or "Started by: the timetable" (a contract with the task file); the model
+// and effort are the settings' model at high effort for the button, Opus at
+// medium effort for the timetable; the working folder is the Library; and the
+// run is stopped at the settings' limit of time. One run at a time, of either
+// kind. The run's state is held here and told to the window.
 //
 // Kept free of Electron, as reading.js is: the starter of processes, the
 // signals, the timers and the finding of files are given, so that tests start
@@ -33,6 +35,16 @@ export const TASK = 'luxprax-weekly-check'
 /** The final line of the prompt of a run started by the button (a contract with the task file). */
 export const STARTED_BY_BUTTON = 'Started by: the button'
 
+/** The final line of the prompt of a run started by the timetable (a contract with the task file). */
+export const STARTED_BY_TIMETABLE = 'Started by: the timetable'
+
+/** The effort of a run started by the button, whatever its model. */
+export const BUTTON_EFFORT = 'high'
+
+/** The model and effort of a run started by the timetable (the owner's ruling of 6 December 2026). */
+export const TIMETABLE_MODEL = 'opus'
+export const TIMETABLE_EFFORT = 'medium'
+
 /** How long a run is given to end after SIGTERM before it is ended by SIGKILL. */
 export const GRACE_MS = 5000
 
@@ -50,18 +62,19 @@ export function taskFilePath({ packaged, resourcesPath, appPath }) {
 }
 
 /**
- * The prompt of a run started by the button: the task file's body, its head
- * left out, followed after one blank line by two final lines: the limit in
- * force, by which the run knows when to stop examining and write its report,
- * and that the button started it, which stays the very last line.
+ * The prompt of a run: the task file's body, its head left out, followed
+ * after one blank line by two final lines: the limit in force, by which the
+ * run knows when to stop examining and write its report, and what started
+ * it, which stays the very last line.
  * @param {string} text  the task file
  * @param {number} limitMinutes  the settings' limit, whole minutes
+ * @param {string} [startedBy]  STARTED_BY_BUTTON or STARTED_BY_TIMETABLE
  * @returns {string}
  */
-export function promptFrom(text, limitMinutes) {
+export function promptFrom(text, limitMinutes, startedBy = STARTED_BY_BUTTON) {
   const body = parseNote(String(text)).body.trim()
   if (!body.trim()) throw new Error('The task file has no prompt in its body.')
-  return `${body}\n\nLimit: ${limitMinutes} minutes\n${STARTED_BY_BUTTON}\n`
+  return `${body}\n\nLimit: ${limitMinutes} minutes\n${startedBy}\n`
 }
 
 /**
@@ -222,8 +235,9 @@ export const SERVER_READING_TOOLS = ['counts', 'list_waiting', 'list_spotlighted
 export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
 
 /**
- * Every option given to Claude Code for a run started by the button, and so
- * everything that governs what the run may read, write and call, in one place.
+ * Every option given to Claude Code for a run, started by the button or by
+ * the timetable, and so everything that governs what the run may read, write
+ * and call, in one place.
  *
  * PROVISIONAL until the trial that design section 7 calls for, which is made
  * with the owner watching: the names below are those of `claude --help`
@@ -234,12 +248,15 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * - `-p`: non-interactive print mode; the prompt is given on standard input,
  *   never as an argument, since several options below take lists and would
  *   take a prompt after them for one more item.
- * - `--model`: the settings' model for the check.
- * - `--effort high`, whatever the model: on 6 December 2026 six runs at the
- *   effort Claude Code applies by itself, medium, ended their own turn after
- *   70 to 110 seconds with most matters unexamined, and two at high ran 357
- *   and 408 seconds and ended by themselves; why medium stops so soon is not
- *   known.
+ * - `--model`: the settings' model for the check, for the button; Opus for
+ *   the timetable.
+ * - `--effort`: high for the button, whatever the model: on 6 December 2026
+ *   six runs on Sonnet at the effort Claude Code applies by itself, medium,
+ *   ended their own turn after 70 to 110 seconds with most matters
+ *   unexamined, and two at high ran 357 and 408 seconds and ended by
+ *   themselves; why medium stops so soon is not known. Medium for the
+ *   timetable, on Opus, by the owner's ruling of 6 December 2026, for which
+ *   no reason is recorded.
  * - `--permission-mode dontAsk` and `--permission-prompts none`: nothing asks
  *   a question and waits; what is not permitted below is refused.
  * - `--tools`: the built-in tools the run has at all (no agents, no web).
@@ -260,10 +277,11 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  *   `git log --output=<file>` was found to write the file (`git diff` and
  *   `git show` take it too); a shell redirection was found refused.
  *
- * @param {{model: string, library: string, repositoryFolders?: string[], port?: number, host?: string}} o
+ * @param {{model: string, effort: string, library: string, repositoryFolders?: string[], port?: number, host?: string}} o
  * @returns {string[]}
  */
-export function claudeArguments({ model, library, repositoryFolders = [], port = AGENT_PORT, host = AGENT_HOST }) {
+export function claudeArguments({ model, effort, library, repositoryFolders = [], port = AGENT_PORT, host = AGENT_HOST }) {
+  if (typeof effort !== 'string' || !effort) throw new Error('A run needs an effort.')
   // An absolute path in a permission rule begins with two slashes.
   const reports = `/${reportsFolder(library)}/**`
   const allow = [
@@ -286,7 +304,7 @@ export function claudeArguments({ model, library, repositoryFolders = [], port =
   return [
     '-p',
     '--model', model,
-    '--effort', 'high',
+    '--effort', effort,
     '--permission-mode', 'dontAsk',
     '--permission-prompts', 'none',
     '--tools', BUILT_IN_TOOLS.join(','),
@@ -307,7 +325,8 @@ function lastLine(text) {
 }
 
 /**
- * The run started by the button, one at a time.
+ * The run of the check, started by the button or by the timetable, one at a
+ * time whatever started it.
  *
  * States, each with `state` and the times as ISO text:
  *   { state: 'idle' }                                  not running, none run yet
@@ -328,7 +347,7 @@ function lastLine(text) {
  * @param {(path: string) => Promise<boolean>} o.isFolder
  * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
  * @param {string} o.notFound                    what is said where claude is not found
- * @param {(state: Object) => void} [o.onState]
+ * @param {(state: Object) => void} [o.onState]   the same states whatever started the run
  * @param {{setTimeout: Function, clearTimeout: Function}} [o.timers]
  * @param {() => Date} [o.now]
  * @param {number} [o.graceMs]
@@ -355,11 +374,18 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     return set({ state: 'unstartable', at: iso(), reason })
   }
 
-  async function start() {
+  /**
+   * Starts a run, unless one of either kind is in progress or being started.
+   * @param {'button'|'timetable'} [by]
+   * @param {{onSpawn?: (since: Date) => void}} [o]  told at the moment the run is spawned, and only then
+   */
+  async function start(by = 'button', { onSpawn } = {}) {
     if (busy) return state
     busy = true
     const s = settings() ?? {}
-    const model = s.weeklyCheckModel
+    const timetable = by === 'timetable'
+    const model = timetable ? TIMETABLE_MODEL : s.weeklyCheckModel
+    const effort = timetable ? TIMETABLE_EFFORT : BUTTON_EFFORT
     if (!MODELS.includes(model)) return cannot(`The check's model in the settings, "${model}", is not one of ${MODELS.join(', ')}.`)
     const minutes = s.weeklyCheckLimitMinutes
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_LIMIT_MINUTES) {
@@ -369,7 +395,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     if (!library || !(await isFolder(library))) return cannot(`The Library's folder in the settings was not found: ${library}.`)
     let prompt
     try {
-      prompt = promptFrom(await readTask(), minutes)
+      prompt = promptFrom(await readTask(), minutes, timetable ? STARTED_BY_TIMETABLE : STARTED_BY_BUTTON)
     } catch (err) {
       return cannot(`The check's task file could not be read: ${err?.message ?? err}`)
     }
@@ -395,9 +421,14 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     }
     let proc
     try {
-      proc = spawn(claude, claudeArguments({ model, library, repositoryFolders: s.repositoryFolders ?? [] }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
+      proc = spawn(claude, claudeArguments({ model, effort, library, repositoryFolders: s.repositoryFolders ?? [] }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
     } catch (err) {
       return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
+    }
+    try {
+      onSpawn?.(now())
+    } catch {
+      // What is told of the spawn does not stop the run once it is started.
     }
     return run(proc, minutes, prompt, claude)
   }
@@ -495,7 +526,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
   }
 
   return {
-    /** Starts a run, unless one is running; resolves the state after it. */
+    /** Starts a run, unless one of either kind is running; resolves the state after it. */
     start,
     stop,
     /** The state, as the window is told it. */

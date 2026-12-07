@@ -1,6 +1,5 @@
 ---
 name: luxprax-weekly-check
-model: sonnet
 description: Luxprax's weekly check, read-only. Compares the waiting matters with the world they concern and writes one report in the Library.
 ---
 
@@ -21,7 +20,7 @@ You may read:
 - the Library (an Obsidian vault of Markdown notes; see below where it is);
 - the repositories on this machine, with read-only commands such as `git log`, `git show`, `git status`, `git branch`, `git tag` and reading files;
 - GitHub, through `gh` with read-only commands such as `gh pr view`, `gh pr list`, `gh issue view`, `gh issue list`, `gh release list`, `gh run list` and `gh api` with GET requests only;
-- a service or machine that a matter speaks of, by read-only means only: an HTTP GET request, or over SSH a command that only reports state (for example `systemctl status`, `docker ps`, `ls`). This holds for a run started by the timetable; a run started by the button may find such a command refused, and then treats the matter as "Could not tell".
+- a service or machine that a matter speaks of, by read-only means only: an HTTP GET request, or over SSH a command that only reports state (for example `systemctl status`, `docker ps`, `ls`). A run may find such a command refused, and then treats the matter as "Could not tell".
 
 You must not, in any way:
 
@@ -43,7 +42,7 @@ A run may run only the commands its permissions admit, and any other is refused.
 - make each shell call one plain command: no loop, no interpreter such as `python3` or `node`, and no command substitution (`$(…)` or backticks);
 - run `git` from inside the repository's folder: change to that folder in one call (`cd "<folder>"`), then run `git` in the next (`git log …`), never joining the two with `&&` and never with `git -C`;
 - never give `git` the option `--output`, and never redirect a command's output to a file;
-- in a run started by the button, do not try twice to reach what it cannot reach (another machine over SSH, for example).
+- do not try twice to reach what the run cannot reach (another machine over SSH, for example).
 
 A refused command is expected. It is never a reason to end the run or to skip a category. Where a matter cannot be examined without the refused command, record it under "Could not tell" with what would settle it, and go on to the next matter.
 
@@ -55,7 +54,7 @@ A refused command is expected. It is never a reason to end the run or to skip a 
 
 ## What started this run
 
-Look at the last non-empty line of the message that started this run. If that line reads exactly `Started by: the button`, the owner started this run with the button in Luxprax's window, and the line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. Otherwise the run was started by the weekly timetable and has no limit. You will record what started the run in the report's head.
+Look at the last non-empty line of the message that started this run. It names what started the run: `Started by: the button` where the owner started it with the button in Luxprax's window, and `Started by: the timetable` where Luxprax started it by its weekly timetable, on Friday at 18:00 or when it next found that run due. In both cases the line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. You will record what started the run in the report's head, as `started: "by the button"` or `started: "by the timetable"`.
 
 ## What a run does, in order
 
@@ -147,4 +146,4 @@ When the server did not answer (step 2), the report is the head, the title line,
 
 Luxprax reads the report folder every fifteen minutes and announces a new report, so write the report only once, when it is finished.
 
-A run started by the button is stopped by Luxprax at its limit (twenty minutes, unless the owner has set another), and a run stopped before writing leaves no report. In a run started by the button, therefore, read the time with `date` between matters and compare it with the start you noted in step 1, and when three quarters of the limit have passed (fifteen minutes of twenty), stop examining and write the report with what you have examined. Do not write the report before three quarters of the limit have passed unless every matter you chose has been examined: a few refused commands, or a sense that time is short, are not grounds to stop earlier. If the line giving the limit is missing or cannot be read, take the limit to be twenty minutes. A run started by the timetable has no such limit and examines everything it chose. Either way, a matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.
+Luxprax stops every run at its limit (twenty minutes, unless the owner has set another), whether the button or the timetable started it, and a run stopped before writing leaves no report. Therefore read the time with `date` between matters and compare it with the start you noted in step 1, and when three quarters of the limit have passed (fifteen minutes of twenty), stop examining and write the report with what you have examined. Do not write the report before three quarters of the limit have passed unless every matter you chose has been examined: a few refused commands, or a sense that time is short, are not grounds to stop earlier. If the line giving the limit is missing or cannot be read, take the limit to be twenty minutes. A matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.

@@ -1,0 +1,163 @@
+// SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The weekly check started by the timetable (design section 7, "By the
+// timetable"): Luxprax itself runs the check on Friday at 18:00, local time,
+// through the same runner as the button (weeklyCheck.js), with Opus at medium
+// effort. The run is due when the most recent Friday 18:00 at or before now
+// is later than the start of the last run the timetable started; that start
+// is kept in a file of Luxprax's own in its folder for data, written at the
+// moment the run is spawned. Where there is no such record (the first start
+// of a version with the timetable), the present moment is recorded as the
+// baseline, so that the first run is the next Friday 18:00 and nothing runs
+// at once. A run started counts as the week's whether it ends well or not:
+// a failed run is not tried again, since each run costs money. A run of the
+// button does not count as the timetable's.
+//
+// Whether the run is due is asked at Luxprax's start, once a minute and when
+// the computer wakes (index.js). Whilst a run of either kind is in progress
+// nothing is started, and the due run waits for the next minute after it has
+// ended. A due run that was not started (Claude Code signed out, or the run
+// could not be started) is tried again no sooner than an hour later, so that
+// `claude auth status` is not asked, nor the window told, every minute.
+//
+// Kept free of Electron: the runner, the record, the clock and the timers are
+// given, so that tests start no process.
+
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+
+/** The day of the week (Friday, as Date.getDay gives it) and the hour, local time, of the timetable's run. */
+export const RUN_DAY = 5
+export const RUN_HOUR = 18
+
+/** How often whether the run is due is asked. */
+export const CHECK_EVERY_MS = 60 * 1000
+
+/** How long a due run that was not started waits before it is tried again. */
+export const RETRY_AFTER_MS = 60 * 60 * 1000
+
+/** The name of the file, in Luxprax's folder for data, that keeps the start of the timetable's last run. */
+export const RECORD_FILE = 'timetable.json'
+
+/**
+ * The most recent Friday 18:00, local time, at or before a moment. The day
+ * is stepped back by the calendar, not by a fixed number of hours, so that a
+ * change of the clocks between does not move the hour.
+ * @param {Date} now
+ * @returns {Date}
+ */
+export function lastRunTime(now) {
+  const back = (now.getDay() - RUN_DAY + 7) % 7
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, RUN_HOUR, 0, 0, 0)
+  if (at.getTime() > now.getTime()) at.setDate(at.getDate() - 7)
+  return at
+}
+
+/**
+ * Whether the timetable's run is due: the most recent Friday 18:00 at or
+ * before now is later than the start of the last run the timetable started.
+ * With no record nothing is due; the caller records the baseline.
+ * @param {Date} now
+ * @param {Date|null} lastStart
+ * @returns {boolean}
+ */
+export function isDue(now, lastStart) {
+  if (!(lastStart instanceof Date) || Number.isNaN(lastStart.getTime())) return false
+  return lastRunTime(now).getTime() > lastStart.getTime()
+}
+
+/**
+ * The start of the timetable's last run, as kept in the record; null where
+ * there is no record or it cannot be read.
+ * @param {string} file
+ * @returns {Date|null}
+ */
+export function readLastStart(file) {
+  try {
+    const at = new Date(JSON.parse(readFileSync(file, 'utf-8')).lastStart)
+    return Number.isNaN(at.getTime()) ? null : at
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Keeps the start of the timetable's last run, whole or not at all: written
+ * to a file beside the record, then renamed over it.
+ * @param {string} file
+ * @param {Date} at
+ */
+export function writeLastStart(file, at) {
+  mkdirSync(dirname(file), { recursive: true })
+  const next = `${file}.${process.pid}.tmp`
+  writeFileSync(next, JSON.stringify({ lastStart: at.toISOString() }, null, 2) + '\n')
+  renameSync(next, file)
+}
+
+/**
+ * The timetable: asks whether the run is due, and starts it through the
+ * runner where it is.
+ * @param {Object} o
+ * @param {{start: Function, running: () => boolean}} o.runner   createCheckRunner's
+ * @param {() => Date|null} o.readLast       the record, read once
+ * @param {(at: Date) => void} o.writeLast   keeps a start in the record
+ * @param {() => Date} [o.now]
+ * @param {{setInterval: Function, clearInterval: Function}} [o.timers]
+ * @param {(err: unknown) => void} [o.onError]
+ */
+export function createTimetable({ runner, readLast, writeLast, now = () => new Date(), timers = globalThis, onError = () => {} }) {
+  let last // the start of the timetable's last run; undefined until the record is read
+  let retryAt = null // a due run not started is not tried before this
+  let interval = null
+  let stopped = false
+
+  function keep(at) {
+    last = at
+    try {
+      writeLast(at)
+    } catch (err) {
+      // Kept in memory all the same, so that no second run follows in this session.
+      onError(err)
+    }
+  }
+
+  /** Asks whether the run is due, and starts it where it is; resolves when that is settled. */
+  async function check() {
+    if (stopped || runner.running()) return
+    const at = now()
+    if (last === undefined) last = readLast() ?? null
+    if (last === null) return keep(at)
+    if (!isDue(at, last)) return
+    if (retryAt && at.getTime() < retryAt) return
+    let spawned = false
+    await runner.start('timetable', {
+      onSpawn: (since) => {
+        spawned = true
+        keep(since)
+      },
+    })
+    retryAt = spawned ? null : at.getTime() + RETRY_AFTER_MS
+  }
+
+  /** check, with any failure given to onError rather than thrown. */
+  const ask = () => check().catch(onError)
+
+  return {
+    check,
+    /** Asks at once, then once a minute. */
+    start() {
+      if (stopped || interval != null) return
+      ask()
+      interval = timers.setInterval(ask, CHECK_EVERY_MS)
+    },
+    /** Asks at once, as on the computer's waking. */
+    wake: ask,
+    /** Asks no more: Luxprax is quitting. */
+    stop() {
+      stopped = true
+      if (interval != null) timers.clearInterval(interval)
+      interval = null
+    },
+  }
+}

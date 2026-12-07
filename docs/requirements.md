@@ -168,9 +168,9 @@ When it starts, when the owner brings it forward, and at a regular interval whil
 
 Settled 28 November 2026, in the owner's words: "A weekly scheduled session, read-only, one category a run, its report appearing among the reports of scheduled runs. but covering every category in each run." The last clause governs: each run covers all nine categories.
 
-- **It is a scheduled task of the desktop app,** run once a week.
+- **It is a scheduled task of the desktop app,** run once a week. *Altered 6 December 2026: Luxprax runs it itself, on Friday at 18:00, and at its next start where that hour passed whilst it was closed; the owner ruled "Yes, Luxprax runs it", on the grounds that the desktop app's scheduled task gives no means of setting the run's effort, allowed tools, denied commands, repository folders or disabled hooks, and keeps its timetable in that app's private registry (design section 7).*
 - **It changes nothing.** It reads the notes and files, looks at the state of things where a matter concerns them (a repository, a service on trixie), and reports. It gives no answers and sets no dates.
-- **Its model is fixed and named in the task,** never Fable, under the owner's dispatch rule. To begin with Sonnet, raised only if its findings prove unreliable.
+- **Its model is fixed and named in the task,** never Fable, under the owner's dispatch rule. To begin with Sonnet, raised only if its findings prove unreliable. *Altered 6 December 2026: the run Luxprax starts on Friday is fixed at Opus at medium effort, by the owner's ruling ("Friday task: use Opus at medium effort"); a run started by the button takes the settings' model at high effort.*
 - **Each run covers every category.**
 - **Of each matter it examines it says one of four things:** still as recorded; already done, with the evidence; overtaken, with what overtook it; or cannot tell, with what would settle it.
 - **Its report is written as a dated note in the Library,** one note for each run (altered 29 November 2026; see below). A report is a matter outstanding until the owner has opened it.
@@ -325,7 +325,7 @@ Settled 28 November 2026 ("Yes, both systems").
 - **A desktop app the owner keeps running,** small enough to sit at the side of the screen, showing the Spotlighted list with its count and the nine rows with their due and outstanding counts.
 - **For macOS and for Ubuntu,** the owner's two kinds of workstation, built the same way for both.
 - **With a server for agents,** through which a session reads the figures and adds to the Spotlighted list, and nothing more.
-- **And a weekly scheduled task** that belongs to it, which the app's button can also start.
+- **And a weekly scheduled task** that belongs to it, which the app's button can also start. *Altered 6 December 2026: the weekly run is started by the app itself, not by a scheduled task of the desktop app (requirement 9, as altered).*
 
 **Ground.** A thing that is to hold the owner's attention must be on the screen, which a file or a skill cannot be. Both systems, because a tool on one workstation only leaves the other without its spotlight, and the Spotlighted list already reaches both through the Library. It is the shape the owner has built twice, in garnet-scoping and in PensaGrex: an app for the person with a server for the agents.
 
