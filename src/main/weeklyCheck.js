@@ -235,6 +235,11 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  *   never as an argument, since several options below take lists and would
  *   take a prompt after them for one more item.
  * - `--model`: the settings' model for the check.
+ * - `--effort high`, whatever the model: on 6 December 2026 six runs at the
+ *   effort Claude Code applies by itself, medium, ended their own turn after
+ *   70 to 110 seconds with most matters unexamined, and two at high ran 357
+ *   and 408 seconds and ended by themselves; why medium stops so soon is not
+ *   known.
  * - `--permission-mode dontAsk` and `--permission-prompts none`: nothing asks
  *   a question and waits; what is not permitted below is refused.
  * - `--tools`: the built-in tools the run has at all (no agents, no web).
@@ -275,6 +280,7 @@ export function claudeArguments({ model, library, port = AGENT_PORT, host = AGEN
   return [
     '-p',
     '--model', model,
+    '--effort', 'high',
     '--permission-mode', 'dontAsk',
     '--permission-prompts', 'none',
     '--tools', BUILT_IN_TOOLS.join(','),
