@@ -5,8 +5,10 @@
 // started by the button or by the timetable (timetable.js). Luxprax starts
 // Claude Code for one run: the prompt is the body of the task file
 // `scheduled-tasks/luxprax-weekly-check/SKILL.md` followed, after a blank
-// line, by two final lines, "Limit: <n> minutes" and "Started by: the button"
-// or "Started by: the timetable" (a contract with the task file); the model
+// line, by three final lines, "Report: <path>", the one file the run may
+// write, which Luxprax names before the run, "Limit: <n> minutes" and
+// "Started by: the button" or "Started by: the timetable" (a contract with
+// the task file); the model
 // and effort are the settings' model at high effort for the button, Opus at
 // medium effort for the timetable; the working folder is the Library; and the
 // run is stopped at the settings' limit of time. One run at a time, of either
@@ -24,8 +26,9 @@
 // is taken as ended after a further GRACE_MS, so that quitting never waits
 // for ever.
 
-import { delimiter, dirname, join } from 'node:path'
+import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { parseNote } from './readers/frontmatter.js'
+import { localDate } from './readers/matter.js'
 import { AGENT_HOST, AGENT_PORT } from './agentServer.js'
 import { MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
 
@@ -52,6 +55,26 @@ export const GRACE_MS = 5000
 export const reportsFolder = (library) => join(library, 'Luxprax', 'Weekly checks')
 
 /**
+ * The name of a run's report (the owner's ruling of 6 December 2026, "Yes,
+ * one file"): `YYYY-MM-DD.md` by the local date of the run's start, or, where
+ * a file of that name is in the folder, `YYYY-MM-DD (2).md`, `(3)` and so on,
+ * the smallest number not taken. Any name in the folder counts as taken, the
+ * book's note and Syncthing's conflict copies among them; names are compared
+ * without regard to case, as macOS's file system compares them.
+ * @param {Date} start  the run's start
+ * @param {string[]} taken  the names in the reports' folder
+ * @returns {string}
+ */
+export function reportName(start, taken) {
+  const names = new Set(taken.map((n) => String(n).toLowerCase()))
+  const date = localDate(start)
+  if (!names.has(`${date}.md`)) return `${date}.md`
+  let n = 2
+  while (names.has(`${date} (${n}).md`)) n += 1
+  return `${date} (${n}).md`
+}
+
+/**
  * The task file, in a development build (the repository's root, which is the
  * application's path) and in the packaged application (its resources, where
  * electron-builder.yml copies it).
@@ -63,18 +86,21 @@ export function taskFilePath({ packaged, resourcesPath, appPath }) {
 
 /**
  * The prompt of a run: the task file's body, its head left out, followed
- * after one blank line by two final lines: the limit in force, by which the
- * run knows when to stop examining and write its report, and what started
- * it, which stays the very last line.
+ * after one blank line by three final lines: the absolute path of the report,
+ * the one file the run writes; the limit in force, by which the run knows
+ * when to stop examining and write its report; and what started it, which
+ * stays the very last line.
  * @param {string} text  the task file
+ * @param {string} report  the report's absolute path (reportName, in reportsFolder)
  * @param {number} limitMinutes  the settings' limit, whole minutes
  * @param {string} [startedBy]  STARTED_BY_BUTTON or STARTED_BY_TIMETABLE
  * @returns {string}
  */
-export function promptFrom(text, limitMinutes, startedBy = STARTED_BY_BUTTON) {
+export function promptFrom(text, report, limitMinutes, startedBy = STARTED_BY_BUTTON) {
+  if (typeof report !== 'string' || !report) throw new Error('A run needs the path of its report.')
   const body = parseNote(String(text)).body.trim()
   if (!body.trim()) throw new Error('The task file has no prompt in its body.')
-  return `${body}\n\nLimit: ${limitMinutes} minutes\n${startedBy}\n`
+  return `${body}\n\nReport: ${report}\nLimit: ${limitMinutes} minutes\n${startedBy}\n`
 }
 
 /**
@@ -274,22 +300,27 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  *   answering whilst Luxprax runs, and no other server.
  * - `--settings`: the permissions. Allowed: reading anywhere; gh and git for
  *   reading; the server's three reading tools; the file-editing tools only
- *   within the Library's `Luxprax/Weekly checks/`, by an Edit rule, which
+ *   on the run's report, the one file named before the run (the owner's
+ *   ruling of 6 December 2026, "Yes, one file"), by an Edit rule, which
  *   covers the Write tool as well (the first trial found a Write rule
  *   ignored: Claude Code matches only Edit rules in its file permission
- *   checks). Denied: the server's `spotlight`. Hooks are turned off
+ *   checks). In that rule each `(` and `)` of the file name is written `?`,
+ *   the pattern's wildcard for one character, since whether a `)` within
+ *   `Edit(...)` is read as part of the pattern is not known. Denied: the server's `spotlight`. Hooks are turned off
  *   (`disableAllHooks`). Also denied: any command with `--output`, since
  *   `git log --output=<file>` was found to write the file (`git diff` and
  *   `git show` take it too); a shell redirection was found refused. And any
  *   command with `gh api`, `git branch` or `git tag` (DENIED_COMMANDS).
  *
- * @param {{model: string, effort: string, library: string, repositoryFolders?: string[], port?: number, host?: string}} o
+ * @param {{model: string, effort: string, report: string, repositoryFolders?: string[], port?: number, host?: string}} o
+ *   report: the report's absolute path
  * @returns {string[]}
  */
-export function claudeArguments({ model, effort, library, repositoryFolders = [], port = AGENT_PORT, host = AGENT_HOST }) {
+export function claudeArguments({ model, effort, report, repositoryFolders = [], port = AGENT_PORT, host = AGENT_HOST }) {
   if (typeof effort !== 'string' || !effort) throw new Error('A run needs an effort.')
+  if (typeof report !== 'string' || !isAbsolute(report)) throw new Error('A run needs the absolute path of its report.')
   // An absolute path in a permission rule begins with two slashes.
-  const reports = `/${reportsFolder(library)}/**`
+  const reportRule = `/${join(dirname(report), basename(report).replace(/[()]/g, '?'))}`
   const allow = [
     'Read',
     'Glob',
@@ -297,7 +328,7 @@ export function claudeArguments({ model, effort, library, repositoryFolders = []
     ...READ_COMMANDS.flatMap((c) => [`Bash(${c})`, `Bash(${c} *)`]),
     ...SERVER_READING_TOOLS.map((t) => `mcp__luxprax__${t}`),
     // Covers every file-editing tool, Write among them; a Write(path) rule is ignored.
-    `Edit(${reports})`,
+    `Edit(${reportRule})`,
   ]
   // `git log`, `git show` and `git diff` write a file with `--output`;
   // `gh api` can send a request that writes, and Claude Code was found to
@@ -354,6 +385,7 @@ function lastLine(text) {
  * @param {(claude: string) => Promise<{signedIn: boolean}|{unknown: string}>} o.signedIn   whether Claude Code is signed in (askSignedIn, bound)
  * @param {() => Promise<string>} o.readTask     the task file's text
  * @param {(path: string) => Promise<boolean>} o.isFolder
+ * @param {(path: string) => Promise<string[]>} o.readFolder   the names in a folder
  * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
  * @param {string} o.notFound                    what is said where claude is not found
  * @param {(state: Object) => void} [o.onState]   the same states whatever started the run
@@ -361,7 +393,7 @@ function lastLine(text) {
  * @param {() => Date} [o.now]
  * @param {number} [o.graceMs]
  */
-export function createCheckRunner({ settings, spawn, killGroup, findClaude, signedIn, readTask, isFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
+export function createCheckRunner({ settings, spawn, killGroup, findClaude, signedIn, readTask, isFolder, readFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
   let state = { state: 'idle' }
   let busy = false // from the press until the run has ended, the awaits before its start included
   let child = null
@@ -402,9 +434,18 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     }
     const library = s.library
     if (!library || !(await isFolder(library))) return cannot(`The Library's folder in the settings was not found: ${library}.`)
+    // The run writes one file, named here (the owner's ruling of 6 December 2026, "Yes, one file").
+    const folder = reportsFolder(library)
+    if (!(await isFolder(folder))) return cannot(`The reports' folder was not found in the Library: ${folder}.`)
+    let report
+    try {
+      report = join(folder, reportName(now(), await readFolder(folder)))
+    } catch (err) {
+      return cannot(`The reports' folder could not be read: ${err?.message ?? err}`)
+    }
     let prompt
     try {
-      prompt = promptFrom(await readTask(), minutes, timetable ? STARTED_BY_TIMETABLE : STARTED_BY_BUTTON)
+      prompt = promptFrom(await readTask(), report, minutes, timetable ? STARTED_BY_TIMETABLE : STARTED_BY_BUTTON)
     } catch (err) {
       return cannot(`The check's task file could not be read: ${err?.message ?? err}`)
     }
@@ -430,7 +471,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     }
     let proc
     try {
-      proc = spawn(claude, claudeArguments({ model, effort, library, repositoryFolders: s.repositoryFolders ?? [] }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
+      proc = spawn(claude, claudeArguments({ model, effort, report, repositoryFolders: s.repositoryFolders ?? [] }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
     } catch (err) {
       return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
     }

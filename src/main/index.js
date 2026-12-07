@@ -37,7 +37,7 @@
 
 import { app, BrowserWindow, ipcMain, nativeTheme, powerMonitor, shell } from 'electron'
 import { constants as fsConstants, existsSync, readFileSync } from 'node:fs'
-import { access, readFile, stat } from 'node:fs/promises'
+import { access, readdir, readFile, stat } from 'node:fs/promises'
 import { execFile, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
@@ -200,6 +200,7 @@ function registerCheck() {
         return false
       }
     },
+    readFolder: (path) => readdir(path),
     environment: (claude) => runEnvironment({ env: process.env, home, claude }),
     notFound: notFoundReason({ home }),
     onState: (state) => {

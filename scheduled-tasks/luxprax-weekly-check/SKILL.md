@@ -13,7 +13,7 @@ This check compares the record with the world. For each matter it examines, it s
 
 ## What this run may do, and what it must not
 
-The run reads, and writes exactly one file: its own report. This limit exists because Luxprax's whole design rests on it: every answer to a matter is the owner's act in the matter's own home, and a check that changed anything would make its own findings untrustworthy and could do harm that nobody is present to notice.
+The run reads, and writes exactly one file: its own report, at the path Luxprax gives it (see "What started this run"). This limit exists because Luxprax's whole design rests on it: every answer to a matter is the owner's act in the matter's own home, and a check that changed anything would make its own findings untrustworthy and could do harm that nobody is present to notice.
 
 You may read:
 
@@ -49,18 +49,18 @@ A refused command is expected. It is never a reason to end the run or to skip a 
 ## Where things are
 
 - **The Library** is the folder the run started in, where that folder holds `Luxprax/Weekly checks`: Luxprax starts the run there, in the Library its settings name. Otherwise it is the folder named by the environment variable `PARKVIEWLAB_LIBRARY` where that is set, and failing that `~/dev/ObsidianVaults/LibraryVault`.
-- **The reports** are the notes in the Library's folder `Luxprax/Weekly checks`. Each is named by the date of its run, `YYYY-MM-DD.md`; a second run on the same day is `YYYY-MM-DD (2).md`, a third `YYYY-MM-DD (3).md`, and so on. The note `00 - Weekly checks.md` in that folder describes the book and is not a report; a file whose name contains `.sync-conflict-` is a copy left by Syncthing and is not a report either. Ignore both.
+- **The reports** are the notes in the Library's folder `Luxprax/Weekly checks`. Luxprax names each, before its run starts, by the date of its run, `YYYY-MM-DD.md`; a second run on the same day is `YYYY-MM-DD (2).md`, a third `YYYY-MM-DD (3).md`, and so on. This run's report is the file named on the `Report:` line (see "What started this run"); do not work out a name of your own. The note `00 - Weekly checks.md` in that folder describes the book and is not a report; a file whose name contains `.sync-conflict-` is a copy left by Syncthing and is not a report either. Ignore both.
 - **The matters** come from Luxprax's server, the MCP server that Luxprax gives this run, named `luxprax`. Its reading tools are `counts`, `list_waiting` and `list_spotlighted` (in Claude Code they appear as `mcp__luxprax__counts`, `mcp__luxprax__list_waiting` and `mcp__luxprax__list_spotlighted`). Use only these three.
 
 ## What started this run
 
-Look at the last non-empty line of the message that started this run. It names what started the run: `Started by: the button` where the owner started it with the button in Luxprax's window, and `Started by: the timetable` where Luxprax started it by its weekly timetable, on Friday at 18:00 or when it next found that run due. In both cases the line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. You will record what started the run in the report's head, as `started: "by the button"` or `started: "by the timetable"`.
+Look at the last non-empty line of the message that started this run. It names what started the run: `Started by: the button` where the owner started it with the button in Luxprax's window, and `Started by: the timetable` where Luxprax started it by its weekly timetable, on Friday at 18:00 or when it next found that run due. In both cases the line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. And the line before that reads `Report:` followed by the absolute path of this run's report, which Luxprax has named: the one file this run writes, and the only one its permissions let it write. You will record what started the run in the report's head, as `started: "by the button"` or `started: "by the timetable"`.
 
 ## What a run does, in order
 
 ### 1. Note the time, and read the last eight reports
 
-First run `date "+%Y-%m-%d %H:%M"` and keep the result: it is the date and time of this run, used in the report's head and its file name, and the start against which you measure the run's length (see "Keeping to time").
+First run `date "+%Y-%m-%d %H:%M"` and keep the result: it is the date and time of this run, used in the report's head, and the start against which you measure the run's length (see "Keeping to time").
 
 Then find the Library's absolute path. Run `pwd`; if that folder holds `Luxprax/Weekly checks`, it is the Library. Otherwise run `echo "${PARKVIEWLAB_LIBRARY:-$HOME/dev/ObsidianVaults/LibraryVault}"`. Use the absolute path you found, never one beginning with `~`, whenever you read or write a file in the Library.
 
@@ -107,11 +107,11 @@ Say "already done" or "overtaken" only where the evidence shows it. Where the ev
 
 ### 6. Write the report, and nothing else
 
-Write the report with the Write tool, once, as described under "The report". Before writing, check whether a report for today's date already exists, and if so take the next run number. Never overwrite an existing note. After writing, read the file back once to confirm it is as you wrote it. Then the run is finished.
+Write the report with the Write tool, once, to the path given on the `Report:` line, as described under "The report". Write no other file. Luxprax chose that path because no file was there; never overwrite an existing note, so if a file is there all the same, write nothing. After writing, read the file back once to confirm it is as you wrote it. Then the run is finished.
 
 ## The report
 
-The report is the note `Luxprax/Weekly checks/<date>.md` in the Library, where `<date>` is this run's date as `YYYY-MM-DD`; if a report of that date exists, the note is `<date> (2).md`, and so on.
+The report is the note at the path given on the `Report:` line, in the Library's `Luxprax/Weekly checks`. Luxprax names it by the date of the run's start, `<date>.md` with `<date>` as `YYYY-MM-DD`, or `<date> (2).md` and so on where that name is taken.
 
 Its head is exactly this form, with the values filled in:
 
@@ -133,7 +133,7 @@ opened: false
 
 Every string value is in double quotes and the date and `false` are bare; do not add other properties.
 
-After the head, a title line `# Weekly check, <date>` (with ` (2)` and so on where the name has it), and then four sections in this order, each with its heading exactly as given:
+After the head, a title line `# Weekly check, <date>` (with ` (2)` and so on where the name on the `Report:` line has it), and then four sections in this order, each with its heading exactly as given:
 
 - `## Not as recorded`: by category, under a `###` heading with the category's label as `list_waiting` gives it, each matter found already done or overtaken, one list item each: its link exactly as `list_waiting` gave it, the words "already done" or "overtaken", and the evidence or what overtook it, in a line or two. This is the part the owner reads, so make each item plain and complete. If there are none, write "None."
 - `## Could not tell`: each matter that could not be told, one list item each: its link, and what would settle it. Add here the categories Luxprax could not wholly read (step 2). If there are none, write "None."
