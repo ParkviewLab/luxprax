@@ -15,7 +15,7 @@
 // words "Check starting".
 //
 // Where the newest report was made more than seven days ago, or there is
-// none, and no run is starting or running, the control glows red, pulsing
+// none, and no run is starting or running, the control glows amber, pulsing
 // slowly, or steadily where reduced motion is asked for (the owner's ruling
 // of 7 December 2026); its tooltip and accessible name say how long ago the
 // last check was made, or that none has been, and invite a press.

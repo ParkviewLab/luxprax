@@ -169,7 +169,7 @@ describe('the control where the last check is old, or there is none', () => {
     expect(main).toMatch(/setInterval\(\(\) => \{\s*renderCheck\(\)/)
   })
 
-  it('glows by a red from the theme\'s variable alone: steady, and pulsing only where reduced motion is not asked for', () => {
+  it('glows by the amber from the theme\'s variable alone: steady, and pulsing only where reduced motion is not asked for', () => {
     const css = read('src/renderer/src/theme.css')
     const motion = css.indexOf('@media (prefers-reduced-motion: no-preference)')
     const steady = /\.control\[data-overdue='true'\]:not\(\[aria-pressed='true'\]\) \{\s*box-shadow: 0 0 9px 2px var\(--check-glow\);\s*\}/.exec(css)

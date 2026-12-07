@@ -19,9 +19,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 }
 
 :root {
-  /* Colours, of the light theme; the dark theme's are below. Red is reserved for more critical states: the one so marked
-     is the glow of the control that runs the check, where the last check is more than seven days old or there is none
-     (7 December 2026); --reserved-critical itself remains named and used nowhere. */
+  /* Colours, of the light theme; the dark theme's are below. Red is reserved for more critical states and none is so marked
+     yet (5 December 2026), so it is named here and used nowhere. */
   --ground: #bdd5d6; /* the pale aqua ground */
   --ink: #10181b; /* lettering, rules, outlines, a row's due block */
   --slate: #2b3a41; /* the name block and project label blocks */
@@ -36,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --due: #f1b935; /* the total due's block */
   --due-lettering: #10181b; /* lettering on the total due's block */
   --reserved-critical: #c8281e; /* not used: reserved; display-look-draft-1's red */
-  --check-glow: #c8281e; /* the red glow of the control "Run the check now" */
+  --check-glow: #f1b935; /* the glow of the control "Run the check now": the due block's amber */
   /* The thin rules between rows: the ink, faded. */
   --rule-row-colour: color-mix(in srgb, var(--ink) var(--rule-row-opacity), transparent);
   /* The window's native parts (scrollbars, a date's picker, a list's popup)
@@ -133,7 +132,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     --opened: #2b3a41;
     --due: #f1b935;
     --due-lettering: #10181b;
-    --check-glow: #ff6a5c;
+    --check-glow: #f1b935;
   }
 }
 
@@ -271,8 +270,8 @@ button {
 
 /* The control "Run the check now" where the last check is more than seven days
    old or there is none (check.js sets the attribute, and never whilst a run is
-   starting or running, when the control is lit and sweeping instead): a red
-   glow, steady here and pulsing slowly where reduced motion is not asked for
+   starting or running, when the control is lit and sweeping instead): an
+   amber glow, the due block's colour, steady here and pulsing slowly where reduced motion is not asked for
    (below). Only the theme's variable gives the colour. */
 .control[data-overdue='true']:not([aria-pressed='true']) {
   box-shadow: 0 0 9px 2px var(--check-glow);
