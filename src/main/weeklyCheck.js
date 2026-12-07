@@ -255,8 +255,8 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  *   ended their own turn after 70 to 110 seconds with most matters
  *   unexamined, and two at high ran 357 and 408 seconds and ended by
  *   themselves; why medium stops so soon is not known. Medium for the
- *   timetable, on Opus: one run on Opus at medium that day listed every page
- *   of every category and examined 58 matters.
+ *   timetable, on Opus, by the owner's ruling of 6 December 2026, for which
+ *   no reason is recorded.
  * - `--permission-mode dontAsk` and `--permission-prompts none`: nothing asks
  *   a question and waits; what is not permitted below is refused.
  * - `--tools`: the built-in tools the run has at all (no agents, no web).
