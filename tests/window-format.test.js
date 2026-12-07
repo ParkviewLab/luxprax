@@ -20,6 +20,7 @@ import {
 } from '../src/renderer/src/format.js'
 import { CATEGORIES } from '../src/main/readers/matter.js'
 import { fixtureReading } from '../src/main/fixture.js'
+import { lastCheckAge } from '../src/renderer/src/check.js'
 
 const row = (o) => ({ id: 'x', label: 'X', canBeDue: true, reading: { matters: [] }, due: 0, outstanding: 0, notCurrent: false, error: null, ...o })
 const matter = (o) => ({ category: 'x', id: o.what, what: 'm', where: null, why: null, due: null, facts: {}, ...o })
@@ -191,5 +192,12 @@ describe('the development fixture', () => {
     expect(rows.some((r) => r.id === 'plans')).toBe(false)
     expect(rows.find((r) => r.id === 'nearTermPlans').reading.matters).toHaveLength(2)
     expect(totalDue).toBe(3)
+  })
+
+  it('has a newest report nine days old, so that the check\'s control is shown glowing', () => {
+    const now = new Date('2026-11-29T12:00:00')
+    const last = fixtureReading(now).rows.find((r) => r.id === 'scheduledRuns').reading.lastReport
+    expect(last).toMatchObject({ date: '2026-11-20' })
+    expect(lastCheckAge(last, now)).toMatchObject({ known: true, overdue: true })
   })
 })
