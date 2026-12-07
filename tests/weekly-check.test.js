@@ -292,10 +292,13 @@ function harness(over = {}) {
   const signals = []
   const states = []
   const asked = []
+  const events = [] // the marker's, the prune's and the spawns', in the order they happened
+  const problems = []
   let settings = { weeklyCheckModel: 'sonnet', weeklyCheckLimitMinutes: 20, library: LIBRARY, ...(over.settings ?? {}) }
   const runner = createCheckRunner({
     settings: () => settings,
     spawn: (cmd, args, options) => {
+      events.push(['spawn'])
       if (over.spawnThrows) throw new Error(over.spawnThrows)
       const child = fakeChild()
       started.push({ cmd, args, options, child })
@@ -326,8 +329,30 @@ function harness(over = {}) {
     environment: () => ({ PATH: '/bin' }),
     notFound: 'Claude Code was not found.',
     onState: (s) => states.push(s),
+    marker: {
+      elsewhere: async (path, at) => {
+        events.push(['elsewhere', path, at.toISOString()])
+        if (over.readFails) throw new Error(over.readFails)
+        return over.elsewhere ?? null
+      },
+      set: async (path, o) => {
+        events.push(['set', path, o.since.toISOString(), o.limitMinutes])
+        if (over.setFails) throw new Error(over.setFails)
+      },
+      clear: async (path) => {
+        events.push(['clear', path])
+        await over.clearGate
+        if (over.clearFails) throw new Error(over.clearFails)
+        return true
+      },
+    },
+    prune: async (folder) => {
+      events.push(['prune', folder])
+      if (over.pruneFails) throw new Error(over.pruneFails)
+    },
+    onProblem: (what, err) => problems.push([what, err?.message]),
   })
-  return { runner, started, signals, states, asked, set: (s) => (settings = { ...settings, ...s }) }
+  return { runner, started, signals, states, asked, events, problems, set: (s) => (settings = { ...settings, ...s }) }
 }
 
 /** The report's path for a run started at a moment, with no report of that day in the folder. */
@@ -583,5 +608,206 @@ describe('the run started by the button', () => {
     expect([...handlers.keys()]).toEqual(['check:get', 'check:run'])
     expect(handlers.get('check:get')()).toEqual({ state: 'idle' })
     expect((await handlers.get('check:run')()).state).toBe('running')
+  })
+})
+
+const BOOK = `${REPORTS}/00 - Weekly checks.md`
+
+describe('the mark of a check in progress, and the old reports', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-06T18:00:00Z'))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const names = (h) => h.events.map((e) => e[0])
+
+  it('reads the book\'s note afresh at the press, writes the mark immediately before the spawn, with the limit in force', async () => {
+    const h = harness({ settings: { weeklyCheckLimitMinutes: 7 } })
+    await h.runner.start()
+    expect(h.events).toEqual([
+      ['elsewhere', BOOK, '2026-12-06T18:00:00.000Z'],
+      ['set', BOOK, '2026-12-06T18:00:00.000Z', 7],
+      ['spawn'],
+    ])
+    h.started[0].child.emit('close', 0, null)
+    await h.runner.settled()
+    h.set({ weeklyCheckLimitMinutes: 9 })
+    await h.runner.start()
+    expect(h.events.filter((e) => e[0] === 'elsewhere')).toHaveLength(2)
+    expect(h.events.filter((e) => e[0] === 'set').map((e) => e[3])).toEqual([7, 9])
+  })
+
+  it('removes the mark however the run ends: finished, at its limit, failed, quit, or the process failing to start', async () => {
+    const ends = {
+      finished: async (h) => h.started[0].child.emit('close', 0, null),
+      failed: async (h) => (h.started[0].child.emit('close', 1, null), vi.runAllTimersAsync()),
+      limit: async () => vi.advanceTimersByTimeAsync(20 * 60 * 1000),
+      quit: async (h) => h.runner.stop('quit'),
+      'process failing to start': async () => vi.advanceTimersByTimeAsync(0),
+    }
+    for (const [how, end] of Object.entries(ends)) {
+      const h = harness({ failsToSpawn: how === 'process failing to start' })
+      await h.runner.start()
+      await end(h)
+      await h.runner.settled()
+      expect(h.events.filter((e) => e[0] === 'clear'), how).toEqual([['clear', BOOK]])
+      expect(h.runner.running(), how).toBe(false)
+      expect(names(h).indexOf('clear'), how).toBeGreaterThan(names(h).indexOf('set'))
+    }
+  })
+
+  it('removes the mark where spawning throws', async () => {
+    const h = harness({ spawnThrows: 'EACCES' })
+    expect((await h.runner.start()).state).toBe('unstartable')
+    expect(names(h)).toEqual(['elsewhere', 'set', 'spawn', 'clear'])
+  })
+
+  it('removes the mark where Luxprax began to quit before the spawn, and starts nothing', async () => {
+    let release
+    const h = harness({ signedIn: () => new Promise((resolve) => (release = () => resolve({ signedIn: true }))) })
+    const starting = h.runner.start()
+    await vi.waitFor(() => expect(h.asked).toHaveLength(1))
+    await h.runner.stop('quit')
+    release()
+    await starting
+    expect(h.started).toHaveLength(0)
+    expect(names(h)).toEqual(['elsewhere', 'set', 'clear'])
+  })
+
+  it('writes no mark, so removes none, where no run is started for want of a sign-in or of Claude Code', async () => {
+    for (const over of [{ signedIn: { signedIn: false } }, { claude: null }]) {
+      const h = harness(over)
+      await h.runner.start()
+      await h.runner.settled()
+      expect(names(h)).toEqual(['elsewhere'])
+    }
+  })
+
+  it('makes a quit wait until the removal of the mark has been attempted', async () => {
+    let release
+    const clearGate = new Promise((resolve) => (release = resolve))
+    const h = harness({ clearGate })
+    await h.runner.start()
+    let done = false
+    h.runner.stop('quit').then(() => (done = true))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(h.runner.state().state).toBe('failed') // the state is told at once
+    expect(done).toBe(false)
+    release()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(done).toBe(true)
+    expect(names(h).at(-1)).toBe('clear')
+  })
+
+  it('starts nothing where another computer marks a check running, says where and since when, and can be pressed again', async () => {
+    const h = harness({ elsewhere: { on: 'other-room', since: '2026-12-06T17:50:00+00:00' } })
+    const state = await h.runner.start()
+    expect(state).toEqual({ state: 'elsewhere', on: 'other-room', since: '2026-12-06T17:50:00+00:00' })
+    expect(h.runner.state()).toEqual(state)
+    expect(h.runner.running()).toBe(false)
+    expect(h.started).toHaveLength(0)
+    expect(names(h)).toEqual(['elsewhere']) // no mark written, none removed
+    expect(h.asked).toHaveLength(0) // not even Claude Code's sign-in is asked
+    expect(h.states.map((s) => s.state)).toEqual(['starting', 'elsewhere'])
+  })
+
+  it('asks the note again at each press: a mark that has gone lets the next press start', async () => {
+    let elsewhere = { on: 'other-room', since: '2026-12-06T17:50:00+00:00' }
+    const events = []
+    const runner = createCheckRunner({
+      settings: () => ({ weeklyCheckModel: 'sonnet', weeklyCheckLimitMinutes: 20, library: LIBRARY }),
+      spawn: () => { const c = fakeChild(); queueMicrotask(() => c.emit('spawn')); return c },
+      killGroup: () => {},
+      findClaude: async () => '/c/claude',
+      signedIn: async () => ({ signedIn: true }),
+      readTask: async () => TASK,
+      isFolder: async () => true,
+      readFolder: async () => [],
+      environment: () => ({}),
+      notFound: 'x',
+      marker: { elsewhere: async () => (events.push('read'), elsewhere), set: async () => events.push('set'), clear: async () => events.push('clear') },
+    })
+    expect((await runner.start()).state).toBe('elsewhere')
+    expect((await runner.start()).state).toBe('elsewhere')
+    elsewhere = null
+    expect((await runner.start()).state).toBe('running')
+    expect(events).toEqual(['read', 'read', 'read', 'set'])
+  })
+
+  it('never stops or fails a run for a mark that cannot be read, written or removed, and logs it', async () => {
+    const h = harness({ readFails: 'EACCES read', setFails: 'changed since', clearFails: 'EACCES clear' })
+    expect((await h.runner.start()).state).toBe('running')
+    h.started[0].child.emit('close', 0, null)
+    await h.runner.settled()
+    expect(h.runner.state().state).toBe('finished')
+    expect(h.problems.map((p) => p[1])).toEqual(['EACCES read', 'changed since'])
+    // The mark was not written, so none is removed: no failure to clear is met.
+    expect(names(h)).toEqual(['elsewhere', 'set', 'spawn', 'prune'])
+    const g = harness({ clearFails: 'EACCES clear' })
+    await g.runner.start()
+    g.started[0].child.emit('close', 0, null)
+    await g.runner.settled()
+    expect(g.runner.state().state).toBe('finished')
+    expect(g.problems).toEqual([['The mark of the check in progress could not be removed', 'EACCES clear']])
+    await g.runner.start()
+    expect(g.started).toHaveLength(2)
+  })
+
+  it('does not let a later run\'s mark be removed by an earlier run\'s removal: the steps follow one another in the order asked', async () => {
+    const h = harness()
+    await h.runner.start()
+    h.started[0].child.emit('close', 0, null)
+    await h.runner.start() // pressed at once, before the removal has been attempted
+    await h.runner.settled()
+    const marks = h.events.filter((e) => ['set', 'clear', 'elsewhere'].includes(e[0])).map((e) => e[0])
+    expect(marks).toEqual(['elsewhere', 'set', 'clear', 'elsewhere', 'set'])
+  })
+
+  it('trashes the old reports after a run that finished, in the reports\' folder, and after no other end', async () => {
+    const h = harness()
+    await h.runner.start()
+    h.started[0].child.emit('close', 0, null)
+    await h.runner.settled()
+    expect(h.events.at(-1)).toEqual(['prune', REPORTS])
+    expect(names(h).indexOf('prune')).toBeGreaterThan(names(h).indexOf('clear'))
+    for (const end of [(g) => g.started[0].child.emit('close', 1, null), (g) => g.runner.stop('quit'), () => vi.advanceTimersByTimeAsync(20 * 60 * 1000)]) {
+      const g = harness()
+      await g.runner.start()
+      await end(g)
+      await vi.runAllTimersAsync()
+      await g.runner.settled()
+      expect(names(g)).not.toContain('prune')
+    }
+  })
+
+  it('logs a failure to trash and changes no state, the run being finished and the next press free', async () => {
+    const h = harness({ pruneFails: 'no trash' })
+    await h.runner.start()
+    h.started[0].child.emit('close', 0, null)
+    await h.runner.settled()
+    expect(h.runner.state().state).toBe('finished')
+    expect(h.problems).toEqual([['The old reports could not be trashed', 'no trash']])
+    expect(h.states.map((s) => s.state)).toEqual(['starting', 'running', 'finished'])
+    expect(h.runner.running()).toBe(false)
+  })
+
+  it('works with no marker and no pruning given', async () => {
+    const runner = createCheckRunner({
+      settings: () => ({ weeklyCheckModel: 'sonnet', weeklyCheckLimitMinutes: 20, library: LIBRARY }),
+      spawn: () => { const c = fakeChild(); queueMicrotask(() => c.emit('spawn')); setTimeout(() => c.emit('close', 0, null), 0); return c },
+      killGroup: () => {},
+      findClaude: async () => '/c/claude',
+      signedIn: async () => ({ signedIn: true }),
+      readTask: async () => TASK,
+      isFolder: async () => true,
+      readFolder: async () => [],
+      environment: () => ({}),
+      notFound: 'x',
+    })
+    expect((await runner.start()).state).toBe('running')
+    await vi.advanceTimersByTimeAsync(1)
+    await runner.settled()
+    expect(runner.state().state).toBe('finished')
   })
 })

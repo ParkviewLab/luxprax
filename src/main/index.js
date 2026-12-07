@@ -22,7 +22,9 @@
 // Claude Code for the weekly check (weeklyCheck.js); nothing else starts one,
 // Luxprax never running the check on a schedule. The run's state is held here
 // and told to the window, and the run is stopped at its limit and when
-// Luxprax quits.
+// Luxprax quits. Luxprax marks a check in progress in the head of the
+// Library's book note, so that another computer's Luxprax does not start a
+// second (checkMarker.js), and removes the mark when the run ends.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -36,7 +38,7 @@ import { constants as fsConstants, existsSync, readFileSync } from 'node:fs'
 import { access, readdir, readFile, stat } from 'node:fs/promises'
 import { execFile, spawn } from 'node:child_process'
 import { join } from 'node:path'
-import { homedir } from 'node:os'
+import { homedir, hostname } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
 import themeCss from '../renderer/src/theme.css?raw'
 import { readAll, realDeps } from './readers/index.js'
@@ -58,6 +60,7 @@ import { registerSpotlight } from './spotlightIpc.js'
 import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
+import { createMarker } from './checkMarker.js'
 import { askSignedIn, createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
 
 // The window's least content size, at which no label runs onto a second line;
@@ -181,6 +184,9 @@ function registerCheck() {
     readFolder: (path) => readdir(path),
     environment: (claude) => runEnvironment({ env: process.env, home, claude }),
     notFound: notFoundReason({ home }),
+    // The mark of a check in progress, in the head of the book's note (checkMarker.js).
+    marker: createMarker({ hostname: hostname() }),
+    onProblem: (what, err) => console.error(`Luxprax: ${what}:`, err),
     onState: (state) => {
       for (const w of BrowserWindow.getAllWindows()) if (isMainWindow(w)) w.webContents.send('check-state', state)
       // A run that has ended may have left a report.

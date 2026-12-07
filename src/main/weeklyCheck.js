@@ -30,6 +30,7 @@ import { parseNote } from './readers/frontmatter.js'
 import { localDate } from './readers/matter.js'
 import { AGENT_HOST, AGENT_PORT } from './agentServer.js'
 import { MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
+import { BOOK_NOTE } from './checkMarker.js'
 
 /** The task file's name, and the folder of its file. */
 export const TASK = 'luxprax-weekly-check'
@@ -360,6 +361,7 @@ function lastLine(text) {
  *   { state: 'running', since, limitMinutes }
  *   { state: 'finished', since, at }
  *   { state: 'limit', since, at, limitMinutes }       stopped at its limit of time
+ *   { state: 'elsewhere', on, since }                   not started: a check is running on another computer (its mark in the book's note)
  *   { state: 'unstartable', at, reason }               could not be started
  *   { state: 'signedOut', at }                         not started, or failed, and Claude Code is not signed in
  *   { state: 'failed', since, at, reason }             ended with a failure
@@ -376,11 +378,16 @@ function lastLine(text) {
  * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
  * @param {string} o.notFound                    what is said where claude is not found
  * @param {(state: Object) => void} [o.onState]
+ * @param {{elsewhere: (path: string, now: Date) => Promise<{on: string, since: string|null}|null>, set: (path: string, o: {since: Date, limitMinutes: number}) => Promise<void>, clear: (path: string) => Promise<unknown>}|null} [o.marker]
+ *        the mark of a check in progress in the book's note (checkMarker.js, createMarker); a failure of any of its three
+ *        is told to onProblem and never stops or fails a run
+ * @param {(folder: string) => Promise<unknown>} [o.prune]   keeps the newest eight reports of the folder (reportsKept.js, bound); told of a failure through onProblem
+ * @param {(what: string, err: unknown) => void} [o.onProblem]  where a failure that changes no state is logged
  * @param {{setTimeout: Function, clearTimeout: Function}} [o.timers]
  * @param {() => Date} [o.now]
  * @param {number} [o.graceMs]
  */
-export function createCheckRunner({ settings, spawn, killGroup, findClaude, signedIn, readTask, isFolder, readFolder, environment, notFound, onState = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
+export function createCheckRunner({ settings, spawn, killGroup, findClaude, signedIn, readTask, isFolder, readFolder, environment, notFound, onState = () => {}, marker = null, prune = null, onProblem = () => {}, timers = globalThis, now = () => new Date(), graceMs = GRACE_MS }) {
   let state = { state: 'idle' }
   let busy = false // from the press until the run has ended, the awaits before its start included
   let child = null
@@ -389,12 +396,33 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
   let limitTimer = null
   let ended = null // resolves when the run has ended
   let finishRun = null // ends the run's state, where no end is reported after SIGKILL
+  let markerNote = null // the book's note whilst this runner's mark is written in it
+  let marking = Promise.resolve() // the mark's reads, writes and removals, one after another, in the order asked
+  let ending = Promise.resolve() // the last run's tidying after its end: its mark removed, its old reports trashed
 
   const iso = () => now().toISOString()
   function set(next) {
     state = next
     onState(state)
     return state
+  }
+
+  /** Runs a step on the mark after those before it, and tells onProblem where it fails; a failure is no state. */
+  function onMarker(what, step) {
+    const result = marking.then(step)
+    marking = result.catch(() => {})
+    return result.catch((err) => {
+      onProblem(what, err)
+      return null
+    })
+  }
+
+  /** Removes the mark of the run just ended, where this runner wrote one. */
+  function unmark() {
+    const note = markerNote
+    markerNote = null
+    if (!marker || !note) return Promise.resolve()
+    return onMarker('The mark of the check in progress could not be removed', () => marker.clear(note))
   }
 
   function cannot(reason) {
@@ -436,6 +464,18 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     } catch (err) {
       return cannot(`The check's task file could not be read: ${err?.message ?? err}`)
     }
+    // A check marked as running on another computer is not started again, and
+    // the control stays pressable, so that a later press asks afresh (the
+    // owner's ruling of 7 December 2026). The note is read at each press; a
+    // note that cannot be read does not stop a run.
+    const book = join(folder, BOOK_NOTE)
+    if (marker) {
+      const other = await onMarker('The mark of a check in progress could not be read', () => marker.elsewhere(book, now()))
+      if (other) {
+        busy = false
+        return set({ state: 'elsewhere', on: other.on, since: other.since })
+      }
+    }
     const claude = await findClaude()
     if (!claude) return cannot(notFound)
     // Started only where Claude Code says it is signed in; nothing is guessed.
@@ -452,7 +492,17 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     if (sign?.signedIn !== true) return cannot(signInUnknownReason(sign?.unknown ?? 'no answer was given.'))
     // Luxprax began to quit whilst the questions above were being answered:
     // a run started now would outlive it.
+    // The mark is written immediately before the run is spawned.
+    if (marker) {
+      const since = now()
+      const written = await onMarker('The mark of the check in progress could not be written', async () => {
+        await marker.set(book, { since, limitMinutes: minutes })
+        return true
+      })
+      if (written) markerNote = book
+    }
     if (quitting) {
+      await unmark()
       busy = false
       return set(before)
     }
@@ -460,12 +510,13 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     try {
       proc = spawn(claude, claudeArguments({ model, effort, report, repositoryFolders: s.repositoryFolders ?? [] }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
     } catch (err) {
+      await unmark()
       return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
     }
-    return run(proc, minutes, prompt, claude)
+    return run(proc, minutes, prompt, claude, folder)
   }
 
-  function run(proc, minutes, prompt, claude) {
+  function run(proc, minutes, prompt, claude, reports) {
     child = proc
     stopping = null
     const since = iso()
@@ -487,7 +538,18 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
       child = null
       busy = false
       set(next)
-      settle()
+      // However the run ended, its mark is removed; after a run that finished, the reports beyond the newest eight are
+      // trashed. Neither changes the state told, and a quit waits for the first.
+      ending = (async () => {
+        await unmark()
+        if (next.state === 'finished' && prune) {
+          try {
+            await prune(reports)
+          } catch (err) {
+            onProblem('The old reports could not be trashed', err)
+          }
+        }
+      })().then(settle)
     }
     proc.on('error', (e) => {
       if (child !== proc) return
@@ -567,6 +629,8 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     state: () => state,
     /** Whether a run is in progress or being started. */
     running: () => busy,
+    /** Resolves once what followed the last run's end has been done: its mark removed and, after a finished run, the old reports trashed. */
+    settled: () => ending,
   }
 }
 
