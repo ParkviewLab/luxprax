@@ -70,11 +70,11 @@ function control(s) {
 /**
  * The bar's date of the newest report, which opens it; null where there is
  * no report, so that nothing is shown.
- * @param {{path: string, date: string|null, opened: boolean}|null|undefined} last  the reading's lastReport
+ * @param {{path: string, date: string|null, madeAt?: string|null}|null|undefined} last  the reading's lastReport
  * @returns {{text: string, title: string}|null}
  */
 export function lastReportCell(last) {
   if (!last || !isDate(last.date)) return null
   const day = shortDate(last.date)
-  return { text: `Last report ${day}`, title: `Open the last report, of ${day}${last.opened ? '' : ' (not yet opened)'}` }
+  return { text: `Last report ${day}`, title: `Open the last report, of ${day}` }
 }

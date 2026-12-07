@@ -59,7 +59,6 @@ import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
 import { askSignedIn, createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
-import { markOpened } from './writers/opened.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -248,21 +247,7 @@ async function openThis(matter) {
   } catch (err) {
     return { opened: false, message: `It could not be opened: ${err?.message ?? err}` }
   }
-  return isWeeklyReport(matter) && result.opened && !result.message ? markReportOpened(matter.where.path, result) : result
-}
-
-/** A weekly check's report, as opposed to a run of another scheduled task. */
-const isWeeklyReport = (matter) => matter?.category === 'scheduledRuns' && matter.where?.kind === 'file' && !!matter.where.path
-
-/** Writes `opened: true` in a report just opened, and reads again; says why where it could not. */
-async function markReportOpened(path, result) {
-  try {
-    const { marked } = await markOpened(path)
-    if (marked) readings?.readAgain()
-    return result
-  } catch (err) {
-    return { ...result, message: `The report was opened, but could not be marked opened: ${err?.message ?? err}` }
-  }
+  return result
 }
 
 function createWindow() {

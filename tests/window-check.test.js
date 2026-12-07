@@ -85,16 +85,15 @@ describe('the control "Run the check now"', () => {
 
 describe('the date of the last report in the bar', () => {
   it('is the newest report\'s date, which opens it', () => {
-    expect(lastReportCell({ path: '/l/2026-11-27 (2).md', date: '2026-11-27', opened: false })).toEqual({
+    expect(lastReportCell({ path: '/l/2026-11-27 (2).md', date: '2026-11-27', madeAt: at(21, 0) })).toEqual({
       text: 'Last report 27 Nov',
-      title: 'Open the last report, of 27 Nov (not yet opened)',
+      title: 'Open the last report, of 27 Nov',
     })
-    expect(lastReportCell({ path: '/l/2026-11-20.md', date: '2026-11-20', opened: true }).title).toBe('Open the last report, of 20 Nov')
   })
 
   it('is not shown where there is no report', () => {
     expect(lastReportCell(null)).toBeNull()
     expect(lastReportCell(undefined)).toBeNull()
-    expect(lastReportCell({ path: '/l/x.md', date: null, opened: false })).toBeNull()
+    expect(lastReportCell({ path: '/l/x.md', date: null, madeAt: null })).toBeNull()
   })
 })

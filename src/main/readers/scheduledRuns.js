@@ -4,18 +4,19 @@
 // Reports of scheduled runs (requirement 3, category 7; requirement 9 as
 // altered on 29 November 2026; design section 2). Never due (requirement 6).
 //
-// Two kinds of matter, both outstanding until the owner has opened them:
+// Since 7 December 2026 the row's matters are the runs of other scheduled
+// tasks alone; the weekly check's reports are not matters (the owner's ruling
+// of that day: the `opened` property is dropped), and are read only for the
+// bar's date of the newest report and for how long ago it was made.
 //
-// 1. A weekly check's report: one note in the Library's `Luxprax/Weekly
-//    checks` (design section 7), outstanding unless its head says
-//    `opened: true`, which Luxprax writes when the owner opens the report
-//    through it (design section 2; writers/opened.js). A report with no
-//    `opened` property, or no head, is outstanding. Of the head only `opened`
-//    and `model` are read; the date is the first ten characters of the file's
-//    name, `<date>.md`, a later run of the same day being `<date> (2).md`,
-//    `<date> (3).md` and so on. A missing book gives no matters. The reading
-//    also gives `lastReport`, the newest report, opened or not, for the
-//    window's bar (design section 4), or null where there is none.
+// 1. The weekly check's reports: the notes in the Library's `Luxprax/Weekly
+//    checks` (design section 7) whose names are report names, `<date>.md`, a
+//    later run of the same day being `<date> (2).md`, `<date> (3).md` and so
+//    on. A missing book gives no report. The reading gives `lastReport`, the
+//    newest report (newestReport), for the window's bar (design section 4), or
+//    null where there is none: its path, the date in its name, and `madeAt`,
+//    when it was made, the head's `date` and `time` (local) as an ISO time, or
+//    the name's date at 00:00 local where `time` is missing or unreadable.
 //
 // 2. A run of any other scheduled task: one session in the Claude desktop
 //    app's own records, `claude-code-sessions/<account>/<organisation>/
@@ -26,16 +27,16 @@
 //    later than the run's last activity (`lastActivityAt`, `lastTurnEdgeAt`).
 //    An archived session (`isArchived: true`) counts as opened, archiving
 //    being the owner's own act on it. Runs of the weekly check's own task,
-//    `luxprax-weekly-check`, are left out, its reports being counted as
-//    notes. The records are the app's private store and may change without
+//    `luxprax-weekly-check`, are left out, its reports being read as notes.
+//    The records are the app's private store and may change without
 //    notice; where no record carries `lastFocusedAt` at all, the store is
 //    taken to have changed, and runs are shown for fourteen days after they
 //    finish (design section 2), with a line in `problems`. A record that is
 //    not valid JSON is skipped and named.
 //
-// The facts: a report's date; a run's task, the day it finished and its
-// closing summary, which design section 8 shows where the app's link
-// fails. Neither records why it waits or what was last said of it.
+// The facts: a run's task, the day it finished and its closing summary, which
+// design section 8 shows where the app's link fails. Neither records why it
+// waits or what was last said of it.
 
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
@@ -64,9 +65,9 @@ export function sessionStores(home) {
  */
 export async function read(settings, deps) {
   const problems = []
-  const { matters: reports, lastReport } = await readReports(settings.library, problems)
+  const lastReport = await readLastReport(settings.library, problems)
   const runs = await readRuns(deps, problems)
-  return { matters: [...reports, ...runs], source: 'files', problems, lastReport }
+  return { matters: runs, source: 'files', problems, lastReport }
 }
 
 /**
@@ -91,29 +92,24 @@ export function newestReport(reports) {
   return best ? best.r : null
 }
 
-async function readReports(library, problems) {
+/** The moment a report was made, as an ISO time: the head's `date` and `time` (local), or the name's date at 00:00 local; null for a name that is not a report's. */
+export function madeAt(name, data) {
+  const order = reportOrder(name)
+  if (!order) return null
+  const time = typeof data?.time === 'string' ? /^([01]\d|2[0-3]):([0-5]\d)$/.exec(data.time.trim()) : null
+  const day = (time ? asDate(data.date) : null) ?? order.date
+  const [y, m, d] = day.split('-').map(Number)
+  const at = new Date(y, m - 1, d, time ? Number(time[1]) : 0, time ? Number(time[2]) : 0)
+  return Number.isNaN(at.getTime()) ? null : at.toISOString()
+}
+
+async function readLastReport(library, problems) {
   const folder = join(library, 'Luxprax', 'Weekly checks')
-  const matters = []
-  const all = []
-  for (const name of await listNotes(folder, problems)) {
-    const path = join(folder, name)
-    const { data, fingerprint } = await readNote(path, problems)
-    const title = name.slice(0, -'.md'.length)
-    all.push({ name, path, date: reportOrder(name)?.date ?? null, opened: data.opened === true })
-    if (data.opened === true) continue
-    matters.push({
-      category: 'scheduledRuns',
-      id: path,
-      what: `Weekly check, ${title}`,
-      where: { kind: 'file', path },
-      why: null,
-      due: null,
-      facts: { kind: 'weekly check', date: asDate(title.slice(0, 10)), model: text(data.model) },
-      fingerprint,
-    })
-  }
-  const newest = newestReport(all)
-  return { matters, lastReport: newest && { path: newest.path, date: newest.date, opened: newest.opened } }
+  const newest = newestReport((await listNotes(folder, problems)).map((name) => ({ name })))
+  if (!newest) return null
+  const path = join(folder, newest.name)
+  const { data } = await readNote(path, problems)
+  return { path, date: reportOrder(newest.name).date, madeAt: madeAt(newest.name, data) }
 }
 
 async function readRuns(deps, problems) {
