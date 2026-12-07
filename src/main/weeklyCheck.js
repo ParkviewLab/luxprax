@@ -490,8 +490,6 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
       return set({ state: 'signedOut', at: iso() })
     }
     if (sign?.signedIn !== true) return cannot(signInUnknownReason(sign?.unknown ?? 'no answer was given.'))
-    // Luxprax began to quit whilst the questions above were being answered:
-    // a run started now would outlive it.
     // The mark is written immediately before the run is spawned.
     if (marker) {
       const since = now()
@@ -503,6 +501,8 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
       }
       if (result?.written) markerNote = book
     }
+    // Luxprax began to quit whilst the questions above were being answered:
+    // a run started now would outlive it.
     if (quitting) {
       await unmark()
       busy = false
