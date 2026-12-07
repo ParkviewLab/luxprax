@@ -107,6 +107,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --opened-bar: 6px;
   --opened-reach: 12px; /* how far the opened band reaches left of the rows */
   --pointer: 10px;
+  --chevron-width: 22px; /* the chevron's place on a repository's line, and the indent of its ideas */
+  --chevron-size: 6px;
   --project-height: 20px;
   --fact-label-width: 97px;
 }
@@ -738,6 +740,60 @@ button {
   font-size: var(--size-control);
   letter-spacing: var(--track-control);
   color: var(--mid);
+}
+
+/* The in-flight ideas as a tree by repository (design section 4, amended
+   6 December 2026): a line for each repository, lettered as a row is, with a
+   chevron that turns a quarter when the repository is open; its ideas
+   beneath it, indented. */
+.repo-line {
+  display: grid;
+  grid-template-columns: var(--chevron-width) 1fr auto;
+  align-items: center;
+  width: 100%;
+  height: var(--row-height);
+  padding: 0 4px 0 0;
+  background: none;
+  border: 0;
+  border-bottom: var(--rule-row) solid var(--rule-row-colour);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.repo-line:hover {
+  background: var(--opened);
+}
+
+.repo-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--size-row-label);
+  letter-spacing: var(--track-row-label);
+}
+
+.chevron {
+  justify-self: center;
+  width: var(--chevron-size);
+  height: var(--chevron-size);
+  border-right: var(--outline) solid var(--ink);
+  border-bottom: var(--outline) solid var(--ink);
+  transform: rotate(-45deg);
+}
+
+.repo-line[aria-expanded='true'] .chevron {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chevron {
+    transition: transform 0.15s ease-out;
+  }
+}
+
+.repo-ideas {
+  padding-left: var(--chevron-width);
 }
 
 .problem {
