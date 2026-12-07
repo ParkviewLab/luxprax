@@ -19,8 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 }
 
 :root {
-  /* Colours, of the light theme; the dark theme's are below. Red is reserved for more critical states and none is so marked
-     yet (5 December 2026), so it is named here and used nowhere. */
+  /* Colours, of the light theme; the dark theme's are below. Red is reserved for more critical states: the one so marked
+     is the glow of the control that runs the check, where the last check is more than seven days old or there is none
+     (7 December 2026); --reserved-critical itself remains named and used nowhere. */
   --ground: #bdd5d6; /* the pale aqua ground */
   --ink: #10181b; /* lettering, rules, outlines, a row's due block */
   --slate: #2b3a41; /* the name block and project label blocks */
@@ -35,6 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --due: #f1b935; /* the total due's block */
   --due-lettering: #10181b; /* lettering on the total due's block */
   --reserved-critical: #c8281e; /* not used: reserved; display-look-draft-1's red */
+  --check-glow: #c8281e; /* the red glow of the control "Run the check now" */
   /* The thin rules between rows: the ink, faded. */
   --rule-row-colour: color-mix(in srgb, var(--ink) var(--rule-row-opacity), transparent);
   /* The window's native parts (scrollbars, a date's picker, a list's popup)
@@ -131,6 +133,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     --opened: #2b3a41;
     --due: #f1b935;
     --due-lettering: #10181b;
+    --check-glow: #ff6a5c;
   }
 }
 
@@ -266,6 +269,15 @@ button {
   background: var(--opened);
 }
 
+/* The control "Run the check now" where the last check is more than seven days
+   old or there is none (check.js sets the attribute, and never whilst a run is
+   starting or running, when the control is lit and sweeping instead): a red
+   glow, steady here and pulsing slowly where reduced motion is not asked for
+   (below). Only the theme's variable gives the colour. */
+.control[data-overdue='true']:not([aria-pressed='true']) {
+  box-shadow: 0 0 9px 2px var(--check-glow);
+}
+
 /* The bar's three controls: icons without words, which move only under the
    pointer, never on a control shown disabled, never where reduced motion is
    asked for (design section 4). The one exception is the radar whilst a run
@@ -348,6 +360,10 @@ button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .control[data-overdue='true']:not([aria-pressed='true']) {
+    animation: check-glow 3.6s ease-in-out infinite;
+  }
+
   .icon-control:not([aria-disabled='true']):hover .sweep {
     animation: icon-spin 2.6s linear infinite;
   }
@@ -379,6 +395,16 @@ button {
 
   .icon-control[aria-pressed='true'] .dot {
     animation: icon-swell 2.6s linear 1.33s infinite;
+  }
+}
+
+@keyframes check-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 4px 0 var(--check-glow);
+  }
+  50% {
+    box-shadow: 0 0 14px 4px var(--check-glow);
   }
 }
 

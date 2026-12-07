@@ -66,6 +66,7 @@ const LINES = [
   ['--ink', '--opened', "the opened row's bar, and outlines on the band"],
   ['--rule-row-colour', '--ground', 'the thin rules between rows'],
   ['--rule-row-colour', '--opened', 'the thin rules where they meet the opened band'],
+  ['--check-glow', '--ground', 'the red glow of the control that runs the check'],
 ]
 
 describe('the two themes', () => {
@@ -77,6 +78,9 @@ describe('the two themes', () => {
     expect(themes.dark['--ground']).toBe(themes.light['--ink'])
     expect(themes.dark['--ink']).toBe(themes.light['--ground'])
     expect(themes.dark['--due']).toBe(themes.light['--due'])
+    expect(themes.light['--check-glow']).toBeDefined()
+    expect(themes.dark['--check-glow']).toBeDefined()
+    expect(themes.dark['--check-glow']).not.toBe(themes.light['--check-glow'])
   })
 
   for (const theme of ['light', 'dark']) {
