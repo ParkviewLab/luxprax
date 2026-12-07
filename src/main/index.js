@@ -373,12 +373,27 @@ app.on('window-all-closed', () => {
 })
 
 // A run of the weekly check is ended, with whatever it started, before
-// Luxprax quits: the quit waits for it, then goes on.
+// Luxprax quits: the quit waits for it, then goes on. When the system is
+// logging out, restarting or shutting down, the run is told to stop at once
+// and the quit is not held, so that Luxprax does not cancel the logout (the
+// owner's ruling of 6 December 2026, "Yes, stop it"); the run is lost.
 let quitAfterCheck = false
+let systemEnding = false
+app.whenReady().then(() => {
+  powerMonitor.on('shutdown', () => {
+    systemEnding = true
+    timetable?.stop()
+    check?.stop('quit')
+  })
+})
 app.on('before-quit', (event) => {
   timetable?.stop()
   readings?.stop()
   agentServer?.stop()
+  if (systemEnding) {
+    check?.stop('quit')
+    return
+  }
   if (check?.running() && !quitAfterCheck) {
     event.preventDefault()
     quitAfterCheck = true

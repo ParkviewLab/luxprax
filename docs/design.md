@@ -11,6 +11,7 @@ The design of Luxprax, begun on 29 November 2026 on the owner's word ("Yes, begi
 
 - The opened row and the settings were drawn in the approved look and approved on 30 November 2026; the menu-bar figure was settled on 4 December 2026 ("let's go with this for now"). The owner expects to adjust the look.
 - The Claude app's link is untried on Ubuntu; section 8 states what Luxprax does if it fails there.
+- On a logout, restart or shutdown the weekly check's run is told to stop at once and Luxprax's quit is not held (section 7; `docs/decisions.md`, "a run gives way to a logout or shutdown"); whether Electron's `shutdown` event, on which this rests, is given on a logout of macOS as on a shutdown is not verified.
 - A known limit of the weekly check (section 7), kept by the owner's ruling of 6 December 2026 ("Yes, note it"): only Luxprax enforces a run's limit, so a run whose Luxprax crashes or is force-quit carries on until Claude Code ends it. Every run seen ended by itself, the longest after about seven minutes, once hooks were turned off.
 
 ## 1. What Luxprax is built with
