@@ -16,7 +16,9 @@ import {
   stateText,
   whereText,
   oldestFirst,
+  ideasByRepository,
 } from '../src/renderer/src/format.js'
+import { CATEGORIES } from '../src/main/readers/matter.js'
 import { fixtureReading } from '../src/main/fixture.js'
 
 const row = (o) => ({ id: 'x', label: 'X', canBeDue: true, reading: { matters: [] }, due: 0, outstanding: 0, notCurrent: false, error: null, ...o })
@@ -116,9 +118,40 @@ describe('an opened row', () => {
   it('keeps the readers order among matters with no date', () => {
     expect(oldestFirst([matter({ what: 'a' }), matter({ what: 'b' })]).map((m) => m.what)).toEqual(['a', 'b'])
   })
+  it('can hold no in-flight idea that is due, so the tree holds them all', () => {
+    const inflight = CATEGORIES.find((c) => c.id === 'inflight')
+    expect(inflight.canBeDue).toBe(false)
+    const { due, rest } = openedMatters(row({ ...inflight, reading: { matters: [matter({ what: 'a', due: '2026-11-01' })] } }), today)
+    expect(due).toEqual([])
+    expect(rest.map((m) => m.what)).toEqual(['a'])
+  })
   it('heads the opened category with its due figure, or its outstanding one', () => {
     expect(openedHeadingCell(row({ due: 2 }))).toEqual({ text: '2 due', marked: true })
     expect(openedHeadingCell(row({ canBeDue: false, due: null, outstanding: 91 }))).toEqual({ text: '91', marked: false })
+  })
+})
+
+describe('the in-flight ideas as a tree by repository', () => {
+  const idea = (what, repository) => matter({ what, facts: repository ? { project: repository.split('/').pop(), repository } : {} })
+  it('groups the ideas by repository, named by the repository alone, in alphabetical order ignoring case, each with its count', () => {
+    const groups = ideasByRepository([idea('a', 'ParkviewLab/luxprax'), idea('b', 'garycoding/Development-Lab'), idea('c', 'ParkviewLab/luxprax'), idea('d', 'ParkviewLab/garnet-scoping')])
+    expect(groups.map((g) => [g.name, g.count])).toEqual([['Development-Lab', 1], ['garnet-scoping', 1], ['luxprax', 2]])
+    expect(groups.map((g) => g.key)).toEqual(['garycoding/Development-Lab', 'ParkviewLab/garnet-scoping', 'ParkviewLab/luxprax'])
+  })
+  it('keeps the order the ideas were given within a repository', () => {
+    const [group] = ideasByRepository([idea('second', 'o/r'), idea('first', 'o/r'), idea('third', 'o/r')])
+    expect(group.matters.map((m) => m.what)).toEqual(['second', 'first', 'third'])
+  })
+  it('names two repositories of different accounts that share a name by owner and name', () => {
+    const groups = ideasByRepository([idea('a', 'ParkviewLab/notes'), idea('b', 'garycoding/notes'), idea('c', 'ParkviewLab/alpha')])
+    expect(groups.map((g) => g.name)).toEqual(['alpha', 'garycoding/notes', 'ParkviewLab/notes'])
+  })
+  it('puts the ideas with no repository in a last group', () => {
+    const groups = ideasByRepository([idea('a', null), idea('b', 'o/zeta'), idea('c', null)])
+    expect(groups.map((g) => [g.key, g.name, g.count])).toEqual([['o/zeta', 'zeta', 1], [null, 'No repository', 2]])
+  })
+  it('gives no group where there is no idea', () => {
+    expect(ideasByRepository([])).toEqual([])
   })
 })
 

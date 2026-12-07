@@ -24,6 +24,7 @@ import {
   totalCell,
   openedMatters,
   openedHeadingCell,
+  ideasByRepository,
   factLine,
   projectOf,
   stateText,
@@ -44,6 +45,7 @@ const view = {
   reading: null, // { rows, totalDue, today, home } from the main process
   opened: null, // the id of the opened category, or null for Spotlighted
   showRest: false, // the opened row's matters not due or undated are shown
+  openRepositories: new Set(), // the in-flight ideas' repositories opened, by key; all closed when the row is opened
   settings: false, // the settings are shown in place of the two columns
 }
 
@@ -181,6 +183,32 @@ function matterItem(m, row) {
   return item
 }
 
+/**
+ * A repository of the in-flight ideas (design section 4, amended 6 December
+ * 2026): its line, a control that opens and closes it, and beneath the line,
+ * whilst it is open, its ideas, each drawn as a matter of the row is.
+ */
+function repositoryItems(group, row) {
+  const opened = view.openRepositories.has(group.key)
+  const line = el('button', 'repo-line')
+  line.type = 'button'
+  line.dataset.repo = group.key ?? ''
+  line.setAttribute('aria-expanded', String(opened))
+  line.title = group.name
+  line.append(el('span', 'chevron'), el('span', 'repo-name display', group.name), el('span', 'figure', String(group.count)))
+  line.addEventListener('click', () => {
+    if (view.openRepositories.has(group.key)) view.openRepositories.delete(group.key)
+    else view.openRepositories.add(group.key)
+    renderRight()
+  })
+  if (!opened) return [line]
+  const ideas = el('div', 'repo-ideas')
+  ideas.setAttribute('role', 'group')
+  ideas.setAttribute('aria-label', group.name)
+  for (const m of group.matters) ideas.append(matterItem(m, row))
+  return [line, ideas]
+}
+
 function renderOpened(right, row) {
   const cell = openedHeadingCell(row)
   right.append(heading(row.label, el('span', `total opened-figure block display${cell.marked ? ' marked' : ''}`, cell.text)))
@@ -207,6 +235,8 @@ function renderOpened(right, row) {
         body.append(line)
         if (view.showRest) for (const m of rest) body.append(matterItem(m, row))
       }
+    } else if (row.id === 'inflight') {
+      for (const group of ideasByRepository(rest)) body.append(...repositoryItems(group, row))
     } else {
       for (const m of rest) body.append(matterItem(m, row))
     }
@@ -231,12 +261,15 @@ function renderRight() {
   const row = view.opened && rows().find((r) => r.id === view.opened)
   const showing = row ? row.id : ''
   const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
+  // A repository's line that had the keyboard keeps it, as a row does.
+  const focused = showing === drawn ? document.activeElement?.closest?.('#right .repo-line')?.dataset.repo : undefined
   right.replaceChildren()
   if (row) renderOpened(right, row)
   else renderSpotlighted(right)
   drawn = showing
   const body = right.querySelector('.right-body')
   if (body && top) body.scrollTop = top
+  if (focused != null) [...right.querySelectorAll('.repo-line')].find((l) => l.dataset.repo === focused)?.focus({ preventScroll: true })
 }
 
 /** The bar's date of the newest report; hidden where there is none. */
@@ -256,7 +289,10 @@ function render() {
 }
 
 function open(id) {
-  if (id !== view.opened) view.showRest = false
+  if (id !== view.opened) {
+    view.showRest = false
+    view.openRepositories = new Set()
+  }
   view.opened = id
   render()
 }
@@ -368,7 +404,7 @@ api.onSpotlightChanged(refreshSpotlight)
 render()
 Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {
   if (reading && !view.reading) view.reading = reading
-  if (openAtStart) view.opened = openAtStart
-  render()
+  if (openAtStart) open(openAtStart)
+  else render()
   refreshSpotlight()
 })

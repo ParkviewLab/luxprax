@@ -125,6 +125,37 @@ export function openedMatters(row, today) {
   return { due, rest: oldestFirst(matters.filter((m) => !(m.due != null && m.due <= today))) }
 }
 
+/**
+ * The in-flight ideas of an opened row as a tree by repository (design
+ * section 4, amended 6 December 2026): one group for each repository that has
+ * an idea, named by the repository's name alone, or by owner and name where
+ * two accounts' repositories share a name; in alphabetical order ignoring
+ * case; each with its count and its ideas in the order given. Ideas with no
+ * repository form a last group, "No repository", whose key is null.
+ * @param {Object[]} matters  the row's matters, in the order they are shown
+ * @returns {{ key: string|null, name: string, count: number, matters: Object[] }[]}
+ */
+export function ideasByRepository(matters) {
+  const byKey = new Map()
+  for (const m of matters) {
+    const repository = m.facts?.repository ? String(m.facts.repository) : null
+    if (!byKey.has(repository)) byKey.set(repository, [])
+    byKey.get(repository).push(m)
+  }
+  const bare = (key) => key.split('/').pop()
+  const shared = new Map()
+  for (const key of byKey.keys()) if (key != null) shared.set(bare(key), (shared.get(bare(key)) ?? 0) + 1)
+  const groups = []
+  for (const [key, ms] of byKey) {
+    if (key == null) continue
+    groups.push({ key, name: shared.get(bare(key)) > 1 ? key : bare(key), count: ms.length, matters: ms })
+  }
+  const lower = (s) => s.toLowerCase()
+  groups.sort((a, b) => (lower(a.name) < lower(b.name) ? -1 : lower(a.name) > lower(b.name) ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  if (byKey.has(null)) groups.push({ key: null, name: 'No repository', count: byKey.get(null).length, matters: byKey.get(null) })
+  return groups
+}
+
 /** A fact's name as words: 'gatheredAt' as 'gathered at'. */
 export function words(key) {
   return key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
