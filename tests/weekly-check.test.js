@@ -459,7 +459,7 @@ describe('the run started by the button', () => {
     await vi.waitFor(() => expect(h.asked).toHaveLength(1))
     await h.runner.stop('quit')
     release()
-    await starting
+    expect(await starting).toEqual({ state: 'idle' }) // the state before the press, not "starting"
     expect(h.started).toHaveLength(0)
     expect(h.runner.running()).toBe(false)
   })
@@ -568,7 +568,21 @@ describe('the run started by the button', () => {
     const h = harness()
     await h.runner.start()
     h.started[0].child.emit('close', 0, null)
-    expect(h.states.map((s) => s.state)).toEqual(['running', 'finished'])
+    expect(h.states.map((s) => s.state)).toEqual(['starting', 'running', 'finished'])
+  })
+
+  it('tells of the start at the press, before Claude Code has answered whether it is signed in', async () => {
+    let release
+    const h = harness({ signedIn: () => new Promise((resolve) => (release = () => resolve({ signedIn: false }))) })
+    const starting = h.runner.start()
+    expect(h.states).toEqual([{ state: 'starting', at: '2026-12-06T18:00:00.000Z' }])
+    expect(h.runner.state().state).toBe('starting')
+    expect(h.runner.running()).toBe(true)
+    await vi.waitFor(() => expect(h.asked).toHaveLength(1))
+    expect((await h.runner.start()).state).toBe('starting') // a second press does nothing
+    release()
+    expect((await starting).state).toBe('signedOut')
+    expect(h.states.map((s) => s.state)).toEqual(['starting', 'signedOut'])
   })
 
   it('answers the window by check:get and check:run', async () => {

@@ -22,6 +22,11 @@ describe('the control "Run the check now"', () => {
     expect(c.title).toMatch(/running, since 18:04/)
   })
 
+  it('from the press, before the run has started, is pressed and disabled, and says it is starting', () => {
+    const c = checkControl({ state: 'starting', at: at(18, 4) })
+    expect(c).toEqual({ disabled: true, running: true, title: 'The check is starting, and cannot be started again until it ends', said: 'Check starting', saidTitle: 'Check starting' })
+  })
+
   it('whilst running is lit as a pressed control is, and its radar sweeps unless reduced motion is asked for', () => {
     const css = read('src/renderer/src/theme.css')
     const motion = css.indexOf('@media (prefers-reduced-motion: no-preference)')

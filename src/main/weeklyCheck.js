@@ -370,6 +370,7 @@ function lastLine(text) {
  *
  * States, each with `state` and the times as ISO text:
  *   { state: 'idle' }                                  not running, none run yet
+ *   { state: 'starting', at }                          pressed, or due, and the questions before the start not yet answered
  *   { state: 'running', since, limitMinutes }
  *   { state: 'finished', since, at }
  *   { state: 'limit', since, at, limitMinutes }       stopped at its limit of time
@@ -423,6 +424,11 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
   async function start(by = 'button', { onSpawn } = {}) {
     if (busy) return state
     busy = true
+    // Told at once, so that the window shows the run from the press and not
+    // only once the questions before its start have been answered (the
+    // owner's ruling of 7 December 2026, "Yes, from the press").
+    const before = state
+    set({ state: 'starting', at: iso() })
     const s = settings() ?? {}
     const timetable = by === 'timetable'
     const model = timetable ? TIMETABLE_MODEL : s.weeklyCheckModel
@@ -467,7 +473,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     // a run started now would outlive it.
     if (quitting) {
       busy = false
-      return state
+      return set(before)
     }
     let proc
     try {

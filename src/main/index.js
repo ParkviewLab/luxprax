@@ -206,7 +206,7 @@ function registerCheck() {
     onState: (state) => {
       for (const w of BrowserWindow.getAllWindows()) if (isMainWindow(w)) w.webContents.send('check-state', state)
       // A run that has ended may have left a report.
-      if (state.state !== 'running') readings?.readAgain()
+      if (state.state !== 'starting' && state.state !== 'running') readings?.readAgain()
     },
   })
   handleCheck({ ipcMain, runner: check })
