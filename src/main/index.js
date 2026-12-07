@@ -3,7 +3,7 @@
 //
 // The main process: one window, and Luxprax running as one copy. The nine
 // places are read here, at start, when the window is brought forward and every
-// fifteen minutes (reading.js; a read for being brought forward waits two
+// ten minutes (reading.js; a read for being brought forward waits two
 // minutes from the last), with the settings loaded from settings.json in
 // the application's own folder for its data; each reading goes to the window
 // over IPC through the preload. A matter is opened in its right place
