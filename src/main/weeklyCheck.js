@@ -243,6 +243,11 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * - `--permission-mode dontAsk` and `--permission-prompts none`: nothing asks
  *   a question and waits; what is not permitted below is refused.
  * - `--tools`: the built-in tools the run has at all (no agents, no web).
+ * - `--add-dir`, once for each of the settings' repository folders: Claude
+ *   Code refuses a `cd` out of the run's folders, and so every form of `git`
+ *   in a clone (`cd "<clone>" && git log`, `git -C`); with the folders added,
+ *   a `cd` in one call and `git log` in the next run there, whilst editing,
+ *   writing and `git commit` there stay refused (probes of 6 December 2026).
  * - `--strict-mcp-config` with `--mcp-config`: Luxprax's own server, already
  *   answering whilst Luxprax runs, and no other server.
  * - `--settings`: the permissions. Allowed: reading anywhere; gh and git for
@@ -251,14 +256,14 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  *   covers the Write tool as well (the first trial found a Write rule
  *   ignored: Claude Code matches only Edit rules in its file permission
  *   checks). Denied: the server's `spotlight`. Hooks are turned off
- *   (`disableAllHooks`). Not yet closed: `git diff`, `git log` and `git show` take
- *   `--output=<file>`, which writes a file, and whether the Bash rules admit
- *   a shell redirection is not known; both are for the trial.
+ *   (`disableAllHooks`). Also denied: any command with `--output`, since
+ *   `git log --output=<file>` was found to write the file (`git diff` and
+ *   `git show` take it too); a shell redirection was found refused.
  *
- * @param {{model: string, library: string, port?: number, host?: string}} o
+ * @param {{model: string, library: string, repositoryFolders?: string[], port?: number, host?: string}} o
  * @returns {string[]}
  */
-export function claudeArguments({ model, library, port = AGENT_PORT, host = AGENT_HOST }) {
+export function claudeArguments({ model, library, repositoryFolders = [], port = AGENT_PORT, host = AGENT_HOST }) {
   // An absolute path in a permission rule begins with two slashes.
   const reports = `/${reportsFolder(library)}/**`
   const allow = [
@@ -270,7 +275,8 @@ export function claudeArguments({ model, library, port = AGENT_PORT, host = AGEN
     // Covers every file-editing tool, Write among them; a Write(path) rule is ignored.
     `Edit(${reports})`,
   ]
-  const deny = ['mcp__luxprax__spotlight']
+  // `git log`, `git show` and `git diff` write a file with `--output`.
+  const deny = ['mcp__luxprax__spotlight', 'Bash(*--output*)']
   const servers = { mcpServers: { luxprax: { type: 'http', url: `http://${host}:${port}/mcp` } } }
   // Hooks off (managed-policy hooks excepted): in the first trial a hook of
   // one of the owner's plugins, started at the end of the run's turn, kept
@@ -284,6 +290,7 @@ export function claudeArguments({ model, library, port = AGENT_PORT, host = AGEN
     '--permission-mode', 'dontAsk',
     '--permission-prompts', 'none',
     '--tools', BUILT_IN_TOOLS.join(','),
+    ...repositoryFolders.flatMap((folder) => ['--add-dir', folder]),
     '--strict-mcp-config',
     '--mcp-config', JSON.stringify(servers),
     '--settings', JSON.stringify(settings),
@@ -388,7 +395,7 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     }
     let proc
     try {
-      proc = spawn(claude, claudeArguments({ model, library }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
+      proc = spawn(claude, claudeArguments({ model, library, repositoryFolders: s.repositoryFolders ?? [] }), { cwd: library, env: environment(claude), detached: true, stdio: ['pipe', 'pipe', 'pipe'] })
     } catch (err) {
       return cannot(`Claude Code could not be started: ${err?.message ?? err}`)
     }

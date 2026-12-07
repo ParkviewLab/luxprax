@@ -71,14 +71,16 @@ describe('the weekly check\'s prompt', () => {
     expect(body).toMatch(/saved to a file because of its size, read that file with the Read tool/)
   })
 
-  it('says how commands are run: one plain command, git from inside its folder, never git -C', () => {
+  it('says how commands are run: one plain command, cd and git in separate calls, never git -C or --output', () => {
     expect(body).toContain('## Commands')
     expect(body.indexOf('## Commands')).toBeGreaterThan(body.indexOf('## What this run may do'))
     expect(body.indexOf('## Commands')).toBeLessThan(body.indexOf('## Where things are'))
     expect(body).toMatch(/Read, Glob and Grep tools/)
     expect(body).toMatch(/no loop, no interpreter such as `python3`/)
-    expect(body).toContain('`cd "<folder>" && git log …`')
-    expect(body).toMatch(/never with `git -C`/)
+    expect(body).toMatch(/change to that folder in one call \(`cd "<folder>"`\), then run `git` in the next/)
+    expect(body).toMatch(/never joining the two with `&&` and never with `git -C`/)
+    expect(body).not.toContain('`cd "<folder>" && git log …`')
+    expect(body).toMatch(/never give `git` the option `--output`, and never redirect/)
   })
 
   it('makes a refused command no reason to stop: the matter goes under "Could not tell"', () => {

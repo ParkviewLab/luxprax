@@ -47,6 +47,13 @@ describe('the options given to Claude Code', () => {
     expect(claudeArguments({ model: 'opus', library: LIBRARY })).toContain('opus')
   })
 
+  it('adds each repository folder as a working folder, and none where there are none', () => {
+    const withFolders = claudeArguments({ model: 'sonnet', library: LIBRARY, repositoryFolders: ['/r/one', '/r/two'] })
+    expect(withFolders.filter((a, i) => withFolders[i - 1] === '--add-dir')).toEqual(['/r/one', '/r/two'])
+    expect(withFolders.at(-2)).toBe('--settings')
+    expect(args).not.toContain('--add-dir')
+  })
+
   it('runs at high effort, whatever the model', () => {
     expect(valueOf(args, '--effort')).toBe('high')
     expect(valueOf(claudeArguments({ model: 'opus', library: LIBRARY }), '--effort')).toBe('high')
@@ -75,6 +82,10 @@ describe('the options given to Claude Code', () => {
     expect(server.sort()).toEqual(['mcp__luxprax__counts', 'mcp__luxprax__list_spotlighted', 'mcp__luxprax__list_waiting'])
     expect(allow.some((r) => /spotlight(?!ed)/.test(r))).toBe(false)
     expect(deny).toContain('mcp__luxprax__spotlight')
+  })
+
+  it('denies any command with --output, by which git writes a file', () => {
+    expect(deny).toContain('Bash(*--output*)')
   })
 
   it('gives no rule for writing a file outside the reports\' folder, and gives it by an Edit rule, which covers Write', () => {
@@ -281,6 +292,12 @@ describe('the run started by the button', () => {
     await h.runner.start()
     expect(valueOf(h.started[0].args, '--model')).toBe('opus')
     expect(h.started[0].child.stdin.written).toContain('Limit: 7 minutes\nStarted by: the button\n')
+  })
+
+  it('gives the run the repository folders in the settings', async () => {
+    const h = harness({ settings: { repositoryFolders: ['/r/one'] } })
+    await h.runner.start()
+    expect(valueOf(h.started[0].args, '--add-dir')).toBe('/r/one')
   })
 
   it('runs one at a time: a second press whilst one runs starts nothing', async () => {
