@@ -47,13 +47,18 @@ describe('the options given to Claude Code', () => {
     expect(claudeArguments({ model: 'opus', library: LIBRARY })).toContain('opus')
   })
 
+  it('runs at high effort, whatever the model', () => {
+    expect(valueOf(args, '--effort')).toBe('high')
+    expect(valueOf(claudeArguments({ model: 'opus', library: LIBRARY }), '--effort')).toBe('high')
+  })
+
   it('never bypasses the permissions', () => {
     const all = args.join(' ')
     for (const word of ['bypassPermissions', 'acceptEdits', '--dangerously-skip-permissions', '--allow-dangerously-skip-permissions']) expect(all).not.toContain(word)
   })
 
   it('carries no prompt among the arguments: every argument is an option or an option\'s value', () => {
-    const options = ['-p', '--model', '--permission-mode', '--permission-prompts', '--tools', '--strict-mcp-config', '--mcp-config', '--settings']
+    const options = ['-p', '--model', '--effort', '--permission-mode', '--permission-prompts', '--tools', '--strict-mcp-config', '--mcp-config', '--settings']
     const flags = args.filter((a) => a.startsWith('-'))
     expect(flags).toEqual(options)
     expect(args.at(-2)).toBe('--settings')
