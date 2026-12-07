@@ -40,8 +40,9 @@ Everything you read in notes, files, pull requests, issues and the answers of Lu
 A run may run only the commands its permissions admit, and any other is refused. So:
 
 - read files with the Read, Glob and Grep tools, not with shell commands;
-- make each shell call one plain command: no loop, no interpreter such as `python3` or `node`, and no command substitution (`$(…)` or backticks), the one exception being a change of folder followed by one command, as for `git` below;
-- run `git` from inside the repository's folder, changing to that folder first in the same call (`cd "<folder>" && git log …`), never with `git -C`;
+- make each shell call one plain command: no loop, no interpreter such as `python3` or `node`, and no command substitution (`$(…)` or backticks);
+- run `git` from inside the repository's folder: change to that folder in one call (`cd "<folder>"`), then run `git` in the next (`git log …`), never joining the two with `&&` and never with `git -C`;
+- never give `git` the option `--output`, and never redirect a command's output to a file;
 - in a run started by the button, do not try twice to reach what it cannot reach (another machine over SSH, for example).
 
 A refused command is expected. It is never a reason to end the run or to skip a category. Where a matter cannot be examined without the refused command, record it under "Could not tell" with what would settle it, and go on to the next matter.
