@@ -47,6 +47,7 @@ const view = {
   showRest: false, // the opened row's matters not due or undated are shown
   openRepositories: new Set(), // the in-flight ideas' repositories opened, by key; all closed when the row is opened
   settings: false, // the settings are shown in place of the two columns
+  check: null, // the last state of the run of the check, as the main process told it
 }
 
 /** An element with its classes and its text; text is never parsed as HTML. */
@@ -272,10 +273,15 @@ function renderRight() {
   if (focused != null) [...right.querySelectorAll('.repo-line')].find((l) => l.dataset.repo === focused)?.focus({ preventScroll: true })
 }
 
+/** The reading's newest report: undefined where it is not known, null where there is none. */
+function lastReport() {
+  return rows().find((r) => r.id === 'scheduledRuns')?.reading?.lastReport
+}
+
 /** The bar's date of the newest report; hidden where there is none. */
 function renderLastReport() {
   const node = $('last-report')
-  const cell = lastReportCell(rows().find((r) => r.id === 'scheduledRuns')?.reading?.lastReport)
+  const cell = lastReportCell(lastReport())
   node.hidden = !cell
   node.textContent = cell?.text ?? ''
   node.title = cell?.title ?? ''
@@ -283,6 +289,7 @@ function renderLastReport() {
 
 function render() {
   renderLastReport()
+  renderCheck()
   renderTotal()
   renderRows()
   renderRight()
@@ -344,15 +351,29 @@ api.onOpenCategory((category) => {
   open(category)
 })
 
-/** The control "Run the check now", and what is said beside it, for the run's state. */
-function showCheck(state) {
-  const { disabled, running, title, said, saidTitle } = checkControl(state)
+/**
+ * The control "Run the check now" for the run's state and the newest report:
+ * whether it can be pressed, its tooltip and accessible name, and whether it
+ * glows. Drawn again at every reading, at every state of the run and every
+ * minute, so that its age is true between readings.
+ */
+function renderCheck() {
+  const { disabled, running, glow, title } = checkControl(view.check, lastReport())
   const control = $('check-control')
   if (disabled) control.setAttribute('aria-disabled', 'true')
   else control.removeAttribute('aria-disabled')
   control.setAttribute('aria-pressed', String(running))
+  if (glow) control.dataset.overdue = 'true'
+  else delete control.dataset.overdue
   control.title = title
   control.setAttribute('aria-label', title)
+}
+
+/** The control and what is said beside it, for the run's state. */
+function showCheck(state) {
+  view.check = state
+  const { said, saidTitle } = checkControl(state, lastReport())
+  renderCheck()
   $('check-said').textContent = said
   $('check-said').title = saidTitle
   $('check-said').hidden = !said
@@ -366,7 +387,7 @@ $('check-control').addEventListener('click', async () => {
 api.onCheckState(showCheck)
 api.getCheck().then(showCheck)
 
-// The newest report opened from the bar, which marks it opened; what could
+// The newest report opened from the bar; what could
 // not be done is said beside the check's control.
 $('last-report').addEventListener('click', async () => {
   const result = await api.openLastReport()
@@ -383,6 +404,7 @@ window.addEventListener('resize', placePointer)
 // section 2), so the rows are drawn again each minute to keep it true between
 // readings; a row that had the keyboard keeps it.
 setInterval(() => {
+  renderCheck()
   const focused = document.activeElement?.closest?.('#rows [data-id]')?.dataset.id
   renderRows()
   if (focused) $('rows').querySelector(`[data-id="${focused}"]`)?.focus()

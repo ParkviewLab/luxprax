@@ -5,7 +5,9 @@ import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { read, sessionStores, newestReport, reportOrder } from '../../src/main/readers/scheduledRuns.js'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { read, sessionStores, newestReport, reportOrder, madeAt } from '../../src/main/readers/scheduledRuns.js'
 import { localDate } from '../../src/main/readers/matter.js'
 
 const fixtures = fileURLToPath(new URL('../fixtures/library/', import.meta.url))
@@ -23,25 +25,45 @@ const dayOf = (id) => {
 }
 
 describe('reports of scheduled runs: the weekly check\'s reports', () => {
-  it('counts a report not yet opened, and one with no opened property', async () => {
+  it('lists no report as a matter, whether or not its head says it was opened', async () => {
     const { matters } = await read({ library }, { now, home: nowhere })
-    expect(matters.map((m) => m.what)).toEqual(['Weekly check, 2026-11-27 (2)', 'Weekly check, 2026-11-27'])
-    const path = join(library, 'Luxprax', 'Weekly checks', '2026-11-27.md')
-    expect(matters[1]).toEqual({
-      category: 'scheduledRuns',
-      id: path,
-      what: 'Weekly check, 2026-11-27',
-      where: { kind: 'file', path },
-      why: null,
-      due: null,
-      facts: { kind: 'weekly check', date: '2026-11-27', model: 'sonnet' },
-      fingerprint: expect.stringMatching(/^[0-9a-f]{64}$/),
-    })
+    expect(matters).toEqual([])
   })
 
-  it('gives the newest report, opened or not, by date and then run number', async () => {
+  it('gives the newest report by date and then run number, with when it was made from its head, and no opened property', async () => {
     const { lastReport } = await read({ library }, { now, home: nowhere })
-    expect(lastReport).toEqual({ path: join(library, 'Luxprax', 'Weekly checks', '2026-11-27 (2).md'), date: '2026-11-27', opened: false })
+    expect(lastReport).toEqual({ path: join(library, 'Luxprax', 'Weekly checks', '2026-11-27 (2).md'), date: '2026-11-27', madeAt: new Date(2026, 10, 27, 21, 0).toISOString() })
+    expect(lastReport).not.toHaveProperty('opened')
+  })
+
+  it('takes the name\'s date at 00:00 local where the head has no time', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'luxprax-reports-'))
+    try {
+      const folder = join(dir, 'Luxprax', 'Weekly checks')
+      await mkdir(folder, { recursive: true })
+      await writeFile(join(folder, '2026-12-01.md'), '---\ndate: 2026-12-01\nmodel: "sonnet"\n---\n\nbody\n')
+      expect((await read({ library: dir }, { now, home: nowhere })).lastReport.madeAt).toBe(new Date(2026, 11, 1, 0, 0).toISOString())
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('reads the head\'s date and time as local', () => {
+    expect(madeAt('2026-12-04.md', { date: '2026-12-04', time: '18:05' })).toBe(new Date(2026, 11, 4, 18, 5).toISOString())
+    expect(madeAt('2026-12-04 (2).md', { date: '2026-12-04', time: ' 09:30 ' })).toBe(new Date(2026, 11, 4, 9, 30).toISOString())
+    // the name's date where the head's is wanting, or not a date
+    expect(madeAt('2026-12-04.md', { time: '18:05' })).toBe(new Date(2026, 11, 4, 18, 5).toISOString())
+    expect(madeAt('2026-12-04.md', { date: 'someday', time: '18:05' })).toBe(new Date(2026, 11, 4, 18, 5).toISOString())
+  })
+
+  it('takes the name\'s date at 00:00 local where the time is missing or unreadable', () => {
+    const midnight = new Date(2026, 11, 4, 0, 0).toISOString()
+    for (const time of [undefined, null, '', 'evening', '25:00', '18:60', '18', 1800, 18.5, true, ['18:00']]) {
+      expect(madeAt('2026-12-04.md', { date: '2026-12-04', time }), String(time)).toBe(midnight)
+    }
+    expect(madeAt('2026-12-04.md', {})).toBe(midnight)
+    expect(madeAt('2026-12-04.md', undefined)).toBe(midnight)
+    expect(madeAt('00 - Weekly checks.md', { date: '2026-12-04', time: '18:00' })).toBeNull()
   })
 
   it('orders a day\'s reports by run number, a name without one being the first', () => {
@@ -50,6 +72,8 @@ describe('reports of scheduled runs: the weekly check\'s reports', () => {
     expect(newestReport([{ name: '2026-11-27.md' }, { name: '2026-11-26 (2).md' }]).name).toBe('2026-11-27.md')
     expect(reportOrder('2026-11-27.md')).toEqual({ date: '2026-11-27', run: 1 })
     expect(reportOrder('00 - Weekly checks.md')).toBeNull()
+    expect(reportOrder('2026-13-45.md')).toBeNull()
+    expect(reportOrder('2026-02-30.md')).toBeNull()
     expect(newestReport([{ name: 'notes.md' }])).toBeNull()
   })
 
@@ -105,8 +129,9 @@ describe('reports of scheduled runs: the Claude app\'s runs', () => {
     expect(problems[0]).toMatch(/fourteen|14 days/)
   })
 
-  it('counts reports and runs together', async () => {
+  it('counts the runs alone where the book holds reports as well', async () => {
     const { matters } = await read({ library }, { now, home: macHome })
-    expect(matters).toHaveLength(4)
+    expect(matters).toHaveLength(2)
+    expect(matters.every((m) => m.facts.kind === 'scheduled run')).toBe(true)
   })
 })

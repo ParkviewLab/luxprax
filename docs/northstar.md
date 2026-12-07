@@ -9,7 +9,7 @@ This northstar is the canonical statement of Luxprax's purpose. It is here to gu
 
 ## What it is
 
-Luxprax ("See what's due and what matters now.", pronounced LUKS-praks) is a small desktop application for macOS and Ubuntu that shows, for ParkviewLab's kinds of waiting matter, how many are due and how many outstanding; holds a shared list, Spotlighted, of what matters to the work in hand; serves agents; and has a weekly check that compares the record with the world. A matter is one waiting thing, whatever its kind and wherever it lives, such as a near-term plan in the Library not yet carried out, a runbook's open item, an entry in Discovered Tangents, an entry in an in-flight ideas file, an undecided proposal or idea in the Library, a pull request awaiting the owner, a report of a scheduled run, an issue, or merges not yet released. Each matter stays in its own home; Luxprax reads the homes and keeps no store of matters ([requirements](requirements.md) 1, 3 and 8).
+Luxprax ("See what's due and what matters now.", pronounced LUKS-praks) is a small desktop application for macOS and Ubuntu that shows, for ParkviewLab's kinds of waiting matter, how many are due and how many outstanding; holds a shared list, Spotlighted, of what matters to the work in hand; serves agents; and has a check, started by the owner and meant to be made weekly, that compares the record with the world. A matter is one waiting thing, whatever its kind and wherever it lives, such as a near-term plan in the Library not yet carried out, a runbook's open item, an entry in Discovered Tangents, an entry in an in-flight ideas file, an undecided proposal or idea in the Library, a pull request awaiting the owner, a report of a scheduled run, an issue, or merges not yet released. Each matter stays in its own home; Luxprax reads the homes and keeps no store of matters ([requirements](requirements.md) 1, 3 and 8).
 
 ## Why it exists
 
@@ -45,7 +45,7 @@ Opening a row lists its matters: those due first, then every other outstanding m
 
 ### 3. The record is checked against the world
 
-A program can count what a note says; it cannot tell that a plan's step was quietly done, that a tangent was overtaken, or that a service slated for retirement still runs. A weekly session of Claude Code therefore examines matters in every category against the world they concern and says of each that it is still as recorded, already done, overtaken, or cannot be told; it changes nothing but its own report, a dated note in the Library, and a button starts the same check on demand (requirements 9 and 11). Its findings are advice, and the owner decides.
+A program can count what a note says; it cannot tell that a plan's step was quietly done, that a tangent was overtaken, or that a service slated for retirement still runs. A session of Claude Code, started by the owner with a button, therefore examines matters in every category against the world they concern and says of each that it is still as recorded, already done, overtaken, or cannot be told; it changes nothing but its own report, a dated note in the Library. Luxprax shows when the last check was made, and draws the owner's eye to the button once that is more than a week ago (requirements 9 and 11). Its findings are advice, and the owner decides.
 
 ### 4. Review is small, and done together
 

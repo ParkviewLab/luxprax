@@ -28,7 +28,7 @@ You must not, in any way:
 - spotlight anything: Luxprax's server has a tool named `spotlight`, and this check never calls it;
 - open, close, merge, approve or comment on any pull request or issue, or comment anywhere else;
 - run any command that changes a repository, a service or a machine. In a repository that includes `git fetch`, `git pull`, `git checkout`, `git switch`, `git commit`, `git push`, `git stash` and any command that writes to the working tree or to `.git`; read what the clone already holds, and use `gh` for what is on GitHub;
-- change the head of any report in `Luxprax/Weekly checks`, earlier ones included. The property `opened` in a report is changed only by Luxprax, when the owner opens the report.
+- change the head of any report in `Luxprax/Weekly checks`, earlier ones included, or the note `00 - Weekly checks.md` there, whose head Luxprax alone writes.
 
 Do not read, print or copy secret values (passwords, tokens, keys), and do not ask for any. Where examining a matter would need a change, a credential the run does not have, or an action that is not plainly read-only, do not do it: record the matter under "Could not tell", saying what would settle it (for example "the owner logging in to trixie and checking whether the BookStack container still runs"). If you are unsure whether a command changes anything, do not run it, and treat the matter in the same way.
 
@@ -54,7 +54,7 @@ A refused command is expected. It is never a reason to end the run or to skip a 
 
 ## What started this run
 
-Look at the last non-empty line of the message that started this run. It names what started the run: `Started by: the button` where the owner started it with the button in Luxprax's window, and `Started by: the timetable` where Luxprax started it by its weekly timetable, on Friday at 18:00 or when it next found that run due. In both cases the line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. And the line before that reads `Report:` followed by the absolute path of this run's report, which Luxprax has named: the one file this run writes, and the only one its permissions let it write. You will record what started the run in the report's head, as `started: "by the button"` or `started: "by the timetable"`.
+Look at the last non-empty line of the message that started this run. It reads `Started by: the button`: the owner started the run with the button in Luxprax's window, and nothing else starts a run. The line before it reads `Limit:` followed by a number of minutes: Luxprax stops the run that many minutes after its start. And the line before that reads `Report:` followed by the absolute path of this run's report, which Luxprax has named: the one file this run writes, and the only one its permissions let it write. You will record what started the run in the report's head, as `started: "by the button"`.
 
 ## What a run does, in order
 
@@ -94,7 +94,7 @@ Examine in two passes, so that every category is reached even if the run must st
 
 Read the matter's home first (the note, the file at its heading or line, the pull request, the issue), so that you know exactly what the record says is pending. Then look at the world that record speaks of: the repository's history and state, the pull request or issue on GitHub, the release that would carry a merge, the service or machine a plan's step names, other notes that may have overtaken it. Read only.
 
-A report of a scheduled run (category `scheduledRuns`) is waiting for the owner to read it, and nothing in the world can settle that; it is still as recorded. Do not open it in any way that marks it read, and never change its head.
+A run of another scheduled task (category `scheduledRuns`) is waiting for the owner to read it, and nothing in the world can settle that; it is still as recorded. Do not open it in any way that marks it read.
 
 ### 5. Say one of four things of each
 
@@ -120,18 +120,16 @@ Its head is exactly this form, with the values filled in:
 date: 2026-12-11
 time: "18:00"
 model: "the model you are running as"
-started: "by the timetable"
-opened: false
+started: "by the button"
 ---
 ```
 
 - `date` is this run's date, written bare, without quotes.
 - `time` is the time the run began, local, 24-hour `HH:MM`, in double quotes.
 - `model` is the model you are running as, as exactly as you know it (its model identifier where your environment gives one), in double quotes.
-- `started` is `"by the timetable"` or `"by the button"`, as found under "What started this run".
-- `opened` is `false`, written bare. Luxprax changes it when the owner opens the report.
+- `started` is `"by the button"`, as found under "What started this run".
 
-Every string value is in double quotes and the date and `false` are bare; do not add other properties.
+Every string value is in double quotes and the date is bare; do not add other properties. Luxprax reads `date` and `time` to know when the report was made, so write both exactly as above.
 
 After the head, a title line `# Weekly check, <date>` (with ` (2)` and so on where the name on the `Report:` line has it), and then four sections in this order, each with its heading exactly as given:
 
@@ -144,6 +142,6 @@ When the server did not answer (step 2), the report is the head, the title line,
 
 ## Keeping to time
 
-Luxprax reads the report folder every fifteen minutes and announces a new report, so write the report only once, when it is finished.
+Luxprax reads the Library every ten minutes, so write the report only once, when it is finished.
 
-Luxprax stops every run at its limit (twenty minutes, unless the owner has set another), whether the button or the timetable started it, and a run stopped before writing leaves no report. Therefore read the time with `date` between matters and compare it with the start you noted in step 1, and when three quarters of the limit have passed (fifteen minutes of twenty), stop examining and write the report with what you have examined. Do not write the report before three quarters of the limit have passed unless every matter you chose has been examined: a few refused commands, or a sense that time is short, are not grounds to stop earlier. If the line giving the limit is missing or cannot be read, take the limit to be twenty minutes. A matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.
+Luxprax stops every run at its limit (twenty minutes, unless the owner has set another), and a run stopped before writing leaves no report. Therefore read the time with `date` between matters and compare it with the start you noted in step 1, and when three quarters of the limit have passed (fifteen minutes of twenty), stop examining and write the report with what you have examined. Do not write the report before three quarters of the limit have passed unless every matter you chose has been examined: a few refused commands, or a sense that time is short, are not grounds to stop earlier. If the line giving the limit is missing or cannot be read, take the limit to be twenty minutes. A matter chosen but not examined is not listed anywhere; the next run will choose it, since it will still be unexamined.
