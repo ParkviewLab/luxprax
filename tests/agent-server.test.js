@@ -276,29 +276,40 @@ describe('list_waiting', () => {
   it('gives a category in pages: its total, the first position, and the position to ask for next', async () => {
     const { body } = await call('list_waiting', { category: 'tangents' })
     expect(body.categories[0]).toMatchObject({ count: 4, offset: 0, next_offset: null })
-    const later = (await call('list_waiting', { category: 'tangents', offset: 2 })).body.categories[0]
+    const { reading } = body
+    const later = (await call('list_waiting', { category: 'tangents', offset: 2, reading })).body.categories[0]
     expect(later).toMatchObject({ count: 4, offset: 2, next_offset: null })
     expect(later.matters.map((m) => m.what)).toEqual(['An undated tangent', 'A later tangent'])
-    const beyond = (await call('list_waiting', { category: 'tangents', offset: 4 })).body.categories[0]
+    const beyond = (await call('list_waiting', { category: 'tangents', offset: 4, reading })).body.categories[0]
     expect(beyond).toMatchObject({ count: 4, offset: 4, next_offset: null, matters: [] })
   })
 
-  it('reads afresh for a first page, and gives a later page from that same reading', async () => {
-    latest = null
+  it('reads afresh for a first page, and gives a later page from that same reading, with its number', async () => {
     reads = 0
-    await call('list_waiting', { category: 'tangents' })
+    const { body } = await call('list_waiting', { category: 'tangents' })
     expect(reads).toBe(1)
-    const first = result
-    result = makeReading({ unread: ['tangents'] }) // what a fresh reading would now give
-    const later = (await call('list_waiting', { category: 'tangents', offset: 2 })).body.categories[0]
+    expect(body.reading).toEqual(expect.any(Number))
+    const again = await call('list_waiting', { category: 'tangents', offset: 2, reading: body.reading })
     expect(reads).toBe(1)
-    expect(later).toMatchObject({ count: 4, offset: 2 })
-    result = first
-    await call('list_waiting', { category: 'tangents', offset: 0 })
-    expect(reads).toBe(2)
-    latest = null // no reading yet: a later page begins one
-    await call('list_waiting', { category: 'tangents', offset: 2 })
-    expect(reads).toBe(3)
+    expect(again.body).toMatchObject({ reading: body.reading, categories: [{ count: 4, offset: 2 }] })
+  })
+
+  it('refuses a later page where Luxprax has read again since the first, or no reading is given, and reads nothing', async () => {
+    const { reading } = (await call('list_waiting', { category: 'tangents' })).body
+    reads = 0
+    latest = makeReading() // a reading made since, by the window or another agent
+    const changed = await call('list_waiting', { category: 'tangents', offset: 2, reading })
+    expect(changed.res.isError).toBe(true)
+    expect(changed.text).toMatch(/^Luxprax has read the nine places again since the first page/)
+    latest = null // Luxprax started again: no reading yet
+    expect((await call('list_waiting', { category: 'tangents', offset: 2, reading })).text).toMatch(/^Luxprax has read the nine places again/)
+    const wanting = await call('list_waiting', { category: 'tangents', offset: 2 })
+    expect(wanting.res.isError).toBe(true)
+    expect(wanting.text).toMatch(/^A later page \(offset above 0\) is given only with reading/)
+    expect(reads).toBe(0)
+    result = makeReading() // what the next reading gives
+    const fresh = (await call('list_waiting', { category: 'tangents' })).body
+    expect(fresh.reading).not.toBe(reading) // each new reading has a number of its own
   })
 
   it('gives every category offset 0 and next_offset null when no category is named', async () => {
@@ -322,6 +333,8 @@ describe('list_waiting', () => {
     expect(tool.description).toMatch(/go on until next_offset is null/)
     expect(tool.inputSchema.properties.offset).toMatchObject({ type: 'integer', minimum: 0 })
     expect(tool.inputSchema.properties.offset.description).toMatch(/next_offset/)
+    expect(tool.description).toMatch(/reading set to the reading of the first answer/)
+    expect(tool.inputSchema.properties.reading).toMatchObject({ type: 'integer', minimum: 1 })
   })
 })
 

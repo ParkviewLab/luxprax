@@ -4,18 +4,20 @@
 // The weekly check started by the timetable (design section 7, "By the
 // timetable"): Luxprax itself runs the check on Friday at 18:00, local time,
 // through the same runner as the button (weeklyCheck.js), with Opus at medium
-// effort. The run is due when the most recent Friday 18:00 at or before now
-// is later than the start of the last run the timetable started; that start
-// is kept in a file of Luxprax's own in its folder for data, written at the
-// moment the run is spawned. Where there is no such record (the first start
-// of a version with the timetable), the present moment is recorded as the
-// baseline, so that the first run is the next Friday 18:00 and nothing runs
-// at once. A run started counts as the week's whether it ends well or not:
+// effort. The run is due when the last run the timetable started began
+// earlier than three days before the most recent Friday 18:00 at or before
+// now, so that a run made up for a missed Friday within three days of the
+// next counts as that Friday's; that start is kept in a file of Luxprax's own
+// in its folder for data, written at the moment the run is spawned. Where
+// there is no such record (the first start of a version with the timetable),
+// the most recent Friday 18:00 is recorded as the baseline, so that the first
+// run is the next Friday 18:00 and nothing runs at once. A run started counts as the week's whether it ends well or not:
 // a failed run is not tried again, since each run costs money. A run of the
 // button does not count as the timetable's.
 //
-// Whether the run is due is asked at Luxprax's start, once a minute and when
-// the computer wakes (index.js). Whilst a run of either kind is in progress
+// Whether the run is due is asked at Luxprax's start and once a minute
+// (index.js); after the computer wakes nothing is asked for two minutes, so
+// that the network is back first. Whilst a run of either kind is in progress
 // nothing is started, and the due run waits for the next minute after it has
 // ended. A due run that was not started (Claude Code signed out, or the run
 // could not be started) is tried again no sooner than an hour later, so that
@@ -33,6 +35,12 @@ export const RUN_HOUR = 18
 
 /** How often whether the run is due is asked. */
 export const CHECK_EVERY_MS = 60 * 1000
+
+/** How long after the computer wakes nothing is started, so that the network is back first (the owner's ruling of 6 December 2026, "Yes, two minutes"). */
+export const WAKE_DELAY_MS = 2 * 60 * 1000
+
+/** A gap between two askings longer than this is taken as the computer having slept. */
+export const WAKE_GAP_MS = 3 * CHECK_EVERY_MS
 
 /** How long a due run that was not started waits before it is tried again. */
 export const RETRY_AFTER_MS = 60 * 60 * 1000
@@ -55,16 +63,27 @@ export function lastRunTime(now) {
 }
 
 /**
- * Whether the timetable's run is due: the most recent Friday 18:00 at or
- * before now is later than the start of the last run the timetable started.
- * With no record nothing is due; the caller records the baseline.
+ * The days before a Friday 18:00 within which a run counts as that Friday's
+ * (the owner's ruling of 6 December 2026, "Yes, three days"): a run made up
+ * for a missed Friday is not followed by another within three days.
+ */
+export const COUNTS_WITHIN_DAYS = 3
+
+/**
+ * Whether the timetable's run is due: the last run the timetable started
+ * began earlier than three days before the most recent Friday 18:00 at or
+ * before now. The three days are counted by the calendar, so that a change of
+ * the clocks does not move them. With no record nothing is due; the caller
+ * records the baseline.
  * @param {Date} now
  * @param {Date|null} lastStart
  * @returns {boolean}
  */
 export function isDue(now, lastStart) {
   if (!(lastStart instanceof Date) || Number.isNaN(lastStart.getTime())) return false
-  return lastRunTime(now).getTime() > lastStart.getTime()
+  const from = lastRunTime(now)
+  from.setDate(from.getDate() - COUNTS_WITHIN_DAYS)
+  return from.getTime() > lastStart.getTime()
 }
 
 /**
@@ -111,6 +130,8 @@ export function createTimetable({ runner, readLast, writeLast, now = () => new D
   let retryAt = null // a due run not started is not tried before this
   let interval = null
   let stopped = false
+  let askedAt = null // when whether the run is due was last asked
+  let holdUntil = 0 // after waking, nothing is asked before this
 
   function keep(at) {
     last = at
@@ -127,32 +148,54 @@ export function createTimetable({ runner, readLast, writeLast, now = () => new D
     if (stopped || runner.running()) return
     const at = now()
     if (last === undefined) last = readLast() ?? null
-    if (last === null) return keep(at)
+    // A record later than now (kept whilst the clock was wrong) would hold
+    // the timetable back until that date: it is taken as no record. The
+    // baseline is the most recent Friday 18:00, not the present, so that a
+    // first start within three days before a Friday does not skip that Friday.
+    if (last === null || last.getTime() > at.getTime()) return keep(lastRunTime(at))
     if (!isDue(at, last)) return
     if (retryAt && at.getTime() < retryAt) return
-    let spawned = false
+    // Until the run's process exists, a due run counts as not started; the
+    // runner tells of the spawn after start() has resolved.
+    retryAt = at.getTime() + RETRY_AFTER_MS
     await runner.start('timetable', {
       onSpawn: (since) => {
-        spawned = true
+        retryAt = null
         keep(since)
       },
     })
-    retryAt = spawned ? null : at.getTime() + RETRY_AFTER_MS
   }
 
   /** check, with any failure given to onError rather than thrown. */
   const ask = () => check().catch(onError)
+
+  /**
+   * The minute's asking. A gap since the last tick longer than the timer
+   * allows means the computer slept; whichever comes first after waking,
+   * this or the waking itself, holds the asking for two minutes.
+   */
+  function tick() {
+    const at = now().getTime()
+    if (askedAt !== null && at - askedAt > WAKE_GAP_MS) holdUntil = at + WAKE_DELAY_MS
+    askedAt = at
+    if (at < holdUntil) return
+    return ask()
+  }
 
   return {
     check,
     /** Asks at once, then once a minute. */
     start() {
       if (stopped || interval != null) return
+      askedAt = now().getTime()
       ask()
-      interval = timers.setInterval(ask, CHECK_EVERY_MS)
+      interval = timers.setInterval(tick, CHECK_EVERY_MS)
     },
-    /** Asks at once, as on the computer's waking. */
-    wake: ask,
+    /** The computer has woken: nothing is asked for two minutes, so that the network is back first; the minute's timer asks after that. */
+    wake() {
+      holdUntil = now().getTime() + WAKE_DELAY_MS
+      askedAt = now().getTime()
+    },
     /** Asks no more: Luxprax is quitting. */
     stop() {
       stopped = true

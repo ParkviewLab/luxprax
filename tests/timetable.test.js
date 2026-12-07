@@ -102,10 +102,27 @@ describe('whether the timetable\'s run is due', () => {
     expect(isDue(local(2026, 12, 17, 23), lastWeek)).toBe(true)
   })
 
-  it('is due once a run late in the week before is followed by the next Friday 18:00', () => {
-    const late = local(2026, 12, 10, 9) // a missed run, made on the Thursday
-    expect(isDue(local(2026, 12, 11, 17), late)).toBe(false)
-    expect(isDue(local(2026, 12, 11, 18), late)).toBe(true)
+  it('counts a run made within three days before a Friday 18:00 as that Friday\'s', () => {
+    const thursday = local(2026, 12, 10, 9) // a missed run, made up on the Thursday
+    expect(isDue(local(2026, 12, 11, 18), thursday)).toBe(false)
+    expect(isDue(local(2026, 12, 18, 17, 59), thursday)).toBe(false)
+    expect(isDue(local(2026, 12, 18, 18), thursday)).toBe(true)
+    const friday = local(2026, 12, 11, 17, 30) // made up half an hour before
+    expect(isDue(local(2026, 12, 11, 18), friday)).toBe(false)
+    const tuesday = local(2026, 12, 8, 18) // exactly three days before
+    expect(isDue(local(2026, 12, 11, 18), tuesday)).toBe(false)
+  })
+
+  it('is due on the Friday after a run made more than three days before it', () => {
+    expect(isDue(local(2026, 12, 11, 18), local(2026, 12, 8, 17, 59))).toBe(true)
+    expect(isDue(local(2026, 12, 11, 18), local(2026, 12, 7, 9))).toBe(true)
+    expect(isDue(local(2026, 12, 11, 17, 59), local(2026, 12, 7, 9))).toBe(false)
+  })
+
+  it('counts the three days by the calendar across a change of the clocks', () => {
+    // The clocks go back on Sunday 1 November 2026: Tuesday 3 November at 18:00 is three days before.
+    expect(isDue(local(2026, 11, 6, 18), local(2026, 11, 3, 18))).toBe(false)
+    expect(isDue(local(2026, 11, 6, 18), local(2026, 11, 3, 17, 59))).toBe(true)
   })
 
   it('is due on the first Friday after each change of the clocks', () => {
@@ -181,16 +198,26 @@ describe('the timetable', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('records the present as the baseline at the first start, and runs nothing at once', async () => {
+  it('records the most recent Friday 18:00 as the baseline at the first start, and runs nothing at once', async () => {
     vi.setSystemTime(local(2026, 12, 11, 19)) // a Friday evening, after 18:00
     const h = harness()
     await h.timetable.check()
-    expect(h.written).toEqual([local(2026, 12, 11, 19).toISOString()])
+    expect(h.written).toEqual([local(2026, 12, 11, 18).toISOString()])
     expect(h.runner.starts).toEqual([])
     vi.setSystemTime(local(2026, 12, 18, 17, 59))
     await h.timetable.check()
     expect(h.runner.starts).toEqual([])
     vi.setSystemTime(local(2026, 12, 18, 18))
+    await h.timetable.check()
+    expect(h.runner.starts).toEqual(['timetable'])
+  })
+
+  it('runs on the first Friday after a first start within three days before it', async () => {
+    vi.setSystemTime(local(2026, 12, 10, 9)) // a Thursday morning
+    const h = harness()
+    await h.timetable.check()
+    expect(h.written).toEqual([local(2026, 12, 4, 18).toISOString()])
+    vi.setSystemTime(local(2026, 12, 11, 18))
     await h.timetable.check()
     expect(h.runner.starts).toEqual(['timetable'])
   })
@@ -258,7 +285,7 @@ describe('the timetable', () => {
     expect(h.written).toEqual([local(2026, 12, 11, 20).toISOString()])
   })
 
-  it('asks at once and then once a minute, on waking, and no more once stopped', async () => {
+  it('asks at once and then once a minute, and no more once stopped', async () => {
     vi.setSystemTime(local(2026, 12, 11, 17, 59))
     const h = harness({ last: local(2026, 12, 4, 18) })
     h.timetable.start()
@@ -269,15 +296,64 @@ describe('the timetable', () => {
     h.runner.busy = false
     h.timetable.stop()
     vi.setSystemTime(local(2026, 12, 18, 18))
-    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS * 3)
-    await h.timetable.wake()
+    h.timetable.wake()
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS * 5)
     expect(h.runner.starts).toEqual(['timetable'])
   })
 
-  it('asks when the computer wakes', async () => {
-    vi.setSystemTime(local(2026, 12, 12, 8)) // asleep at 18:00 on the Friday
-    const h = harness({ last: local(2026, 12, 4, 18) })
-    await h.timetable.wake()
+  it('takes a record later than now as no record, so that a wrong clock does not hold the timetable back', async () => {
+    vi.setSystemTime(local(2026, 12, 11, 19))
+    const h = harness({ last: local(2027, 6, 4, 18) })
+    await h.timetable.check()
+    expect(h.runner.starts).toEqual([])
+    expect(h.written).toEqual([local(2026, 12, 11, 18).toISOString()])
+    vi.setSystemTime(local(2026, 12, 18, 18))
+    await h.timetable.check()
     expect(h.runner.starts).toEqual(['timetable'])
+  })
+
+  it('records no start where the run was not spawned after all, and tries again an hour later', async () => {
+    vi.setSystemTime(local(2026, 12, 11, 18))
+    const runner = { starts: [], running: () => false, async start(by) { runner.starts.push(by); return { state: 'running' } } }
+    const written = []
+    const timetable = createTimetable({ runner, readLast: () => local(2026, 12, 4, 18), writeLast: (at) => written.push(at) })
+    await timetable.check()
+    expect(written).toEqual([])
+    vi.setSystemTime(local(2026, 12, 11, 18, 59))
+    await timetable.check()
+    expect(runner.starts).toHaveLength(1)
+    vi.setSystemTime(local(2026, 12, 11, 19))
+    await timetable.check()
+    expect(runner.starts).toHaveLength(2)
+  })
+
+  it('starts nothing for two minutes after the computer wakes, then starts the due run', async () => {
+    vi.setSystemTime(local(2026, 12, 11, 17, 58))
+    const h = harness({ last: local(2026, 12, 4, 18) })
+    h.timetable.start()
+    await vi.advanceTimersByTimeAsync(0)
+    // Asleep at 18:00 on the Friday; woken the next morning.
+    vi.setSystemTime(local(2026, 12, 12, 8))
+    h.timetable.wake()
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual([])
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual(['timetable'])
+    h.timetable.stop()
+  })
+
+  it('holds for two minutes where the minute\'s timer comes before the waking', async () => {
+    vi.setSystemTime(local(2026, 12, 11, 17, 58))
+    const h = harness({ last: local(2026, 12, 4, 18) })
+    h.timetable.start()
+    await vi.advanceTimersByTimeAsync(0)
+    vi.setSystemTime(local(2026, 12, 12, 8)) // the clock jumps as after a sleep
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual([])
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual([])
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS)
+    expect(h.runner.starts).toEqual(['timetable'])
+    h.timetable.stop()
   })
 })

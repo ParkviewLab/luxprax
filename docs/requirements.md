@@ -170,7 +170,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 
 - **It is a scheduled task of the desktop app,** run once a week. *Altered 6 December 2026: Luxprax runs it itself, on Friday at 18:00, and at its next start where that hour passed whilst it was closed; the owner ruled "Yes, Luxprax runs it", on the grounds that the desktop app's scheduled task gives no means of setting the run's effort, allowed tools, denied commands, repository folders or disabled hooks, and keeps its timetable in that app's private registry (design section 7).*
 - **It changes nothing.** It reads the notes and files, looks at the state of things where a matter concerns them (a repository, a service on trixie), and reports. It gives no answers and sets no dates.
-- **Its model is fixed and named in the task,** never Fable, under the owner's dispatch rule. To begin with Sonnet, raised only if its findings prove unreliable. *Altered 6 December 2026: the run Luxprax starts on Friday is fixed at Opus at medium effort, by the owner's ruling ("Friday task: use Opus at medium effort"); a run started by the button takes the settings' model at high effort.*
+- **Its model is fixed and named in the task,** never Fable, under the owner's dispatch rule. To begin with Sonnet, raised only if its findings prove unreliable. *Altered 6 December 2026: the run Luxprax starts on Friday is fixed at Opus at medium effort, by the owner's ruling ("Friday task: use Opus at medium effort"); a run started by the button takes the settings' model at high effort; the task names no model, Luxprax giving it to the run (fixed in its code for the timetable's run, the setting for the button's).*
 - **Each run covers every category.**
 - **Of each matter it examines it says one of four things:** still as recorded; already done, with the evidence; overtaken, with what overtook it; or cannot tell, with what would settle it.
 - **Its report is written as a dated note in the Library,** one note for each run (altered 29 November 2026; see below). A report is a matter outstanding until the owner has opened it.
@@ -210,7 +210,7 @@ Asked for by the owner on 28 November 2026: "can we add a button to the attentio
 
 The tool has a control that starts the check of requirement 9 at once, without waiting for its day. The run is the same check, read-only, and its report arrives as any other.
 
-**Ground.** After a stretch of work that closed many matters, or before a sitting, the owner will want the record checked now and not next Monday.
+**Ground.** After a stretch of work that closed many matters, or before a sitting, the owner will want the record checked now and not next Monday. *(Altered 6 December 2026: the timetable's day is Friday since 29 November 2026, and since 6 December the timetable is Luxprax's own; see design section 7.)*
 
 **Established since** (see "Found out before design"; the paragraph after this one is kept as first written). No way was found for a separate program to ask the app to run a scheduled task, so the tool starts Claude Code itself for one run with the task's own prompt, under a limit of time. The report goes to the Library as requirement 9 now says, so nothing is lost by the run's absence from the app's list.
 
@@ -332,7 +332,7 @@ Settled 28 November 2026 ("Yes, both systems").
 **What follows.**
 
 - It becomes a requirement of a workstation, to be added to the workstation runbook's applications when it exists, with its server registered in Claude Code like the others. (Recorded as the Discovered Tangent "Add Luxprax to the applications the workstation set-up installs", of 29 November 2026, which also carries the server's registration; design section 6; pointer added 5 December 2026.)
-- Reports of scheduled runs live in the Claude desktop app on the machine where the task was made. The tool on another workstation sees the tangents, proposals and plans through the Library and GitHub's three categories from anywhere, but sees only the reports of tasks made on that machine. Not to be solved now.
+- Reports of scheduled runs live in the Claude desktop app on the machine where the task was made. The tool on another workstation sees the tangents, proposals and plans through the Library and GitHub's three categories from anywhere, but sees only the reports of tasks made on that machine. Not to be solved now. *Altered 6 December 2026: this holds for the runs of other scheduled tasks; the weekly check's reports are notes in the Library (requirement 9, as altered 29 November 2026), and Luxprax runs the check itself.*
 
 **Left for design:** what it is built with, the size of its window, how it looks.
 

@@ -16,6 +16,8 @@ import {
   handleCheck,
   notFoundReason,
   promptFrom,
+  reportName,
+  reportsFolder,
   runEnvironment,
   signInFrom,
   askSignedIn,
@@ -30,16 +32,18 @@ import {
 } from '../src/main/weeklyCheck.js'
 import { AGENT_PORT } from '../src/main/agentServer.js'
 import { MODELS } from '../src/main/settings-choices.js'
+import { localDate } from '../src/main/readers/matter.js'
 
 const LIBRARY = '/Users/someone/dev/ObsidianVaults/LibraryVault'
 const REPORTS = `${LIBRARY}/Luxprax/Weekly checks`
+const REPORT = `${REPORTS}/2026-12-06.md`
 const TASK = '---\nname: luxprax-weekly-check\nmodel: sonnet\ndescription: The check.\n---\n\nYou are performing one run.\n\n## Steps\n\nDo them.\n\n'
 
 /** The value of an option in an argument list. */
 const valueOf = (args, option) => args[args.indexOf(option) + 1]
 
 describe('the options given to Claude Code', () => {
-  const args = claudeArguments({ model: 'sonnet', effort: 'high', library: LIBRARY })
+  const args = claudeArguments({ model: 'sonnet', effort: 'high', report: REPORT })
   const settings = JSON.parse(valueOf(args, '--settings'))
   const { allow, deny } = settings.permissions
 
@@ -49,11 +53,11 @@ describe('the options given to Claude Code', () => {
     expect(valueOf(args, '--permission-mode')).toBe('dontAsk')
     expect(valueOf(args, '--permission-prompts')).toBe('none')
     expect(settings.permissions.defaultMode).toBe('dontAsk')
-    expect(claudeArguments({ model: 'opus', effort: 'high', library: LIBRARY })).toContain('opus')
+    expect(claudeArguments({ model: 'opus', effort: 'high', report: REPORT })).toContain('opus')
   })
 
   it('adds each repository folder as a working folder, and none where there are none', () => {
-    const withFolders = claudeArguments({ model: 'sonnet', effort: 'high', library: LIBRARY, repositoryFolders: ['/r/one', '/r/two'] })
+    const withFolders = claudeArguments({ model: 'sonnet', effort: 'high', report: REPORT, repositoryFolders: ['/r/one', '/r/two'] })
     expect(withFolders.filter((a, i) => withFolders[i - 1] === '--add-dir')).toEqual(['/r/one', '/r/two'])
     expect(withFolders.at(-2)).toBe('--settings')
     expect(args).not.toContain('--add-dir')
@@ -61,10 +65,10 @@ describe('the options given to Claude Code', () => {
 
   it('runs at the effort it is given, which it requires', () => {
     expect(valueOf(args, '--effort')).toBe('high')
-    const medium = claudeArguments({ model: 'opus', effort: 'medium', library: LIBRARY })
+    const medium = claudeArguments({ model: 'opus', effort: 'medium', report: REPORT })
     expect(valueOf(medium, '--effort')).toBe('medium')
     expect(medium.at(-2)).toBe('--settings')
-    expect(() => claudeArguments({ model: 'opus', library: LIBRARY })).toThrow(/effort/)
+    expect(() => claudeArguments({ model: 'opus', report: REPORT })).toThrow(/effort/)
   })
 
   it('never bypasses the permissions', () => {
@@ -96,10 +100,29 @@ describe('the options given to Claude Code', () => {
     expect(deny).toContain('Bash(*--output*)')
   })
 
-  it('gives no rule for writing a file outside the reports\' folder, and gives it by an Edit rule, which covers Write', () => {
+  it('denies gh api, git branch and git tag in any position, and allows none of them', () => {
+    expect(deny).toEqual(expect.arrayContaining(['Bash(*gh api*)', 'Bash(*git branch*)', 'Bash(*git tag*)']))
+    for (const c of ['gh api', 'git branch', 'git tag']) expect(allow.some((r) => r.includes(c))).toBe(false)
+  })
+
+  it('permits writing the run\'s report and no other file, by an Edit rule, which covers Write', () => {
     const writing = allow.filter((r) => /^(Write|Edit|MultiEdit|NotebookEdit)\b/.test(r))
-    expect(writing).toEqual([`Edit(/${REPORTS}/**)`])
+    expect(writing).toEqual(['Edit(//Users/someone/dev/ObsidianVaults/LibraryVault/Luxprax/Weekly checks/2026-12-06.md)'])
     expect(allow.some((r) => r.startsWith('Write'))).toBe(false)
+    expect(allow.some((r) => r.includes('*') && !r.startsWith('Bash('))).toBe(false)
+  })
+
+  it('writes each parenthesis of a numbered report\'s name as a one-character wildcard in the rule', () => {
+    const numbered = JSON.parse(valueOf(claudeArguments({ model: 'sonnet', effort: 'high', report: `${REPORTS}/2026-12-06 (2).md` }), '--settings'))
+    const writing = numbered.permissions.allow.filter((r) => r.startsWith('Edit'))
+    expect(writing).toEqual(['Edit(//Users/someone/dev/ObsidianVaults/LibraryVault/Luxprax/Weekly checks/2026-12-06 ?2?.md)'])
+    const tenth = JSON.parse(valueOf(claudeArguments({ model: 'sonnet', effort: 'high', report: `${REPORTS}/2026-12-06 (10).md` }), '--settings'))
+    expect(tenth.permissions.allow.filter((r) => r.startsWith('Edit'))).toEqual([`Edit(/${REPORTS}/2026-12-06 ?10?.md)`])
+  })
+
+  it('requires the absolute path of the report', () => {
+    expect(() => claudeArguments({ model: 'opus', effort: 'high' })).toThrow(/report/)
+    expect(() => claudeArguments({ model: 'opus', effort: 'high', report: 'Weekly checks/2026-12-06.md' })).toThrow(/report/)
   })
 
   it('turns hooks off, so that no hook keeps the run alive after its report', () => {
@@ -110,6 +133,8 @@ describe('the options given to Claude Code', () => {
     expect(allow).toEqual(expect.arrayContaining(['Read', 'Glob', 'Grep', 'Bash(git log *)', 'Bash(gh pr view *)']))
     const bash = allow.filter((r) => r.startsWith('Bash'))
     for (const rule of bash) expect(rule).toMatch(/^Bash\((git|gh) [a-z-]+( [a-z-]+)?( \*)?\)$/)
+    // `git ls-remote --upload-pack=<program>` runs that program.
+    expect(bash.some((r) => r.includes('ls-remote'))).toBe(false)
     for (const writing of ['push', 'commit', 'merge ', 'checkout', 'reset', 'tag', 'branch', 'gh api', 'pr merge', 'pr create', 'issue create', 'issue close']) {
       expect(bash.some((r) => r.includes(writing))).toBe(false)
     }
@@ -146,6 +171,7 @@ describe('finding Claude Code', () => {
     const env = runEnvironment({ env: { PATH: '/usr/bin:/bin', OTHER: 'x' }, home, claude: '/x/bin/claude' })
     expect(env.OTHER).toBe('x')
     expect(runEnvironment({ env: { CLAUDECODE: '1' }, home, claude: '/x/claude' })).not.toHaveProperty('CLAUDECODE')
+    expect(runEnvironment({ env: {}, home, claude: '/x/claude' }).GIT_OPTIONAL_LOCKS).toBe('0')
     expect(env.PATH.split(':')).toEqual(['/x/bin', '/usr/bin', '/bin', '/opt/homebrew/bin', '/usr/local/bin', join(home, '.local/bin')])
   })
 })
@@ -207,28 +233,56 @@ describe('whether Claude Code is signed in', () => {
   })
 })
 
+describe('the report\'s name', () => {
+  const start = new Date(2026, 11, 6, 9, 30)
+
+  it('is the local date of the run\'s start where no file of that name is in the folder', () => {
+    expect(reportName(start, [])).toBe('2026-12-06.md')
+    expect(reportName(start, ['2026-12-05.md', '2026-12-05 (2).md'])).toBe('2026-12-06.md')
+    expect(reportName(new Date(2026, 0, 2, 23, 59), [])).toBe('2026-01-02.md')
+  })
+
+  it('takes the smallest run number not taken where the date\'s name is', () => {
+    expect(reportName(start, ['2026-12-06.md'])).toBe('2026-12-06 (2).md')
+    expect(reportName(start, ['2026-12-06.md', '2026-12-06 (2).md'])).toBe('2026-12-06 (3).md')
+    expect(reportName(start, ['2026-12-06.md', '2026-12-06 (3).md'])).toBe('2026-12-06 (2).md')
+  })
+
+  it('counts any file in the folder as taken, the book\'s note and conflict copies among them, and nothing else', () => {
+    const others = ['00 - Weekly checks.md', '2026-12-06.sync-conflict-20261206-101010-ABCDEFG.md', '2026-12-06 (2).md']
+    expect(reportName(start, others)).toBe('2026-12-06.md')
+    expect(reportName(start, [...others, '2026-12-06.md'])).toBe('2026-12-06 (3).md')
+    expect(reportName(start, ['2026-12-06.MD'])).toBe('2026-12-06 (2).md')
+  })
+
+  it('is in the Library\'s Luxprax/Weekly checks', () => {
+    expect(reportsFolder(LIBRARY)).toBe(REPORTS)
+  })
+})
+
 describe('the task file and the prompt', () => {
   it('is found in the repository in a development build and in the resources when packaged', () => {
     expect(taskFilePath({ packaged: false, resourcesPath: '/r', appPath: '/repo' })).toBe('/repo/scheduled-tasks/luxprax-weekly-check/SKILL.md')
     expect(taskFilePath({ packaged: true, resourcesPath: '/r', appPath: '/r/app.asar' })).toBe('/r/scheduled-tasks/luxprax-weekly-check/SKILL.md')
   })
 
-  it('is the body, its head left out, then a blank line, the limit and who started it, in that order', () => {
-    const prompt = promptFrom(TASK, 20)
+  it('is the body, its head left out, then a blank line, the report, the limit and who started it, in that order', () => {
+    const prompt = promptFrom(TASK, REPORT, 20)
     expect(prompt.startsWith('You are performing one run.')).toBe(true)
     expect(prompt).not.toContain('model: sonnet')
     const lines = prompt.replace(/\n$/, '').split('\n')
-    expect(lines.slice(-4)).toEqual(['Do them.', '', 'Limit: 20 minutes', STARTED_BY_BUTTON])
+    expect(lines.slice(-5)).toEqual(['Do them.', '', `Report: ${REPORT}`, 'Limit: 20 minutes', STARTED_BY_BUTTON])
     expect(lines.at(-1)).toBe('Started by: the button')
   })
 
   it('ends with the timetable\'s line where the timetable started the run, the limit before it', () => {
-    const lines = promptFrom(TASK, 20, STARTED_BY_TIMETABLE).replace(/\n$/, '').split('\n')
-    expect(lines.slice(-3)).toEqual(['', 'Limit: 20 minutes', 'Started by: the timetable'])
+    const lines = promptFrom(TASK, `${REPORTS}/2026-12-06 (2).md`, 20, STARTED_BY_TIMETABLE).replace(/\n$/, '').split('\n')
+    expect(lines.slice(-4)).toEqual(['', `Report: ${REPORTS}/2026-12-06 (2).md`, 'Limit: 20 minutes', 'Started by: the timetable'])
   })
 
-  it('refuses a task file with no body', () => {
-    expect(() => promptFrom('---\nname: x\n---\n\n', 20)).toThrow(/no prompt/)
+  it('refuses a task file with no body, and a run with no report', () => {
+    expect(() => promptFrom('---\nname: x\n---\n\n', REPORT, 20)).toThrow(/no prompt/)
+    expect(() => promptFrom(TASK, undefined, 20)).toThrow(/report/)
   })
 })
 
@@ -273,13 +327,20 @@ function harness(over = {}) {
       if (over.noTask) throw new Error('ENOENT: no such file')
       return TASK
     },
-    isFolder: async () => over.library !== false,
+    isFolder: async (path) => (path === REPORTS ? over.reports !== false : over.library !== false),
+    readFolder: async (path) => {
+      if (over.unreadable) throw new Error(over.unreadable)
+      return path === REPORTS ? (over.listing ?? []) : []
+    },
     environment: () => ({ PATH: '/bin' }),
     notFound: 'Claude Code was not found.',
     onState: (s) => states.push(s),
   })
   return { runner, started, signals, states, asked, set: (s) => (settings = { ...settings, ...s }) }
 }
+
+/** The report's path for a run started at a moment, with no report of that day in the folder. */
+const reportAt = (iso, suffix = '') => `${REPORTS}/${localDate(new Date(iso))}${suffix}.md`
 
 describe('the run started by the button', () => {
   beforeEach(() => {
@@ -295,9 +356,21 @@ describe('the run started by the button', () => {
     expect(h.started).toHaveLength(1)
     const { cmd, args, options, child } = h.started[0]
     expect(cmd).toBe('/home/someone/.local/bin/claude')
-    expect(args).toEqual(claudeArguments({ model: 'sonnet', effort: BUTTON_EFFORT, library: LIBRARY }))
+    const report = reportAt('2026-12-06T18:00:00Z')
+    expect(args).toEqual(claudeArguments({ model: 'sonnet', effort: BUTTON_EFFORT, report }))
     expect(options).toMatchObject({ cwd: LIBRARY, detached: true, env: { PATH: '/bin' } })
-    expect(child.stdin.written).toBe(promptFrom(TASK, 20))
+    expect(child.stdin.written).toBe(promptFrom(TASK, report, 20))
+  })
+
+  it('names the report before the run, after those of the folder, and permits that file alone', async () => {
+    const date = localDate(new Date('2026-12-06T18:00:00Z'))
+    const h = harness({ listing: ['00 - Weekly checks.md', `${date}.md`] })
+    await h.runner.start()
+    const { args, child } = h.started[0]
+    const report = reportAt('2026-12-06T18:00:00Z', ' (2)')
+    expect(child.stdin.written).toContain(`\nReport: ${report}\nLimit: 20 minutes\n`)
+    const { allow } = JSON.parse(valueOf(args, '--settings')).permissions
+    expect(allow.filter((r) => r.startsWith('Edit'))).toEqual([`Edit(/${REPORTS}/${date} ?2?.md)`])
   })
 
   it('takes the model and the limit from the settings in force', async () => {
@@ -386,7 +459,7 @@ describe('the run started by the button', () => {
     await vi.waitFor(() => expect(h.asked).toHaveLength(1))
     await h.runner.stop('quit')
     release()
-    await starting
+    expect(await starting).toEqual({ state: 'idle' }) // the state before the press, not "starting"
     expect(h.started).toHaveLength(0)
     expect(h.runner.running()).toBe(false)
   })
@@ -474,6 +547,10 @@ describe('the run started by the button', () => {
   it('could not be started where the task file, the Library, the model or the limit is wanting', async () => {
     expect((await harness({ noTask: true }).runner.start()).reason).toMatch(/task file could not be read/)
     expect((await harness({ library: false }).runner.start()).reason).toMatch(/Library's folder/)
+    const noReports = harness({ reports: false })
+    expect(await noReports.runner.start()).toMatchObject({ state: 'unstartable', reason: `The reports' folder was not found in the Library: ${REPORTS}.` })
+    expect(noReports.asked).toHaveLength(0)
+    expect((await harness({ unreadable: 'EACCES' }).runner.start()).reason).toBe('The reports\' folder could not be read: EACCES')
     expect((await harness({ settings: { weeklyCheckModel: 'fable' } }).runner.start()).reason).toMatch(/model/)
     expect((await harness({ settings: { weeklyCheckLimitMinutes: 0 } }).runner.start()).reason).toMatch(/limit/)
     expect((await harness({ spawnThrows: 'EACCES' }).runner.start()).reason).toMatch(/could not be started: EACCES/)
@@ -491,7 +568,21 @@ describe('the run started by the button', () => {
     const h = harness()
     await h.runner.start()
     h.started[0].child.emit('close', 0, null)
-    expect(h.states.map((s) => s.state)).toEqual(['running', 'finished'])
+    expect(h.states.map((s) => s.state)).toEqual(['starting', 'running', 'finished'])
+  })
+
+  it('tells of the start at the press, before Claude Code has answered whether it is signed in', async () => {
+    let release
+    const h = harness({ signedIn: () => new Promise((resolve) => (release = () => resolve({ signedIn: false }))) })
+    const starting = h.runner.start()
+    expect(h.states).toEqual([{ state: 'starting', at: '2026-12-06T18:00:00.000Z' }])
+    expect(h.runner.state().state).toBe('starting')
+    expect(h.runner.running()).toBe(true)
+    await vi.waitFor(() => expect(h.asked).toHaveLength(1))
+    expect((await h.runner.start()).state).toBe('starting') // a second press does nothing
+    release()
+    expect((await starting).state).toBe('signedOut')
+    expect(h.states.map((s) => s.state)).toEqual(['starting', 'signedOut'])
   })
 
   it('answers the window by check:get and check:run', async () => {
@@ -523,10 +614,11 @@ describe('the run started by the timetable', () => {
     expect(valueOf(args, '--model')).toBe('opus')
     expect(valueOf(args, '--effort')).toBe('medium')
     expect([TIMETABLE_MODEL, TIMETABLE_EFFORT]).toEqual(['opus', 'medium'])
-    expect(args).toEqual(claudeArguments({ model: 'opus', effort: 'medium', library: LIBRARY, repositoryFolders: ['/r/one'] }))
+    const report = reportAt('2026-12-11T18:00:00Z')
+    expect(args).toEqual(claudeArguments({ model: 'opus', effort: 'medium', report, repositoryFolders: ['/r/one'] }))
     expect(args.at(-2)).toBe('--settings')
     expect(options).toMatchObject({ cwd: LIBRARY, detached: true })
-    expect(child.stdin.written).toBe(promptFrom(TASK, 9, STARTED_BY_TIMETABLE))
+    expect(child.stdin.written).toBe(promptFrom(TASK, report, 9, STARTED_BY_TIMETABLE))
     expect(child.stdin.written.endsWith('Limit: 9 minutes\nStarted by: the timetable\n')).toBe(true)
   })
 
@@ -545,6 +637,15 @@ describe('the run started by the timetable', () => {
     expect((await harness({ claude: null }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
     expect((await harness({ spawnThrows: 'EACCES' }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
     expect(out).toEqual([])
+  })
+
+  it('is not told of a spawn that fails after spawn() has returned', async () => {
+    const told = []
+    const h = harness({ failsToSpawn: true })
+    await h.runner.start('timetable', { onSpawn: (at) => told.push(at) })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(h.runner.state()).toMatchObject({ state: 'unstartable' })
+    expect(told).toEqual([])
   })
 
   it('starts nothing whilst a run of the button is in progress, and the button nothing whilst its run is', async () => {

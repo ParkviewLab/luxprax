@@ -10,7 +10,9 @@
 // is, and disabled, so that it cannot be pressed again; its radar sweeps for
 // as long as the run lasts, the one exception to the icons moving only under
 // the pointer, and stays still where reduced motion is asked for (theme.css).
-// The words beside it say since when the check has run.
+// The words beside it say since when the check has run. It is shown so from
+// the press, whilst Luxprax asks whether Claude Code is signed in, with the
+// words "Check starting".
 
 import { isDate, shortDate } from './format.js'
 
@@ -44,6 +46,8 @@ export function checkControl(s) {
 function control(s) {
   const ready = { disabled: false, running: false, title: RUN_TITLE }
   switch (s?.state) {
+    case 'starting':
+      return { disabled: true, running: true, title: 'The check is starting, and cannot be started again until it ends', said: 'Check starting' }
     case 'running': {
       const said = `Check running since ${clock(s.since)}`
       return { disabled: true, running: true, title: `The check is running, since ${clock(s.since)}, and cannot be started again until it ends`, said }

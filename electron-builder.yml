@@ -52,8 +52,8 @@ extraResources:
   - from: legal
     to: legal
     filter: ['**/*']
-  # The weekly check's task file, whose body is the prompt of a run started by
-  # the button; read at process.resourcesPath/scheduled-tasks/luxprax-weekly-check/SKILL.md
+  # The weekly check's task file, whose body is the prompt of every run of the
+  # check; read at process.resourcesPath/scheduled-tasks/luxprax-weekly-check/SKILL.md
   # (src/main/weeklyCheck.js, taskFilePath).
   - from: scheduled-tasks
     to: scheduled-tasks

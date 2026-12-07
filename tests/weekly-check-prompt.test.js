@@ -60,6 +60,16 @@ describe('the weekly check\'s prompt', () => {
     expect(body).not.toMatch(/has no limit|no such limit/)
   })
 
+  it('names the Report: line before the limit\'s, and has the run write that file and no other, naming none itself', () => {
+    expect(body).toMatch(/And the line before that reads `Report:` followed by the absolute path of this run's report/)
+    expect(body.split('\n').map((l) => l.trim())).not.toContain('Report:')
+    expect(body).toMatch(/to the path given on the `Report:` line/)
+    expect(body).toMatch(/Write no other file\./)
+    expect(body).toMatch(/do not work out a name of your own/)
+    expect(body).not.toMatch(/take the next run number|check whether a report for today's date already exists/)
+    expect(body).not.toMatch(/its file name, and the start/)
+  })
+
   it('gives the report\'s started value for each, as the head\'s form writes it', () => {
     expect(body).toContain('`started: "by the button"`')
     expect(body).toContain('`started: "by the timetable"`')
@@ -77,7 +87,8 @@ describe('the weekly check\'s prompt', () => {
   })
 
   it('lists each category to its end, by list_waiting\'s offset and next_offset, before choosing', () => {
-    expect(body).toContain('`offset` set to the last answer\'s `next_offset` until `next_offset` is `null`')
+    expect(body).toContain('with `offset` set to the last answer\'s `next_offset` and with `reading` set to the `reading` of that category\'s first answer, until `next_offset` is `null`')
+    expect(body).toContain('If a later page is refused because Luxprax has read again, ask for that category again from `offset` 0.')
     expect(body).toMatch(/every category is listed before anything is chosen/)
     expect(body).toMatch(/saved to a file because of its size, read that file with the Read tool/)
   })
