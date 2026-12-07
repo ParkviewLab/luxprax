@@ -3,7 +3,7 @@
 //
 // The form of the weekly check's prompt (design section 7): the task file
 // `luxprax-weekly-check`, which Luxprax gives to Claude Code for a run started
-// by the button or by the timetable. Its wording is not tested, save for the instructions the
+// by the button. Its wording is not tested, save for the instructions the
 // runs of 6 December 2026 showed were needed (the paging of list_waiting, the
 // rule on refused commands, the rule against stopping early); what the task
 // file, the button's code and Luxprax's reader of the reports must agree on is.
@@ -16,7 +16,6 @@ import { WEEKLY_CHECK_TASK } from '../src/main/readers/scheduledRuns.js'
 
 const path = fileURLToPath(new URL('../scheduled-tasks/luxprax-weekly-check/SKILL.md', import.meta.url))
 const BUTTON_LINE = 'Started by: the button'
-const TIMETABLE_LINE = 'Started by: the timetable'
 
 describe('the weekly check\'s prompt', () => {
   it('exists where the scheduled task\'s source is kept', () => {
@@ -34,29 +33,29 @@ describe('the weekly check\'s prompt', () => {
     expect(typeof note.data.description).toBe('string')
   })
 
-  it('names the report\'s folder, its four parts and opened: false', () => {
+  it('names the report\'s folder and its four parts, and no longer an opened property', () => {
     expect(body).toContain('Luxprax/Weekly checks')
     for (const part of ['Not as recorded', 'Could not tell', 'Still as recorded', 'Examined']) {
       expect(body).toContain(`## ${part}`)
     }
-    expect(body).toMatch(/^opened: false$/m)
+    expect(body).not.toMatch(/\bopened\b\s*[:=]|`opened`/)
   })
 
-  it('gives the report a head the reader of reports can use', () => {
+  it('gives the report a head the reader of reports can use, with the date and the time Luxprax reads', () => {
     expect(body).toMatch(/^date: \d{4}-\d{2}-\d{2}$/m)
+    expect(body).toMatch(/^time: "\d{2}:\d{2}"$/m)
     expect(body).toMatch(/^model: "/m)
   })
 
-  it('names the lines by which the button and the timetable say they started the run, never as lines of their own', () => {
+  it('names the line by which the button says it started the run, never as a line of its own, and no timetable', () => {
     const lines = body.split('\n').map((l) => l.trim())
-    for (const line of [BUTTON_LINE, TIMETABLE_LINE]) {
-      expect(body).toContain(`\`${line}\``)
-      expect(lines).not.toContain(line)
-      expect(lines.filter(Boolean).at(-1)).not.toBe(line)
-    }
+    expect(body).toContain(`\`${BUTTON_LINE}\``)
+    expect(lines).not.toContain(BUTTON_LINE)
+    expect(lines.filter(Boolean).at(-1)).not.toBe(BUTTON_LINE)
+    expect(body).not.toMatch(/timetable/i)
     // The line before it, which tells every run its limit.
     expect(body).toContain('`Limit:`')
-    expect(body).toMatch(/In both cases the line before it reads `Limit:`/)
+    expect(body).toMatch(/The line before it reads `Limit:`/)
     expect(body).not.toMatch(/has no limit|no such limit/)
   })
 
@@ -70,10 +69,9 @@ describe('the weekly check\'s prompt', () => {
     expect(body).not.toMatch(/its file name, and the start/)
   })
 
-  it('gives the report\'s started value for each, as the head\'s form writes it', () => {
+  it('gives the report\'s started value, as the head\'s form writes it', () => {
     expect(body).toContain('`started: "by the button"`')
-    expect(body).toContain('`started: "by the timetable"`')
-    expect(body).toMatch(/^started: "by the (timetable|button)"$/m)
+    expect(body).toMatch(/^started: "by the button"$/m)
   })
 
   it('names the three reading tools of Luxprax\'s server', () => {

@@ -8,7 +8,7 @@
 /** The models the weekly check can be given (design section 7), as Claude Code names them. */
 export const MODELS = ['sonnet', 'opus', 'haiku']
 
-/** The longest limit of time, in minutes, for a run of the check, started by the button or the timetable. */
+/** The longest limit of time, in minutes, for a run of the check, started by the button. */
 export const MAX_LIMIT_MINUTES = 120
 
 /** The appearances the window can take (design section 3): light, dark, or the machine's own. */

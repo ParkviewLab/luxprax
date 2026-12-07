@@ -18,15 +18,11 @@
 // read and written by the window's controls (spotlightIpc.js). The server for
 // agents (agentServer.js) answers at http://127.0.0.1:35870/mcp from readings
 // made at the moment of asking, and may add to the Spotlighted note through
-// the window's own path. A weekly check's report opened through Luxprax is
-// marked opened in its head (writers/opened.js). The button "Run the check
-// now" starts one run of Claude Code for the weekly check (weeklyCheck.js),
-// and the timetable starts one through the same runner on Friday at 18:00
-// (timetable.js), asked at start, once a minute and when the computer wakes;
-// the run's state is held here and told to the window, and the run is
-// stopped at its limit and when Luxprax quits. The start of the timetable's
-// last run is kept in timetable.json beside the settings. Nothing else is
-// written.
+// the window's own path. The button "Run the check now" starts one run of
+// Claude Code for the weekly check (weeklyCheck.js); nothing else starts one,
+// Luxprax never running the check on a schedule. The run's state is held here
+// and told to the window, and the run is stopped at its limit and when
+// Luxprax quits.
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -64,7 +60,6 @@ import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
 import { askSignedIn, createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
 import { markOpened } from './writers/opened.js'
-import { createTimetable, readLastStart, RECORD_FILE, writeLastStart } from './timetable.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -80,7 +75,6 @@ let readings = null
 let dashboard = null
 let agentServer = null
 let check = null
-let timetable = null
 
 /** Whether a window is other than the main one: About, the licences, the Dashboard, one hidden for drawing the figure. */
 const isOtherWindow = (w) => isAuxiliaryWindow(w) || !!dashboard?.isWindow(w) || isFigureWindow(w)
@@ -155,21 +149,6 @@ function startReading() {
     },
   })
   agentServer.start()
-  // After the server, which the run asks for the matters.
-  startTimetable()
-}
-
-/** The timetable's run of the weekly check, through the button's runner (design section 7). */
-function startTimetable() {
-  const record = join(app.getPath('userData'), RECORD_FILE)
-  timetable = createTimetable({
-    runner: check,
-    readLast: () => readLastStart(record),
-    writeLast: (at) => writeLastStart(record, at),
-    onError: (err) => console.error('Luxprax: the timetable of the weekly check:', err),
-  })
-  timetable.start()
-  powerMonitor.on('resume', () => timetable?.wake())
 }
 
 /** Whether a path is a file that can be run. */
@@ -182,7 +161,7 @@ async function isExecutable(path) {
   }
 }
 
-/** The run of the weekly check, started by the button or the timetable, and the window's way to it. */
+/** The run of the weekly check, started by the button, and the window's way to it. */
 function registerCheck() {
   const home = homedir()
   check = createCheckRunner({
@@ -382,12 +361,10 @@ let systemEnding = false
 app.whenReady().then(() => {
   powerMonitor.on('shutdown', () => {
     systemEnding = true
-    timetable?.stop()
     check?.stop('quit')
   })
 })
 app.on('before-quit', (event) => {
-  timetable?.stop()
   readings?.stop()
   agentServer?.stop()
   if (systemEnding) {

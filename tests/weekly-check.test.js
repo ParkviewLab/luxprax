@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The weekly check started by the button or the timetable: the options given
+// The weekly check started by the button: the options given
 // to Claude Code, the finding of the executable, the prompt, and the run,
 // with an injected starter of processes, so that no process is started.
 
@@ -24,14 +24,10 @@ import {
   SIGN_IN_TIMEOUT_MS,
   taskFilePath,
   STARTED_BY_BUTTON,
-  STARTED_BY_TIMETABLE,
-  TIMETABLE_MODEL,
-  TIMETABLE_EFFORT,
   BUTTON_EFFORT,
   GRACE_MS,
 } from '../src/main/weeklyCheck.js'
 import { AGENT_PORT } from '../src/main/agentServer.js'
-import { MODELS } from '../src/main/settings-choices.js'
 import { localDate } from '../src/main/readers/matter.js'
 
 const LIBRARY = '/Users/someone/dev/ObsidianVaults/LibraryVault'
@@ -273,11 +269,6 @@ describe('the task file and the prompt', () => {
     const lines = prompt.replace(/\n$/, '').split('\n')
     expect(lines.slice(-5)).toEqual(['Do them.', '', `Report: ${REPORT}`, 'Limit: 20 minutes', STARTED_BY_BUTTON])
     expect(lines.at(-1)).toBe('Started by: the button')
-  })
-
-  it('ends with the timetable\'s line where the timetable started the run, the limit before it', () => {
-    const lines = promptFrom(TASK, `${REPORTS}/2026-12-06 (2).md`, 20, STARTED_BY_TIMETABLE).replace(/\n$/, '').split('\n')
-    expect(lines.slice(-4)).toEqual(['', `Report: ${REPORTS}/2026-12-06 (2).md`, 'Limit: 20 minutes', 'Started by: the timetable'])
   })
 
   it('refuses a task file with no body, and a run with no report', () => {
@@ -592,85 +583,5 @@ describe('the run started by the button', () => {
     expect([...handlers.keys()]).toEqual(['check:get', 'check:run'])
     expect(handlers.get('check:get')()).toEqual({ state: 'idle' })
     expect((await handlers.get('check:run')()).state).toBe('running')
-  })
-})
-
-describe('the run started by the timetable', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-12-11T18:00:00Z'))
-  })
-  afterEach(() => vi.useRealTimers())
-
-  it('uses a model the settings could also name', () => {
-    expect(MODELS).toContain(TIMETABLE_MODEL)
-  })
-
-  it('runs Opus at medium effort, whatever the settings\' model, with the same options and limit as the button', async () => {
-    const h = harness({ settings: { weeklyCheckModel: 'haiku', weeklyCheckLimitMinutes: 9, repositoryFolders: ['/r/one'] } })
-    const state = await h.runner.start('timetable')
-    expect(state).toMatchObject({ state: 'running', limitMinutes: 9 })
-    const { args, options, child } = h.started[0]
-    expect(valueOf(args, '--model')).toBe('opus')
-    expect(valueOf(args, '--effort')).toBe('medium')
-    expect([TIMETABLE_MODEL, TIMETABLE_EFFORT]).toEqual(['opus', 'medium'])
-    const report = reportAt('2026-12-11T18:00:00Z')
-    expect(args).toEqual(claudeArguments({ model: 'opus', effort: 'medium', report, repositoryFolders: ['/r/one'] }))
-    expect(args.at(-2)).toBe('--settings')
-    expect(options).toMatchObject({ cwd: LIBRARY, detached: true })
-    expect(child.stdin.written).toBe(promptFrom(TASK, report, 9, STARTED_BY_TIMETABLE))
-    expect(child.stdin.written.endsWith('Limit: 9 minutes\nStarted by: the timetable\n')).toBe(true)
-  })
-
-  it('is not stopped by a model in the settings that the button could not use', async () => {
-    const h = harness({ settings: { weeklyCheckModel: 'fable' } })
-    expect((await h.runner.start('timetable')).state).toBe('running')
-  })
-
-  it('is told the moment of the spawn, and only where the run was spawned', async () => {
-    const spawned = []
-    const h = harness()
-    await h.runner.start('timetable', { onSpawn: (at) => spawned.push(at.toISOString()) })
-    expect(spawned).toEqual(['2026-12-11T18:00:00.000Z'])
-    const out = []
-    expect((await harness({ signedIn: { signedIn: false } }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('signedOut')
-    expect((await harness({ claude: null }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
-    expect((await harness({ spawnThrows: 'EACCES' }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
-    expect(out).toEqual([])
-  })
-
-  it('is not told of a spawn that fails after spawn() has returned', async () => {
-    const told = []
-    const h = harness({ failsToSpawn: true })
-    await h.runner.start('timetable', { onSpawn: (at) => told.push(at) })
-    await vi.advanceTimersByTimeAsync(0)
-    expect(h.runner.state()).toMatchObject({ state: 'unstartable' })
-    expect(told).toEqual([])
-  })
-
-  it('starts nothing whilst a run of the button is in progress, and the button nothing whilst its run is', async () => {
-    const h = harness()
-    await h.runner.start()
-    const told = []
-    await h.runner.start('timetable', { onSpawn: (at) => told.push(at) })
-    expect(h.started).toHaveLength(1)
-    expect(told).toEqual([])
-    h.started[0].child.emit('close', 0, null)
-    await h.runner.start('timetable')
-    await h.runner.start()
-    expect(h.started).toHaveLength(2)
-    expect(valueOf(h.started[1].args, '--model')).toBe('opus')
-  })
-
-  it('is stopped at its limit, and when Luxprax quits, as the button\'s run is', async () => {
-    const h = harness({ settings: { weeklyCheckLimitMinutes: 1 } })
-    await h.runner.start('timetable')
-    await vi.advanceTimersByTimeAsync(60 * 1000)
-    expect(h.signals[0]).toEqual([4242, 'SIGTERM'])
-    expect(h.runner.state()).toMatchObject({ state: 'limit', limitMinutes: 1 })
-    const q = harness()
-    await q.runner.start('timetable')
-    await q.runner.stop('quit')
-    expect(q.runner.state()).toMatchObject({ state: 'failed', reason: 'Luxprax was quitting, and stopped it.' })
   })
 })
