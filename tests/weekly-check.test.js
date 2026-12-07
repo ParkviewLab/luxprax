@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The weekly check started by the button: the options given to Claude Code,
-// the finding of the executable, the prompt, and the run, with an injected
-// starter of processes, so that no process is started.
+// The weekly check started by the button or the timetable: the options given
+// to Claude Code, the finding of the executable, the prompt, and the run,
+// with an injected starter of processes, so that no process is started.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
@@ -22,9 +22,14 @@ import {
   SIGN_IN_TIMEOUT_MS,
   taskFilePath,
   STARTED_BY_BUTTON,
+  STARTED_BY_TIMETABLE,
+  TIMETABLE_MODEL,
+  TIMETABLE_EFFORT,
+  BUTTON_EFFORT,
   GRACE_MS,
 } from '../src/main/weeklyCheck.js'
 import { AGENT_PORT } from '../src/main/agentServer.js'
+import { MODELS } from '../src/main/settings-choices.js'
 
 const LIBRARY = '/Users/someone/dev/ObsidianVaults/LibraryVault'
 const REPORTS = `${LIBRARY}/Luxprax/Weekly checks`
@@ -34,7 +39,7 @@ const TASK = '---\nname: luxprax-weekly-check\nmodel: sonnet\ndescription: The c
 const valueOf = (args, option) => args[args.indexOf(option) + 1]
 
 describe('the options given to Claude Code', () => {
-  const args = claudeArguments({ model: 'sonnet', library: LIBRARY })
+  const args = claudeArguments({ model: 'sonnet', effort: 'high', library: LIBRARY })
   const settings = JSON.parse(valueOf(args, '--settings'))
   const { allow, deny } = settings.permissions
 
@@ -44,19 +49,22 @@ describe('the options given to Claude Code', () => {
     expect(valueOf(args, '--permission-mode')).toBe('dontAsk')
     expect(valueOf(args, '--permission-prompts')).toBe('none')
     expect(settings.permissions.defaultMode).toBe('dontAsk')
-    expect(claudeArguments({ model: 'opus', library: LIBRARY })).toContain('opus')
+    expect(claudeArguments({ model: 'opus', effort: 'high', library: LIBRARY })).toContain('opus')
   })
 
   it('adds each repository folder as a working folder, and none where there are none', () => {
-    const withFolders = claudeArguments({ model: 'sonnet', library: LIBRARY, repositoryFolders: ['/r/one', '/r/two'] })
+    const withFolders = claudeArguments({ model: 'sonnet', effort: 'high', library: LIBRARY, repositoryFolders: ['/r/one', '/r/two'] })
     expect(withFolders.filter((a, i) => withFolders[i - 1] === '--add-dir')).toEqual(['/r/one', '/r/two'])
     expect(withFolders.at(-2)).toBe('--settings')
     expect(args).not.toContain('--add-dir')
   })
 
-  it('runs at high effort, whatever the model', () => {
+  it('runs at the effort it is given, which it requires', () => {
     expect(valueOf(args, '--effort')).toBe('high')
-    expect(valueOf(claudeArguments({ model: 'opus', library: LIBRARY }), '--effort')).toBe('high')
+    const medium = claudeArguments({ model: 'opus', effort: 'medium', library: LIBRARY })
+    expect(valueOf(medium, '--effort')).toBe('medium')
+    expect(medium.at(-2)).toBe('--settings')
+    expect(() => claudeArguments({ model: 'opus', library: LIBRARY })).toThrow(/effort/)
   })
 
   it('never bypasses the permissions', () => {
@@ -214,6 +222,11 @@ describe('the task file and the prompt', () => {
     expect(lines.at(-1)).toBe('Started by: the button')
   })
 
+  it('ends with the timetable\'s line where the timetable started the run, the limit before it', () => {
+    const lines = promptFrom(TASK, 20, STARTED_BY_TIMETABLE).replace(/\n$/, '').split('\n')
+    expect(lines.slice(-3)).toEqual(['', 'Limit: 20 minutes', 'Started by: the timetable'])
+  })
+
   it('refuses a task file with no body', () => {
     expect(() => promptFrom('---\nname: x\n---\n\n', 20)).toThrow(/no prompt/)
   })
@@ -282,7 +295,7 @@ describe('the run started by the button', () => {
     expect(h.started).toHaveLength(1)
     const { cmd, args, options, child } = h.started[0]
     expect(cmd).toBe('/home/someone/.local/bin/claude')
-    expect(args).toEqual(claudeArguments({ model: 'sonnet', library: LIBRARY }))
+    expect(args).toEqual(claudeArguments({ model: 'sonnet', effort: BUTTON_EFFORT, library: LIBRARY }))
     expect(options).toMatchObject({ cwd: LIBRARY, detached: true, env: { PATH: '/bin' } })
     expect(child.stdin.written).toBe(promptFrom(TASK, 20))
   })
@@ -488,5 +501,75 @@ describe('the run started by the button', () => {
     expect([...handlers.keys()]).toEqual(['check:get', 'check:run'])
     expect(handlers.get('check:get')()).toEqual({ state: 'idle' })
     expect((await handlers.get('check:run')()).state).toBe('running')
+  })
+})
+
+describe('the run started by the timetable', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-11T18:00:00Z'))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('uses a model the settings could also name', () => {
+    expect(MODELS).toContain(TIMETABLE_MODEL)
+  })
+
+  it('runs Opus at medium effort, whatever the settings\' model, with the same options and limit as the button', async () => {
+    const h = harness({ settings: { weeklyCheckModel: 'haiku', weeklyCheckLimitMinutes: 9, repositoryFolders: ['/r/one'] } })
+    const state = await h.runner.start('timetable')
+    expect(state).toMatchObject({ state: 'running', limitMinutes: 9 })
+    const { args, options, child } = h.started[0]
+    expect(valueOf(args, '--model')).toBe('opus')
+    expect(valueOf(args, '--effort')).toBe('medium')
+    expect([TIMETABLE_MODEL, TIMETABLE_EFFORT]).toEqual(['opus', 'medium'])
+    expect(args).toEqual(claudeArguments({ model: 'opus', effort: 'medium', library: LIBRARY, repositoryFolders: ['/r/one'] }))
+    expect(args.at(-2)).toBe('--settings')
+    expect(options).toMatchObject({ cwd: LIBRARY, detached: true })
+    expect(child.stdin.written).toBe(promptFrom(TASK, 9, STARTED_BY_TIMETABLE))
+    expect(child.stdin.written.endsWith('Limit: 9 minutes\nStarted by: the timetable\n')).toBe(true)
+  })
+
+  it('is not stopped by a model in the settings that the button could not use', async () => {
+    const h = harness({ settings: { weeklyCheckModel: 'fable' } })
+    expect((await h.runner.start('timetable')).state).toBe('running')
+  })
+
+  it('is told the moment of the spawn, and only where the run was spawned', async () => {
+    const spawned = []
+    const h = harness()
+    await h.runner.start('timetable', { onSpawn: (at) => spawned.push(at.toISOString()) })
+    expect(spawned).toEqual(['2026-12-11T18:00:00.000Z'])
+    const out = []
+    expect((await harness({ signedIn: { signedIn: false } }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('signedOut')
+    expect((await harness({ claude: null }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
+    expect((await harness({ spawnThrows: 'EACCES' }).runner.start('timetable', { onSpawn: (at) => out.push(at) })).state).toBe('unstartable')
+    expect(out).toEqual([])
+  })
+
+  it('starts nothing whilst a run of the button is in progress, and the button nothing whilst its run is', async () => {
+    const h = harness()
+    await h.runner.start()
+    const told = []
+    await h.runner.start('timetable', { onSpawn: (at) => told.push(at) })
+    expect(h.started).toHaveLength(1)
+    expect(told).toEqual([])
+    h.started[0].child.emit('close', 0, null)
+    await h.runner.start('timetable')
+    await h.runner.start()
+    expect(h.started).toHaveLength(2)
+    expect(valueOf(h.started[1].args, '--model')).toBe('opus')
+  })
+
+  it('is stopped at its limit, and when Luxprax quits, as the button\'s run is', async () => {
+    const h = harness({ settings: { weeklyCheckLimitMinutes: 1 } })
+    await h.runner.start('timetable')
+    await vi.advanceTimersByTimeAsync(60 * 1000)
+    expect(h.signals[0]).toEqual([4242, 'SIGTERM'])
+    expect(h.runner.state()).toMatchObject({ state: 'limit', limitMinutes: 1 })
+    const q = harness()
+    await q.runner.start('timetable')
+    await q.runner.stop('quit')
+    expect(q.runner.state()).toMatchObject({ state: 'failed', reason: 'Luxprax was quitting, and stopped it.' })
   })
 })
