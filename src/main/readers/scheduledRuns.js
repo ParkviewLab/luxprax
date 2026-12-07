@@ -73,12 +73,16 @@ export async function read(settings, deps) {
 /**
  * A report's place in the order of reports, from its file name: its date and
  * its run number on that day, a name without a number being the first; null
- * for a name that does not begin with a date.
+ * for a name that is not a report's, `<date>.md` or `<date> (n).md` with a real calendar date.
  * @returns {{date: string, run: number}|null}
  */
 export function reportOrder(name) {
   const m = /^(\d{4}-\d{2}-\d{2})(?: \((\d+)\))?\.md$/.exec(name)
-  return m && asDate(m[1]) ? { date: m[1], run: m[2] ? Number(m[2]) : 1 } : null
+  if (!m) return null
+  // A real calendar date: 2026-13-45 and 2026-02-30 are not.
+  const day = new Date(`${m[1]}T00:00:00Z`)
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== m[1]) return null
+  return { date: m[1], run: m[2] ? Number(m[2]) : 1 }
 }
 
 /** The newest of reports given as {name, ...}: by date, then by run number; null where none has a date. */
@@ -90,6 +94,20 @@ export function newestReport(reports) {
     if (!best || o.date > best.o.date || (o.date === best.o.date && o.run > best.o.run)) best = { r, o }
   }
   return best ? best.r : null
+}
+
+/**
+ * The reports among those given as {name, ...}, newest first, in the order
+ * newestReport takes the newest by (date, then run number): anything whose
+ * name is not a report's is left out. Reports of one date and run number (a
+ * name with `(1)` and one with no number) keep the order they were given in.
+ */
+export function reportsNewestFirst(reports) {
+  return reports
+    .map((r) => ({ r, o: reportOrder(r.name) }))
+    .filter((x) => x.o)
+    .sort((a, b) => (a.o.date === b.o.date ? b.o.run - a.o.run : a.o.date < b.o.date ? 1 : -1))
+    .map((x) => x.r)
 }
 
 /** The moment a report was made, as an ISO time: the head's `date` and `time` (local), or the name's date at 00:00 local; null for a name that is not a report's. */

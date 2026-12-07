@@ -72,6 +72,8 @@ describe('reports of scheduled runs: the weekly check\'s reports', () => {
     expect(newestReport([{ name: '2026-11-27.md' }, { name: '2026-11-26 (2).md' }]).name).toBe('2026-11-27.md')
     expect(reportOrder('2026-11-27.md')).toEqual({ date: '2026-11-27', run: 1 })
     expect(reportOrder('00 - Weekly checks.md')).toBeNull()
+    expect(reportOrder('2026-13-45.md')).toBeNull()
+    expect(reportOrder('2026-02-30.md')).toBeNull()
     expect(newestReport([{ name: 'notes.md' }])).toBeNull()
   })
 

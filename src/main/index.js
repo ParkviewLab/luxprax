@@ -24,7 +24,9 @@
 // and told to the window, and the run is stopped at its limit and when
 // Luxprax quits. Luxprax marks a check in progress in the head of the
 // Library's book note, so that another computer's Luxprax does not start a
-// second (checkMarker.js), and removes the mark when the run ends.
+// second (checkMarker.js), and removes the mark when the run ends; and after
+// a run that finished it moves the weekly reports beyond the newest eight to
+// the system's trash (reportsKept.js).
 //
 // For development only, and never in a packaged app:
 //   LUXPRAX_FIXTURE=1          shows an invented reading (fixture.js) in place
@@ -61,6 +63,7 @@ import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
 import { createMarker } from './checkMarker.js'
+import { pruneReports } from './reportsKept.js'
 import { askSignedIn, createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
 
 // The window's least content size, at which no label runs onto a second line;
@@ -186,6 +189,14 @@ function registerCheck() {
     notFound: notFoundReason({ home }),
     // The mark of a check in progress, in the head of the book's note (checkMarker.js).
     marker: createMarker({ hostname: hostname() }),
+    // After a run that finished, the reports beyond the newest eight go to the system's trash (reportsKept.js).
+    prune: (folder) =>
+      pruneReports({
+        folder,
+        list: async (path) => (await readdir(path, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name),
+        trash: (path) => shell.trashItem(path),
+        onProblem: (what, err) => console.error(`Luxprax: ${what}:`, err),
+      }),
     onProblem: (what, err) => console.error(`Luxprax: ${what}:`, err),
     onState: (state) => {
       for (const w of BrowserWindow.getAllWindows()) if (isMainWindow(w)) w.webContents.send('check-state', state)
