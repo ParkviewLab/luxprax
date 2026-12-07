@@ -29,7 +29,7 @@ import { parseNote } from './readers/frontmatter.js'
 import { AGENT_HOST, AGENT_PORT } from './agentServer.js'
 import { MAX_LIMIT_MINUTES, MODELS } from './settings-choices.js'
 
-/** The scheduled task's name, and the folder of its file. */
+/** The task file's name, and the folder of its file. */
 export const TASK = 'luxprax-weekly-check'
 
 /** The final line of the prompt of a run started by the button (a contract with the task file). */

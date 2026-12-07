@@ -50,7 +50,7 @@ A refused command is expected. It is never a reason to end the run or to skip a 
 
 - **The Library** is the folder the run started in, where that folder holds `Luxprax/Weekly checks`: Luxprax starts the run there, in the Library its settings name. Otherwise it is the folder named by the environment variable `PARKVIEWLAB_LIBRARY` where that is set, and failing that `~/dev/ObsidianVaults/LibraryVault`.
 - **The reports** are the notes in the Library's folder `Luxprax/Weekly checks`. Each is named by the date of its run, `YYYY-MM-DD.md`; a second run on the same day is `YYYY-MM-DD (2).md`, a third `YYYY-MM-DD (3).md`, and so on. The note `00 - Weekly checks.md` in that folder describes the book and is not a report; a file whose name contains `.sync-conflict-` is a copy left by Syncthing and is not a report either. Ignore both.
-- **The matters** come from Luxprax's server, the MCP server registered with Claude Code as `luxprax`. Its reading tools are `counts`, `list_waiting` and `list_spotlighted` (in Claude Code they appear as `mcp__luxprax__counts`, `mcp__luxprax__list_waiting` and `mcp__luxprax__list_spotlighted`). Use only these three.
+- **The matters** come from Luxprax's server, the MCP server that Luxprax gives this run, named `luxprax`. Its reading tools are `counts`, `list_waiting` and `list_spotlighted` (in Claude Code they appear as `mcp__luxprax__counts`, `mcp__luxprax__list_waiting` and `mcp__luxprax__list_spotlighted`). Use only these three.
 
 ## What started this run
 
