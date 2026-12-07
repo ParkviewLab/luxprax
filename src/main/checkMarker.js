@@ -127,16 +127,21 @@ export function createMarker({ hostname, afterRead = async () => {} }) {
     },
 
     /**
-     * Marks a run that is about to start; written whether or not the note
-     * already carries a mark (one of this computer, or past its `until`, being
-     * ignored). Refused, with nothing written, where the note has changed
+     * Marks a run that is about to start. The note is read once more here, and
+     * where it then carries the mark of another computer still in force (one
+     * that arrived since the press was answered) nothing is written and that
+     * mark is given back; a mark of this computer, or past its `until`, is
+     * overwritten. Refused, with nothing written, where the note has changed
      * between being read and being written.
      * @param {string} path
      * @param {{since: Date, limitMinutes: number}} o
+     * @returns {Promise<{written: true}|{elsewhere: {on: string, since: string|null}}>}
      */
     async set(path, { since, limitMinutes }) {
       const until = new Date(since.getTime() + limitMinutes * 60 * 1000 + MARGIN_MS)
       const text = await readPlain(path)
+      const there = runningElsewhere(markerIn(text), host, since)
+      if (there) return { elsewhere: there }
       await afterRead()
       const next = setProperties(text, [
         [ON, JSON.stringify(host)],
@@ -144,6 +149,7 @@ export function createMarker({ hostname, afterRead = async () => {} }) {
         [UNTIL, JSON.stringify(isoWithOffset(until))],
       ])
       if (next !== text) await replaceExpecting(path, fingerprint(text), next)
+      return { written: true }
     },
 
     /**

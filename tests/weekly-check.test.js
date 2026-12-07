@@ -338,6 +338,7 @@ function harness(over = {}) {
       set: async (path, o) => {
         events.push(['set', path, o.since.toISOString(), o.limitMinutes])
         if (over.setFails) throw new Error(over.setFails)
+        return over.elsewhereAtSet ? { elsewhere: over.elsewhereAtSet } : { written: true }
       },
       clear: async (path) => {
         events.push(['clear', path])
@@ -712,6 +713,17 @@ describe('the mark of a check in progress, and the old reports', () => {
     expect(h.states.map((s) => s.state)).toEqual(['starting', 'elsewhere'])
   })
 
+  it('starts nothing where another computer\'s mark has come since the press was answered, and writes and removes nothing', async () => {
+    const h = harness({ elsewhereAtSet: { on: 'other-room', since: '2026-12-06T17:59:00+00:00' } })
+    const state = await h.runner.start()
+    expect(state).toEqual({ state: 'elsewhere', on: 'other-room', since: '2026-12-06T17:59:00+00:00' })
+    expect(names(h)).toEqual(['elsewhere', 'set'])
+    expect(h.started).toHaveLength(0)
+    expect(h.runner.running()).toBe(false)
+    await h.runner.settled()
+    expect(names(h)).toEqual(['elsewhere', 'set']) // none removed: it is not this runner's
+  })
+
   it('asks the note again at each press: a mark that has gone lets the next press start', async () => {
     let elsewhere = { on: 'other-room', since: '2026-12-06T17:50:00+00:00' }
     const events = []
@@ -726,7 +738,7 @@ describe('the mark of a check in progress, and the old reports', () => {
       readFolder: async () => [],
       environment: () => ({}),
       notFound: 'x',
-      marker: { elsewhere: async () => (events.push('read'), elsewhere), set: async () => events.push('set'), clear: async () => events.push('clear') },
+      marker: { elsewhere: async () => (events.push('read'), elsewhere), set: async () => (events.push('set'), { written: true }), clear: async () => events.push('clear') },
     })
     expect((await runner.start()).state).toBe('elsewhere')
     expect((await runner.start()).state).toBe('elsewhere')

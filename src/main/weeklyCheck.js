@@ -378,7 +378,7 @@ function lastLine(text) {
  * @param {(claude: string) => Object} o.environment   the run's environment (runEnvironment, bound)
  * @param {string} o.notFound                    what is said where claude is not found
  * @param {(state: Object) => void} [o.onState]
- * @param {{elsewhere: (path: string, now: Date) => Promise<{on: string, since: string|null}|null>, set: (path: string, o: {since: Date, limitMinutes: number}) => Promise<void>, clear: (path: string) => Promise<unknown>}|null} [o.marker]
+ * @param {{elsewhere: (path: string, now: Date) => Promise<{on: string, since: string|null}|null>, set: (path: string, o: {since: Date, limitMinutes: number}) => Promise<{written: true}|{elsewhere: {on: string, since: string|null}}>, clear: (path: string) => Promise<unknown>}|null} [o.marker]
  *        the mark of a check in progress in the book's note (checkMarker.js, createMarker); a failure of any of its three
  *        is told to onProblem and never stops or fails a run
  * @param {(folder: string) => Promise<unknown>} [o.prune]   keeps the newest eight reports of the folder (reportsKept.js, bound); told of a failure through onProblem
@@ -495,11 +495,13 @@ export function createCheckRunner({ settings, spawn, killGroup, findClaude, sign
     // The mark is written immediately before the run is spawned.
     if (marker) {
       const since = now()
-      const written = await onMarker('The mark of the check in progress could not be written', async () => {
-        await marker.set(book, { since, limitMinutes: minutes })
-        return true
-      })
-      if (written) markerNote = book
+      const result = await onMarker('The mark of the check in progress could not be written', () => marker.set(book, { since, limitMinutes: minutes }))
+      // Another computer's mark, come since the press was answered, is not overwritten: the press ends as it would have at its start.
+      if (result?.elsewhere) {
+        busy = false
+        return set({ state: 'elsewhere', on: result.elsewhere.on, since: result.elsewhere.since })
+      }
+      if (result?.written) markerNote = book
     }
     if (quitting) {
       await unmark()

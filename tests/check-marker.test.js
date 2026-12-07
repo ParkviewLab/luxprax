@@ -67,6 +67,18 @@ describe('marking a run', () => {
     expect((await text()).match(/check_running_on/g)).toHaveLength(1)
   })
 
+  it('writes nothing where another computer\'s mark still in force has come since the note was last read, and gives that mark back', async () => {
+    await createMarker({ hostname: 'other-room' }).set(path, { since, limitMinutes: 20 })
+    const theirs = await text()
+    const m = createMarker({ hostname: 'workroom' })
+    expect(await m.set(path, { since: new Date(since.getTime() + 60 * 1000), limitMinutes: 20 })).toEqual({ elsewhere: { on: 'other-room', since: isoWithOffset(since) } })
+    expect(await text()).toBe(theirs)
+    expect(await readdir(dir)).toEqual([BOOK_NOTE])
+    // Past its until, the same mark is overwritten.
+    expect(await m.set(path, { since: new Date(since.getTime() + 36 * 60 * 1000), limitMinutes: 20 })).toEqual({ written: true })
+    expect(markerIn(await text()).on).toBe('workroom')
+  })
+
   it('is cleared by removing the three lines, which returns the note byte for byte', async () => {
     const m = createMarker({ hostname: 'workroom' })
     await m.set(path, { since, limitMinutes: 20 })
