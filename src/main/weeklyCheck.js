@@ -261,11 +261,12 @@ export const BUILT_IN_TOOLS = ['Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit']
  * Every option given to Claude Code for a run, and so everything that
  * governs what the run may read, write and call, in one place.
  *
- * PROVISIONAL until the trial that design section 7 calls for, which is made
- * with the owner watching: the names below are those of `claude --help`
- * (Claude Code 2.1.330), but the forms of the permission rules within
- * `--settings` (the Bash rules' patterns, the absolute path of the Edit
- * rule) are not given there and are to be confirmed by that trial.
+ * Confirmed by the run of 7 December 2026 made with the owner watching
+ * (design section 7; decisions, "the run's options confirmed by the watched
+ * run"): the names below are those of `claude --help` (Claude Code
+ * 2.1.330), and the forms of the permission rules within `--settings` (the
+ * Bash rules' patterns, the absolute path of the Edit rule), which `--help`
+ * does not give, are those that run and the trials of 6 December confirmed.
  *
  * - `-p`: non-interactive print mode; the prompt is given on standard input,
  *   never as an argument, since several options below take lists and would
