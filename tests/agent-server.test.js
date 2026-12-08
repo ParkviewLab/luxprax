@@ -19,13 +19,13 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { CATEGORIES } from '../src/main/readers/matter.js'
 import { createAgentServer, cameToLoopback, AGENT_PORT, INSTRUCTIONS } from '../src/main/agentServer.js'
-import { TOOL_NAMES, sessionTitle } from '../src/main/agentTools.js'
+import { TOOL_NAMES, KEPT_READINGS, sessionTitle } from '../src/main/agentTools.js'
 
 const fixtureNote = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
 const home = '/home/someone'
 const today = '2026-12-05'
 
-let library, note, server, client, reads, spotlightedCalls, result, latest
+let library, note, server, client, reads, spotlightedCalls, result
 
 /** The invented matters, under the temporary Library. */
 function matters() {
@@ -110,8 +110,7 @@ async function startServer(o = {}) {
     port: 0,
     log: o.log ?? (() => {}),
     tools: {
-      read: async () => (reads++, (latest = result)),
-      latest: () => latest,
+      read: async () => (reads++, result),
       settings: () => ({ library }),
       home,
       today: () => today,
@@ -294,15 +293,30 @@ describe('list_waiting', () => {
     expect(again.body).toMatchObject({ reading: body.reading, categories: [{ count: 4, offset: 2 }] })
   })
 
-  it('refuses a later page where Luxprax has read again since the first, or no reading is given, and reads nothing', async () => {
+  it('gives a later page from the reading of its first, even where other calls have read again in between', async () => {
     const { reading } = (await call('list_waiting', { category: 'tangents' })).body
+    const first = result
+    result = makeReading() // calls for other categories read again, and the window does
+    await call('list_waiting', { category: 'runbooks' })
     reads = 0
-    latest = makeReading() // a reading made since, by the window or another agent
-    const changed = await call('list_waiting', { category: 'tangents', offset: 2, reading })
-    expect(changed.res.isError).toBe(true)
-    expect(changed.text).toMatch(/^Luxprax has read the nine places again since the first page/)
-    latest = null // Luxprax started again: no reading yet
-    expect((await call('list_waiting', { category: 'tangents', offset: 2, reading })).text).toMatch(/^Luxprax has read the nine places again/)
+    const later = await call('list_waiting', { category: 'tangents', offset: 2, reading })
+    expect(later.res.isError).toBeFalsy()
+    expect(later.body).toMatchObject({ reading, categories: [{ count: 4, offset: 2 }] })
+    expect(reads).toBe(0)
+    result = first
+  })
+
+  it('refuses a later page whose reading is no longer held, or where no reading is given, and reads nothing', async () => {
+    const { reading } = (await call('list_waiting', { category: 'tangents' })).body
+    for (let i = 0; i < KEPT_READINGS; i++) {
+      result = makeReading()
+      await call('list_waiting', { category: 'runbooks' })
+    }
+    reads = 0
+    const gone = await call('list_waiting', { category: 'tangents', offset: 2, reading })
+    expect(gone.res.isError).toBe(true)
+    expect(gone.text).toMatch(/^Luxprax no longer holds the reading of the first page: it keeps the last 10 readings/)
+    expect((await call('list_waiting', { category: 'tangents', offset: 2, reading: 999999 })).text).toMatch(/^Luxprax no longer holds the reading/)
     const wanting = await call('list_waiting', { category: 'tangents', offset: 2 })
     expect(wanting.res.isError).toBe(true)
     expect(wanting.text).toMatch(/^A later page \(offset above 0\) is given only with reading/)
