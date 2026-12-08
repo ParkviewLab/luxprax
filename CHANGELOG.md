@@ -4,6 +4,36 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.6.0] - 2026-12-07
+
+### Highlights
+
+This release adds the weekly check: a "Run the check now" control starts a single Claude Code run against the Library, which examines waiting matters category by category and writes one dated report into `Luxprax/Weekly checks`, with the bar showing and opening the newest report, a red glow on the control when the last check is more than seven days old or missing, a marker that keeps a second computer from starting a check whilst one is running, and only the newest eight reports kept. Checks run only when the button is pressed; there is no schedule, and a run is started only once Claude Code is confirmed signed in. The opened row of in-flight ideas is now grouped as a tree by repository, and the application icon is sky blue with a white eye in place of teal and yellow.
+
+### Features
+
+- Add the weekly check's prompt as the luxprax-weekly-check task's source (#40)
+- The weekly check started by the button, the last report in the bar, and reports marked opened (#41)
+- Show the opened row of in-flight ideas as a tree by repository (#44)
+- Run the weekly check on Friday at 18:00 from Luxprax itself (#47)
+- Start the check by the button alone, mark it in the Library, keep the newest eight reports (#50)
+
+### Bug fixes
+
+- Check Claude Code's sign-in before a run, light the running control, and correct the run's options after the first trial (#42)
+- Let the weekly check reach every category: list_waiting in pages, and a prompt that goes on past refused commands (#43)
+- Run the weekly check at high effort (#45)
+- Let the weekly check run git in the clones, and deny --output (#46)
+- Correct the review's four defects and six stale statements before 0.6.0 (#48)
+- Recolour the application's icon, sky blue with a white eye (#49)
+- Give a later page of list_waiting from the reading its first page named (#51)
+
+### Docs
+
+- The 0.5.0 release run confirmed that the macOS build is signed and notarized (#39)
+- Record the run's options as confirmed by the watched run (#52)
+- Describe the weekly check as released in 0.6.0 (#53)
+
 ## [v0.5.0] - 2026-12-06
 
 ### Highlights
