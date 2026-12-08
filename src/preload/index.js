@@ -5,7 +5,9 @@
 // matter to be opened, and the asking for its due date to be written, each named by the matter's category and id, never by a path; the settings, which are
 // written when changed; the Spotlighted note's list and its two controls; and
 // the showing of the Dashboard's window, at the address of the settings; and
-// the application's version, which the bar shows after the name.
+// the application's version, which the bar shows after the name; and the
+// weekly check started by the button, with its state, and the opening of the
+// newest report from the bar.
 import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('luxprax', {
@@ -26,6 +28,16 @@ contextBridge.exposeInMainWorld('luxprax', {
   },
   /** Shows the Dashboard's window: {opened, message}, the message saying what could not be done. */
   showDashboard: () => ipcRenderer.invoke('dashboard:show'),
+  /** The state of the weekly check started by the button (weeklyCheck.js). */
+  getCheck: () => ipcRenderer.invoke('check:get'),
+  /** Starts the weekly check, unless a run is in progress; resolves its state. */
+  runCheck: () => ipcRenderer.invoke('check:run'),
+  /** Calls back with each change of the check's state. */
+  onCheckState: (callback) => {
+    ipcRenderer.on('check-state', (_event, state) => callback(state))
+  },
+  /** Opens the newest weekly report, which marks it opened: {opened, message}. */
+  openLastReport: () => ipcRenderer.invoke('report:openLast'),
   /** Writes a due date to a matter's note, if it is as the window showed it. */
   setDue: (category, id, fingerprint, due) => ipcRenderer.invoke('matter:due', category, id, fingerprint, due),
   /** The settings in force. */

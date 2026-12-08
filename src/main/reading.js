@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // When the nine places are read (design sections 3 and 4): at start, when the
-// window is brought forward, and every fifteen minutes. The last good reading
+// window is brought forward, and every ten minutes. The last good reading
 // of each category is carried from one read to the next, so that a category
 // that fails keeps what it last showed, marked not current. Kept free of
 // Electron so that it can be tested alone.
 
-export const INTERVAL_MS = 15 * 60 * 1000
+export const INTERVAL_MS = 10 * 60 * 1000
 
 /**
  * The least time between the start of the last read and a read for the window

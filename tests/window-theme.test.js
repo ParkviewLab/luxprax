@@ -77,6 +77,9 @@ describe('the two themes', () => {
     expect(themes.dark['--ground']).toBe(themes.light['--ink'])
     expect(themes.dark['--ink']).toBe(themes.light['--ground'])
     expect(themes.dark['--due']).toBe(themes.light['--due'])
+    // The glow is the due block's amber in both themes (the owner, 7 December 2026: "use the same color for the glow as in this image").
+    expect(themes.light['--check-glow']).toBe(themes.light['--due'])
+    expect(themes.dark['--check-glow']).toBe(themes.dark['--due'])
   })
 
   for (const theme of ['light', 'dark']) {

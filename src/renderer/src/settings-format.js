@@ -46,8 +46,8 @@ export const PREFERENCES = [
   { key: 'notifyReportArriving', label: 'Notify when a report arrives', kind: 'switch' },
   { key: 'startAtLogin', label: 'Start at login', kind: 'switch' },
   { key: 'stayAbove', label: 'Stay above other windows', kind: 'switch' },
-  { key: 'weeklyCheckModel', label: "The weekly check's model", kind: 'model' },
-  { key: 'weeklyCheckLimitMinutes', label: 'Limit for a run started by the button', kind: 'minutes' },
+  { key: 'weeklyCheckModel', label: 'Model for a run started by the button', kind: 'model' },
+  { key: 'weeklyCheckLimitMinutes', label: 'Limit for a run of the check', kind: 'minutes' },
   {
     key: 'appearance',
     label: 'Appearance',

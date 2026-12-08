@@ -12,7 +12,9 @@
 // process. The settings (settings.js) take the place of the two columns
 // whilst open. The bar's control "Dashboard" shows the Dashboard's window, by
 // the main process, and is disabled whilst no address is set for it. The
-// check comes in 0.6.0.
+// control "Run the check now" starts the weekly check, by the main process,
+// which tells the window the run's state (check.js says what is shown of
+// it); the bar's date of the newest report opens that report.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -22,6 +24,7 @@ import {
   totalCell,
   openedMatters,
   openedHeadingCell,
+  ideasByRepository,
   factLine,
   projectOf,
   stateText,
@@ -32,6 +35,7 @@ import { dueControl } from './due.js'
 import { createSettingsView } from './settings.js'
 import { dashboardControl } from './settings-format.js'
 import { showVersion } from './version.js'
+import { checkControl, lastReportCell } from './check.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
 
 const api = window.luxprax
@@ -41,7 +45,9 @@ const view = {
   reading: null, // { rows, totalDue, today, home } from the main process
   opened: null, // the id of the opened category, or null for Spotlighted
   showRest: false, // the opened row's matters not due or undated are shown
+  openRepositories: new Set(), // the in-flight ideas' repositories opened, by key; all closed when the row is opened
   settings: false, // the settings are shown in place of the two columns
+  check: null, // the last state of the run of the check, as the main process told it
 }
 
 /** An element with its classes and its text; text is never parsed as HTML. */
@@ -178,6 +184,32 @@ function matterItem(m, row) {
   return item
 }
 
+/**
+ * A repository of the in-flight ideas (design section 4, amended 6 December
+ * 2026): its line, a control that opens and closes it, and beneath the line,
+ * whilst it is open, its ideas, each drawn as a matter of the row is.
+ */
+function repositoryItems(group, row) {
+  const opened = view.openRepositories.has(group.key)
+  const line = el('button', 'repo-line')
+  line.type = 'button'
+  line.dataset.repo = group.key ?? ''
+  line.setAttribute('aria-expanded', String(opened))
+  line.title = group.name
+  line.append(el('span', 'chevron'), el('span', 'repo-name display', group.name), el('span', 'figure', String(group.count)))
+  line.addEventListener('click', () => {
+    if (view.openRepositories.has(group.key)) view.openRepositories.delete(group.key)
+    else view.openRepositories.add(group.key)
+    renderRight()
+  })
+  if (!opened) return [line]
+  const ideas = el('div', 'repo-ideas')
+  ideas.setAttribute('role', 'group')
+  ideas.setAttribute('aria-label', group.name)
+  for (const m of group.matters) ideas.append(matterItem(m, row))
+  return [line, ideas]
+}
+
 function renderOpened(right, row) {
   const cell = openedHeadingCell(row)
   right.append(heading(row.label, el('span', `total opened-figure block display${cell.marked ? ' marked' : ''}`, cell.text)))
@@ -204,6 +236,8 @@ function renderOpened(right, row) {
         body.append(line)
         if (view.showRest) for (const m of rest) body.append(matterItem(m, row))
       }
+    } else if (row.id === 'inflight') {
+      for (const group of ideasByRepository(rest)) body.append(...repositoryItems(group, row))
     } else {
       for (const m of rest) body.append(matterItem(m, row))
     }
@@ -228,22 +262,44 @@ function renderRight() {
   const row = view.opened && rows().find((r) => r.id === view.opened)
   const showing = row ? row.id : ''
   const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
+  // A repository's line that had the keyboard keeps it, as a row does.
+  const focused = showing === drawn ? document.activeElement?.closest?.('#right .repo-line')?.dataset.repo : undefined
   right.replaceChildren()
   if (row) renderOpened(right, row)
   else renderSpotlighted(right)
   drawn = showing
   const body = right.querySelector('.right-body')
   if (body && top) body.scrollTop = top
+  if (focused != null) [...right.querySelectorAll('.repo-line')].find((l) => l.dataset.repo === focused)?.focus({ preventScroll: true })
+}
+
+/** The reading's newest report: undefined where it is not known, null where there is none. */
+function lastReport() {
+  return rows().find((r) => r.id === 'scheduledRuns')?.reading?.lastReport
+}
+
+/** The bar's date of the newest report; hidden where there is none. */
+function renderLastReport() {
+  const node = $('last-report')
+  const cell = lastReportCell(lastReport())
+  node.hidden = !cell
+  node.textContent = cell?.text ?? ''
+  node.title = cell?.title ?? ''
 }
 
 function render() {
+  renderLastReport()
+  renderCheck()
   renderTotal()
   renderRows()
   renderRight()
 }
 
 function open(id) {
-  if (id !== view.opened) view.showRest = false
+  if (id !== view.opened) {
+    view.showRest = false
+    view.openRepositories = new Set()
+  }
   view.opened = id
   render()
 }
@@ -295,11 +351,52 @@ api.onOpenCategory((category) => {
   open(category)
 })
 
-// The control of the bar not yet built is drawn and does nothing until its
-// release; its title says which.
-for (const control of document.querySelectorAll('.bar .control[aria-disabled="true"]')) {
-  control.addEventListener('click', (e) => e.preventDefault())
+/**
+ * The control "Run the check now" for the run's state and the newest report:
+ * whether it can be pressed, its tooltip and accessible name, and whether it
+ * glows. Drawn again at every reading, at every state of the run and every
+ * minute, so that its age is true between readings.
+ */
+function renderCheck() {
+  const { disabled, running, glow, title } = checkControl(view.check, lastReport())
+  const control = $('check-control')
+  if (disabled) control.setAttribute('aria-disabled', 'true')
+  else control.removeAttribute('aria-disabled')
+  control.setAttribute('aria-pressed', String(running))
+  if (glow) control.dataset.overdue = 'true'
+  else delete control.dataset.overdue
+  control.title = title
+  control.setAttribute('aria-label', title)
 }
+
+/** The control and what is said beside it, for the run's state. */
+function showCheck(state) {
+  view.check = state
+  const { said, saidTitle } = checkControl(state, lastReport())
+  renderCheck()
+  $('check-said').textContent = said
+  $('check-said').title = saidTitle
+  $('check-said').hidden = !said
+}
+
+$('check-control').addEventListener('click', async () => {
+  if ($('check-control').getAttribute('aria-disabled') === 'true') return
+  showCheck(await api.runCheck())
+})
+// The state is asked for as well as listened to: the window may be made again whilst a run is in progress.
+api.onCheckState(showCheck)
+api.getCheck().then(showCheck)
+
+// The newest report opened from the bar; what could
+// not be done is said beside the check's control.
+$('last-report').addEventListener('click', async () => {
+  const result = await api.openLastReport()
+  if (result?.message) {
+    $('check-said').textContent = result.message
+    $('check-said').title = result.message
+    $('check-said').hidden = false
+  }
+})
 
 window.addEventListener('resize', placePointer)
 
@@ -307,6 +404,7 @@ window.addEventListener('resize', placePointer)
 // section 2), so the rows are drawn again each minute to keep it true between
 // readings; a row that had the keyboard keeps it.
 setInterval(() => {
+  renderCheck()
   const focused = document.activeElement?.closest?.('#rows [data-id]')?.dataset.id
   renderRows()
   if (focused) $('rows').querySelector(`[data-id="${focused}"]`)?.focus()
@@ -328,7 +426,7 @@ api.onSpotlightChanged(refreshSpotlight)
 render()
 Promise.all([api.getReading(), api.openAtStart()]).then(([reading, openAtStart]) => {
   if (reading && !view.reading) view.reading = reading
-  if (openAtStart) view.opened = openAtStart
-  render()
+  if (openAtStart) open(openAtStart)
+  else render()
   refreshSpotlight()
 })

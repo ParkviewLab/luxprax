@@ -10,13 +10,13 @@ function fakeTimers() {
 }
 
 describe('the readings', () => {
-  it('reads at start and every fifteen minutes', async () => {
+  it('reads at start and every ten minutes', async () => {
     let reads = 0
     const timers = fakeTimers()
     const r = createReadings({ read: async () => ({ rows: [], totalDue: reads++, last: {} }), onReading: () => {}, timers })
     r.start()
     expect(timers.calls[0].ms).toBe(INTERVAL_MS)
-    expect(INTERVAL_MS).toBe(15 * 60 * 1000)
+    expect(INTERVAL_MS).toBe(10 * 60 * 1000)
     await r.readNow()
     expect(reads).toBe(1)
     await timers.calls[0].fn()
@@ -94,7 +94,7 @@ describe('the readings', () => {
     await r.readOnFocus()
     expect(reads).toBe(2)
     t += 1000
-    await r.readNow() // the start and fifteen-minute reads are not held back
+    await r.readNow() // the start and ten-minute reads are not held back
     expect(reads).toBe(3)
   })
 })

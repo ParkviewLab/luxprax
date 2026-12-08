@@ -82,6 +82,55 @@ export function setProperties(text, props) {
   return out
 }
 
+/**
+ * Removes properties from the head of a note: each one on a line of its own is
+ * deleted with its line break, and one absent is left absent, so that removing
+ * what `setProperties` added as new lines restores the note byte for byte.
+ * Refused on the same grounds as setProperties: no head, a property given
+ * twice, or a value that runs over more than one line.
+ * @param {string} text
+ * @param {string[]} names
+ * @returns {string}
+ */
+export function removeProperties(text, names) {
+  const m = HEAD.exec(text)
+  if (!m) throw new Refusal('The note has no head (properties between --- lines at its top), so nothing can be removed from it.')
+  const start = 3 + m[1].length
+  const end = start + m[2].length
+  const parts = m[2].split(/(\r?\n)/)
+  const drop = new Set()
+  for (const name of names) {
+    const at = []
+    for (let i = 0; i < parts.length; i += 2) {
+      if (new RegExp(`^${escapeRe(name)}[ \\t]*:(?:[ \\t]|$)`).test(parts[i])) at.push(i)
+    }
+    if (at.length > 1) throw new Refusal(`The head gives "${name}" more than once, so it is not clear which to remove.`)
+    if (at.length === 0) continue
+    const i = at[0]
+    const own = /^[^:]*:[ \t]*(.*)$/.exec(parts[i])[1]
+    const next = parts[i + 2]
+    if (/^[|>]/.test(own.trim()) || (next !== undefined && /^[ \t-]/.test(next))) {
+      throw new Refusal(`"${name}" in the head runs over more than one line, so it cannot be removed by deleting one line.`)
+    }
+    drop.add(i)
+  }
+  if (!drop.size) return text
+  // A line goes with the break after it; the head's last line, with the break before it.
+  const kept = []
+  for (let i = 0; i < parts.length; i += 2) {
+    if (drop.has(i)) continue
+    if (kept.length) kept.push(parts[i - 1])
+    kept.push(parts[i])
+  }
+  const out = text.slice(0, start) + kept.join('') + text.slice(end)
+  const was = parseNote(text)
+  const now = parseNote(out)
+  if (now.error || !now.hasHead) throw new Refusal(`The head would not read correctly after the change: ${now.error ?? 'no head'}.`)
+  if (now.body !== was.body) throw new Refusal('The change would have altered the body of the note.')
+  for (const name of names) if (name in now.data) throw new Refusal(`"${name}" would still be in the head after the change.`)
+  return out
+}
+
 /** Whether a property's value, as written on its line, is followed by a comment: a # that begins it or follows a space, outside a quoted value. */
 function hasComment(own) {
   const quoted = /^"(?:[^"\\]|\\.)*"|^'(?:[^']|'')*'/.exec(own.trim())

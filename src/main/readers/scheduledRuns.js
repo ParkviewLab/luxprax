@@ -4,15 +4,19 @@
 // Reports of scheduled runs (requirement 3, category 7; requirement 9 as
 // altered on 29 November 2026; design section 2). Never due (requirement 6).
 //
-// Two kinds of matter, both outstanding until the owner has opened them:
+// Since 7 December 2026 the row's matters are the runs of other scheduled
+// tasks alone; the weekly check's reports are not matters (the owner's ruling
+// of that day: the `opened` property is dropped), and are read only for the
+// bar's date of the newest report and for how long ago it was made.
 //
-// 1. A weekly check's report: one note in the Library's `Luxprax/Weekly
-//    checks` (design section 7), outstanding unless its head says
-//    `opened: true`, the property Luxprax is to write when the owner opens
-//    it (design section 2), from 0.6.0; nothing writes it before then. A
-//    report with no `opened` property, or no head, is outstanding. The
-//    book does not exist until the weekly check, planned for release
-//    0.6.0, makes it, and a missing book gives no matters.
+// 1. The weekly check's reports: the notes in the Library's `Luxprax/Weekly
+//    checks` (design section 7) whose names are report names, `<date>.md`, a
+//    later run of the same day being `<date> (2).md`, `<date> (3).md` and so
+//    on. A missing book gives no report. The reading gives `lastReport`, the
+//    newest report (newestReport), for the window's bar (design section 4), or
+//    null where there is none: its path, the date in its name, and `madeAt`,
+//    when it was made, the head's `date` and `time` (local) as an ISO time, or
+//    the name's date at 00:00 local where `time` is missing or unreadable.
 //
 // 2. A run of any other scheduled task: one session in the Claude desktop
 //    app's own records, `claude-code-sessions/<account>/<organisation>/
@@ -23,16 +27,16 @@
 //    later than the run's last activity (`lastActivityAt`, `lastTurnEdgeAt`).
 //    An archived session (`isArchived: true`) counts as opened, archiving
 //    being the owner's own act on it. Runs of the weekly check's own task,
-//    `luxprax-weekly-check`, are left out, its reports being counted as
-//    notes. The records are the app's private store and may change without
+//    `luxprax-weekly-check`, are left out, its reports being read as notes.
+//    The records are the app's private store and may change without
 //    notice; where no record carries `lastFocusedAt` at all, the store is
 //    taken to have changed, and runs are shown for fourteen days after they
 //    finish (design section 2), with a line in `problems`. A record that is
 //    not valid JSON is skipped and named.
 //
-// The facts: a report's date; a run's task, the day it finished and its
-// closing summary, which design section 8 shows where the app's link
-// fails. Neither records why it waits or what was last said of it.
+// The facts: a run's task, the day it finished and its closing summary, which
+// design section 8 shows where the app's link fails. Neither records why it
+// waits or what was last said of it.
 
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
@@ -61,30 +65,69 @@ export function sessionStores(home) {
  */
 export async function read(settings, deps) {
   const problems = []
-  const reports = await readReports(settings.library, problems)
+  const lastReport = await readLastReport(settings.library, problems)
   const runs = await readRuns(deps, problems)
-  return { matters: [...reports, ...runs], source: 'files', problems }
+  return { matters: runs, source: 'files', problems, lastReport }
 }
 
-async function readReports(library, problems) {
-  const folder = join(library, 'Luxprax', 'Weekly checks')
-  const matters = []
-  for (const name of await listNotes(folder, problems)) {
-    const path = join(folder, name)
-    const { data } = await readNote(path, problems)
-    if (data.opened === true) continue
-    const title = name.slice(0, -'.md'.length)
-    matters.push({
-      category: 'scheduledRuns',
-      id: path,
-      what: `Weekly check, ${title}`,
-      where: { kind: 'file', path },
-      why: null,
-      due: null,
-      facts: { kind: 'weekly check', date: asDate(title.slice(0, 10)), model: text(data.model) },
-    })
+/**
+ * A report's place in the order of reports, from its file name: its date and
+ * its run number on that day, a name without a number being the first; null
+ * for a name that is not a report's, `<date>.md` or `<date> (n).md` with a real calendar date.
+ * @returns {{date: string, run: number}|null}
+ */
+export function reportOrder(name) {
+  const m = /^(\d{4}-\d{2}-\d{2})(?: \((\d+)\))?\.md$/.exec(name)
+  if (!m) return null
+  // A real calendar date: 2026-13-45 and 2026-02-30 are not.
+  const day = new Date(`${m[1]}T00:00:00Z`)
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== m[1]) return null
+  return { date: m[1], run: m[2] ? Number(m[2]) : 1 }
+}
+
+/** The newest of reports given as {name, ...}: by date, then by run number; null where none has a date. */
+export function newestReport(reports) {
+  let best = null
+  for (const r of reports) {
+    const o = reportOrder(r.name)
+    if (!o) continue
+    if (!best || o.date > best.o.date || (o.date === best.o.date && o.run > best.o.run)) best = { r, o }
   }
-  return matters
+  return best ? best.r : null
+}
+
+/**
+ * The reports among those given as {name, ...}, newest first, in the order
+ * newestReport takes the newest by (date, then run number): anything whose
+ * name is not a report's is left out. Reports of one date and run number (a
+ * name with `(1)` and one with no number) keep the order they were given in.
+ */
+export function reportsNewestFirst(reports) {
+  return reports
+    .map((r) => ({ r, o: reportOrder(r.name) }))
+    .filter((x) => x.o)
+    .sort((a, b) => (a.o.date === b.o.date ? b.o.run - a.o.run : a.o.date < b.o.date ? 1 : -1))
+    .map((x) => x.r)
+}
+
+/** The moment a report was made, as an ISO time: the head's `date` and `time` (local), or the name's date at 00:00 local; null for a name that is not a report's. */
+export function madeAt(name, data) {
+  const order = reportOrder(name)
+  if (!order) return null
+  const time = typeof data?.time === 'string' ? /^([01]\d|2[0-3]):([0-5]\d)$/.exec(data.time.trim()) : null
+  const day = (time ? asDate(data.date) : null) ?? order.date
+  const [y, m, d] = day.split('-').map(Number)
+  const at = new Date(y, m - 1, d, time ? Number(time[1]) : 0, time ? Number(time[2]) : 0)
+  return Number.isNaN(at.getTime()) ? null : at.toISOString()
+}
+
+async function readLastReport(library, problems) {
+  const folder = join(library, 'Luxprax', 'Weekly checks')
+  const newest = newestReport((await listNotes(folder, problems)).map((name) => ({ name })))
+  if (!newest) return null
+  const path = join(folder, newest.name)
+  const { data } = await readNote(path, problems)
+  return { path, date: reportOrder(newest.name).date, madeAt: madeAt(newest.name, data) }
 }
 
 async function readRuns(deps, problems) {

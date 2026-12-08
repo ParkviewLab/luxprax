@@ -6,7 +6,7 @@
 //
 // A folder that does not exist gives an empty listing, not an error: design
 // section 2 has a missing place give no matters (the book `Luxprax/Weekly
-// checks`, for one, does not exist until the weekly check, planned for release 0.6.0, makes it).
+// checks`, for one, does not exist until the weekly check's first run makes it).
 
 import { readdir, readFile } from 'node:fs/promises'
 import { parseNote } from './frontmatter.js'

@@ -58,7 +58,7 @@ Settled 28 November 2026 ("All nine"), after each had been put to the owner with
 4. Proposals and ideas, in the Library's Proposals and Ideas collections.
 5. Runbooks' open items, in the Development-Lab repository's runbooks.
 6. Pull requests awaiting the owner, on GitHub.
-7. Reports of scheduled runs: the weekly check's reports, in the Library, and the runs of other scheduled tasks, in the desktop app's list of sessions (as altered on 29 November 2026; see requirement 9).
+7. Reports of scheduled runs: the weekly check's reports, in the Library, and the runs of other scheduled tasks, in the desktop app's list of sessions (as altered on 29 November 2026; see requirement 9). *Altered 7 December 2026, by the owner's ruling: the weekly check's reports are no longer listed as matters; the row keeps the runs of other scheduled tasks (design section 2).*
 8. Issues on the owner's repositories, on GitHub.
 9. Merges not yet released, where a repository's `develop` is ahead of its `main`.
 
@@ -168,12 +168,12 @@ When it starts, when the owner brings it forward, and at a regular interval whil
 
 Settled 28 November 2026, in the owner's words: "A weekly scheduled session, read-only, one category a run, its report appearing among the reports of scheduled runs. but covering every category in each run." The last clause governs: each run covers all nine categories.
 
-- **It is a scheduled task of the desktop app,** run once a week.
+- **It is a scheduled task of the desktop app,** run once a week. *Altered 7 December 2026, by the owner's ruling (decisions, "the check started by the button alone"): it runs on no schedule, a run is started only by the button of requirement 11, and what follows about Friday is superseded; the ground is that Luxprax will be installed on several of the lab's computers, each of which would have run the Friday check from its own record.* *Altered 6 December 2026: Luxprax runs it itself, on Friday at 18:00, and at its next start where that hour passed whilst it was closed; the owner ruled "Yes, Luxprax runs it", on the grounds that the desktop app's scheduled task gives no means of setting the run's effort, allowed tools, denied commands, repository folders or disabled hooks, and keeps its timetable in that app's private registry (design section 7).*
 - **It changes nothing.** It reads the notes and files, looks at the state of things where a matter concerns them (a repository, a service on trixie), and reports. It gives no answers and sets no dates.
-- **Its model is fixed and named in the task,** never Fable, under the owner's dispatch rule. To begin with Sonnet, raised only if its findings prove unreliable.
+- **Its model is fixed and named in the task,** never Fable, under the owner's dispatch rule. To begin with Sonnet, raised only if its findings prove unreliable. *Altered 6 December 2026: the run Luxprax starts on Friday is fixed at Opus at medium effort, by the owner's ruling ("Friday task: use Opus at medium effort"); a run started by the button takes the settings' model at high effort; the task names no model, Luxprax giving it to the run (fixed in its code for the timetable's run, the setting for the button's).* *Altered 7 December 2026: there is no timetable's run; the run the button starts takes the settings' model at high effort.*
 - **Each run covers every category.**
 - **Of each matter it examines it says one of four things:** still as recorded; already done, with the evidence; overtaken, with what overtook it; or cannot tell, with what would settle it.
-- **Its report is written as a dated note in the Library,** one note for each run (altered 29 November 2026; see below). A report is a matter outstanding until the owner has opened it.
+- **Its report is written as a dated note in the Library,** one note for each run (altered 29 November 2026; see below). A report is a matter outstanding until the owner has opened it. *Altered 7 December 2026, by the owner's ruling: a report is not a matter; the `opened` property is dropped and weekly reports are not listed as waiting matters. Luxprax keeps the newest eight reports, and moves the others to the system's trash after a run that finished.*
 - **A run reads the last report first,** and examines what is new or changed since it, what it could not settle, and what has gone longest unexamined.
 - **The report lists only what is not as recorded** (already done, overtaken, cannot tell), each with its evidence, and gives a bare count of what is still as recorded.
 
@@ -186,7 +186,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 **What it leaves to be worked out.**
 
 - Whether an unattended run can write there was tried on 29 November 2026 and it can (see "Found out before design").
-- Where the reports are kept was settled on 29 November 2026 ("Yes, as proposed"): in a book of their own, `Luxprax/Weekly checks`, one note for each run named by its date, all of them kept. Ground: a report is short and a year of them is 52 small notes; the run of them is the record of how the backlog moved; and they are kept apart from `Ideas/Luxprax` because that book is the proposal, which will one day be closed, whereas the reports go on.
+- Where the reports are kept was settled on 29 November 2026 ("Yes, as proposed"): in a book of their own, `Luxprax/Weekly checks`, one note for each run named by its date, all of them kept (*altered 7 December 2026: the newest eight are kept*). Ground: a report is short and a year of them is 52 small notes; the run of them is the record of how the backlog moved; and they are kept apart from `Ideas/Luxprax` because that book is the proposal, which will one day be closed, whereas the reports go on.
 - Whether the runs of other scheduled tasks still count under category 7 of requirement 3 was settled on 29 November 2026 ("Yes, keep both"): the row counts the weekly check's reports, which are notes in the Library, and the runs of every other scheduled task, which are sessions in the desktop app. Ground: the draft rule for dated deferrals brings a deferred step back by a one-time scheduled task, so a run of such a task left unread is a matter of exactly the kind the tool exists to catch. Not yet known: whether the tool can read from outside the app that a run's session has been opened; if it cannot, such runs are shown for a fixed period after they finish. (Settled in section 2 of [the design](design.md), 29 November 2026: it can, from the app's own record of the session.)
 - Whether its findings are good enough to act on. An agent judging "already done" from the state of a repository will sometimes be wrong; that is why it reports and the owner decides, and it is to be measured in the first weeks.
 
@@ -195,7 +195,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 Settled 28 November 2026 ("Yes, once each"), to the first of the options put: a notification once when a matter falls due and once when a report arrives, off until turned on.
 
 - **When a matter falls due:** a tangent, a proposal or a plan whose due date has come.
-- **When a report of a scheduled run arrives,** the weekly check's among them.
+- **When a report of a scheduled run arrives,** the weekly check's among them. *Altered 7 December 2026, by the owner's ruling: the weekly check's reports are no longer listed as matters, so, as built, a notification of this kind arises only for a run of another scheduled task.*
 - **Each is announced once.** A matter that stays due is not announced again; it waits in its row. Where several fall due together, one notification says how many.
 - **Selecting the notification** brings the tool forward at that matter.
 - **Off until the owner turns them on,** each of the two kinds separately, as speech is in garnet-scoping.
@@ -210,7 +210,7 @@ Asked for by the owner on 28 November 2026: "can we add a button to the attentio
 
 The tool has a control that starts the check of requirement 9 at once, without waiting for its day. The run is the same check, read-only, and its report arrives as any other.
 
-**Ground.** After a stretch of work that closed many matters, or before a sitting, the owner will want the record checked now and not next Monday.
+**Ground.** After a stretch of work that closed many matters, or before a sitting, the owner will want the record checked now and not next Monday. *(Altered 6 December 2026: the timetable's day is Friday since 29 November 2026, and since 6 December the timetable is Luxprax's own; see design section 7.)* *(Altered 7 December 2026, by the owner's ruling: there is no timetable; the button is the only way a run is started, and the control glows where the last check is more than seven days old or there is none; see design section 4.)*
 
 **Established since** (see "Found out before design"; the paragraph after this one is kept as first written). No way was found for a separate program to ask the app to run a scheduled task, so the tool starts Claude Code itself for one run with the task's own prompt, under a limit of time. The report goes to the Library as requirement 9 now says, so nothing is lost by the run's absence from the app's list.
 
@@ -325,14 +325,14 @@ Settled 28 November 2026 ("Yes, both systems").
 - **A desktop app the owner keeps running,** small enough to sit at the side of the screen, showing the Spotlighted list with its count and the nine rows with their due and outstanding counts.
 - **For macOS and for Ubuntu,** the owner's two kinds of workstation, built the same way for both.
 - **With a server for agents,** through which a session reads the figures and adds to the Spotlighted list, and nothing more.
-- **And a weekly scheduled task** that belongs to it, which the app's button can also start.
+- **And a weekly scheduled task** that belongs to it, which the app's button can also start. *Altered 6 December 2026: the weekly run is started by the app itself, not by a scheduled task of the desktop app (requirement 9, as altered).* *Altered 7 December 2026: the run is started by the app's button alone, on no schedule.*
 
 **Ground.** A thing that is to hold the owner's attention must be on the screen, which a file or a skill cannot be. Both systems, because a tool on one workstation only leaves the other without its spotlight, and the Spotlighted list already reaches both through the Library. It is the shape the owner has built twice, in garnet-scoping and in PensaGrex: an app for the person with a server for the agents.
 
 **What follows.**
 
 - It becomes a requirement of a workstation, to be added to the workstation runbook's applications when it exists, with its server registered in Claude Code like the others. (Recorded as the Discovered Tangent "Add Luxprax to the applications the workstation set-up installs", of 29 November 2026, which also carries the server's registration; design section 6; pointer added 5 December 2026.)
-- Reports of scheduled runs live in the Claude desktop app on the machine where the task was made. The tool on another workstation sees the tangents, proposals and plans through the Library and GitHub's three categories from anywhere, but sees only the reports of tasks made on that machine. Not to be solved now.
+- Reports of scheduled runs live in the Claude desktop app on the machine where the task was made. The tool on another workstation sees the tangents, proposals and plans through the Library and GitHub's three categories from anywhere, but sees only the reports of tasks made on that machine. Not to be solved now. *Altered 6 December 2026: this holds for the runs of other scheduled tasks; the weekly check's reports are notes in the Library (requirement 9, as altered 29 November 2026), and Luxprax runs the check itself.*
 
 **Left for design:** what it is built with, the size of its window, how it looks.
 

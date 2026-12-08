@@ -19,7 +19,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { CATEGORIES } from '../src/main/readers/matter.js'
 import { createAgentServer, cameToLoopback, AGENT_PORT, INSTRUCTIONS } from '../src/main/agentServer.js'
-import { TOOL_NAMES, sessionTitle } from '../src/main/agentTools.js'
+import { TOOL_NAMES, KEPT_READINGS, sessionTitle } from '../src/main/agentTools.js'
 
 const fixtureNote = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
 const home = '/home/someone'
@@ -270,6 +270,85 @@ describe('list_waiting', () => {
   it('refuses a category it does not know', async () => {
     const res = await client.callTool({ name: 'list_waiting', arguments: { category: 'plans' } })
     expect(res.isError).toBe(true)
+  })
+
+  it('gives a category in pages: its total, the first position, and the position to ask for next', async () => {
+    const { body } = await call('list_waiting', { category: 'tangents' })
+    expect(body.categories[0]).toMatchObject({ count: 4, offset: 0, next_offset: null })
+    const { reading } = body
+    const later = (await call('list_waiting', { category: 'tangents', offset: 2, reading })).body.categories[0]
+    expect(later).toMatchObject({ count: 4, offset: 2, next_offset: null })
+    expect(later.matters.map((m) => m.what)).toEqual(['An undated tangent', 'A later tangent'])
+    const beyond = (await call('list_waiting', { category: 'tangents', offset: 4, reading })).body.categories[0]
+    expect(beyond).toMatchObject({ count: 4, offset: 4, next_offset: null, matters: [] })
+  })
+
+  it('reads afresh for a first page, and gives a later page from that same reading, with its number', async () => {
+    reads = 0
+    const { body } = await call('list_waiting', { category: 'tangents' })
+    expect(reads).toBe(1)
+    expect(body.reading).toEqual(expect.any(Number))
+    const again = await call('list_waiting', { category: 'tangents', offset: 2, reading: body.reading })
+    expect(reads).toBe(1)
+    expect(again.body).toMatchObject({ reading: body.reading, categories: [{ count: 4, offset: 2 }] })
+  })
+
+  it('gives a later page from the reading of its first, even where other calls have read again in between', async () => {
+    const { reading } = (await call('list_waiting', { category: 'tangents' })).body
+    const first = result
+    result = makeReading() // calls for other categories read again, and the window does
+    await call('list_waiting', { category: 'runbooks' })
+    reads = 0
+    const later = await call('list_waiting', { category: 'tangents', offset: 2, reading })
+    expect(later.res.isError).toBeFalsy()
+    expect(later.body).toMatchObject({ reading, categories: [{ count: 4, offset: 2 }] })
+    expect(reads).toBe(0)
+    result = first
+  })
+
+  it('refuses a later page whose reading is no longer held, or where no reading is given, and reads nothing', async () => {
+    const { reading } = (await call('list_waiting', { category: 'tangents' })).body
+    for (let i = 0; i < KEPT_READINGS; i++) {
+      result = makeReading()
+      await call('list_waiting', { category: 'runbooks' })
+    }
+    reads = 0
+    const gone = await call('list_waiting', { category: 'tangents', offset: 2, reading })
+    expect(gone.res.isError).toBe(true)
+    expect(gone.text).toMatch(/^Luxprax no longer holds the reading of the first page: it keeps the last 10 readings/)
+    expect((await call('list_waiting', { category: 'tangents', offset: 2, reading: 999999 })).text).toMatch(/^Luxprax no longer holds the reading/)
+    const wanting = await call('list_waiting', { category: 'tangents', offset: 2 })
+    expect(wanting.res.isError).toBe(true)
+    expect(wanting.text).toMatch(/^A later page \(offset above 0\) is given only with reading/)
+    expect(reads).toBe(0)
+    result = makeReading() // what the next reading gives
+    const fresh = (await call('list_waiting', { category: 'tangents' })).body
+    expect(fresh.reading).not.toBe(reading) // each new reading has a number of its own
+  })
+
+  it('gives every category offset 0 and next_offset null when no category is named', async () => {
+    const { body } = await call('list_waiting')
+    expect(body.categories).toHaveLength(9)
+    for (const c of body.categories) expect(c).toMatchObject({ offset: 0, next_offset: null })
+  })
+
+  it('refuses an offset without a category, or one that is not a whole number of 0 or more, and reads nothing', async () => {
+    const alone = await call('list_waiting', { offset: 0 })
+    expect(alone.res.isError).toBe(true)
+    expect(alone.text).toMatch(/^offset is taken only with category/)
+    expect(reads).toBe(0)
+    expect((await client.callTool({ name: 'list_waiting', arguments: { category: 'tangents', offset: -1 } })).isError).toBe(true)
+    expect((await client.callTool({ name: 'list_waiting', arguments: { category: 'tangents', offset: 1.5 } })).isError).toBe(true)
+  })
+
+  it('tells an agent, in the tool\'s own description, to name a category and ask until next_offset is null', async () => {
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'list_waiting')
+    expect(tool.description).toMatch(/Name one category/)
+    expect(tool.description).toMatch(/go on until next_offset is null/)
+    expect(tool.inputSchema.properties.offset).toMatchObject({ type: 'integer', minimum: 0 })
+    expect(tool.inputSchema.properties.offset.description).toMatch(/next_offset/)
+    expect(tool.description).toMatch(/reading set to the reading of the first answer/)
+    expect(tool.inputSchema.properties.reading).toMatchObject({ type: 'integer', minimum: 1 })
   })
 })
 

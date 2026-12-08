@@ -67,6 +67,18 @@ function matters(today) {
   }
 }
 
+/**
+ * An invented newest report, nine days old, so that the control "Run the
+ * check now" is shown glowing, as it is where the last check is more than
+ * seven days old.
+ * @param {Date} now
+ */
+function lastReportOf(now) {
+  const made = new Date(now.getTime() - 9 * 24 * 60 * 60 * 1000)
+  const date = localDate(made)
+  return { path: `/fixture/Luxprax/Weekly checks/${date}.md`, date, madeAt: made.toISOString() }
+}
+
 /** @param {Date} now */
 export function fixtureReading(now) {
   const today = localDate(now)
@@ -82,7 +94,7 @@ export function fixtureReading(now) {
     if (c.id === 'issues') {
       return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading: null, due: null, outstanding: null, notCurrent: true, error: 'invented failure (fixture)' }
     }
-    const reading = { matters: all[c.id] ?? [], ...github[c.id] }
+    const reading = { matters: all[c.id] ?? [], ...github[c.id], ...(c.id === 'scheduledRuns' ? { lastReport: lastReportOf(now) } : {}) }
     const due = c.canBeDue ? reading.matters.filter((m) => isDue(m, today)).length : null
     return { id: c.id, label: c.label, canBeDue: c.canBeDue, reading, due, outstanding: reading.matters.length, notCurrent: false, error: null }
   })
