@@ -28,7 +28,6 @@ import { rowNotes, openedMatters, stateText, projectFor, words } from '../render
  * What the tools use from the application.
  * @typedef {Object} ToolDeps
  * @property {() => Promise<{rows: Object[], totalDue: number}|null>} read  a reading begun now, never one already running
- * @property {() => ({rows: Object[], totalDue: number}|null)} [latest]  the last reading made, the same object until the next, for a later page of list_waiting
  * @property {() => {library: string}} settings   the settings in force
  * @property {string} home
  * @property {() => string} today                 'YYYY-MM-DD', local
@@ -52,7 +51,10 @@ const NOT_READ = 'Luxprax has not yet finished a reading of the nine places, so 
 
 const READING_WANTED = 'A later page (offset above 0) is given only with reading: the reading that the answer for offset 0 gave. Ask again from offset 0, and give its reading with each later page.'
 
-const READING_CHANGED = 'Luxprax has read the nine places again since the first page, so this page could skip or repeat matters. Ask again from offset 0, and give the reading of that answer with each later page.'
+/** How many of the readings it has given list_waiting holds, for their later pages. */
+export const KEPT_READINGS = 10
+
+const READING_GONE = `Luxprax no longer holds the reading of the first page: it keeps the last ${KEPT_READINGS} readings it has given, and has given more since, or has started again. Ask again from offset 0, and give the reading of that answer with each later page.`
 
 // ---- the answers, as plain functions of a reading ----
 
@@ -260,15 +262,24 @@ export function spotlightIn(path, result, { link, project, why, session }, { tod
 
 // ---- the tools ----
 
-// Each reading list_waiting answers from is given a number, the same for as
-// long as it is the last reading made, and the answer gives it as `reading`.
-// Kept here and not in registerTools, which the server calls afresh for each
-// request.
-const numbers = new WeakMap()
+// Each reading list_waiting answers from is given a number, which the answer
+// gives as `reading`, and the last KEPT_READINGS of them are held, so that a
+// later page is given from the reading of its first page even where other
+// calls have read again in between (the owner's ruling of 7 December 2026,
+// after the watched run, in which a call for another category between two
+// pages of proposals had the second refused). Kept here and not in
+// registerTools, which the server calls afresh for each request.
+const held = []
 let numbered = 0
 function numberOf(result) {
-  if (!numbers.has(result)) numbers.set(result, ++numbered)
-  return numbers.get(result)
+  const found = held.find((h) => h.result === result)
+  if (found) return found.number
+  held.push({ number: ++numbered, result })
+  if (held.length > KEPT_READINGS) held.shift()
+  return numbered
+}
+function heldReading(number) {
+  return held.find((h) => h.number === number)?.result ?? null
 }
 
 function json(value) {
@@ -307,16 +318,15 @@ export function registerTools(server, deps) {
   const now = deps.now ?? Date.now
   const waiting = (result, args, ctx) => json({ reading: numberOf(result), ...waitingOf(result, args, { today: deps.today(), ctx }) })
   const listWaiting = withReading(deps, waiting)
-  // A later page (offset above 0) is given from the last reading made, and
-  // only where that is the reading of its first page, whose number the agent
-  // gives back: where Luxprax has read again since, the positions may have
-  // moved and a matter could be skipped or given twice, so the page is
-  // refused and the agent asks again from offset 0 (the owner's ruling of
-  // 7 December 2026, "Yes, refuse it").
+  // A later page (offset above 0) is given from the reading of its first
+  // page, whose number the agent gives back, so that no matter is skipped or
+  // given twice. Where that reading is no longer held, the page is refused
+  // and the agent asks again from offset 0 (the owner's ruling of 7 December
+  // 2026, "Yes, refuse it").
   async function listWaitingOn(args, extra) {
     if (args.reading === undefined) return refusal(READING_WANTED)
-    const result = deps.latest?.()
-    if (!result?.rows || numberOf(result) !== args.reading) return refusal(READING_CHANGED)
+    const result = heldReading(args.reading)
+    if (!result?.rows) return refusal(READING_GONE)
     return withReading({ ...deps, read: async () => result }, waiting)(args, extra)
   }
 
@@ -341,14 +351,14 @@ export function registerTools(server, deps) {
       description:
         'The outstanding matters of one category, or of all, in the order the window lists them: for tangents, near-term plans and proposals, those due first (most overdue first) and then the rest (oldest first); for the other kinds, all of them, oldest first. ' +
         'Name one category: its answer comes in pages, each small enough to be read whole. Each category in an answer gives count (all its matters after the filters), offset (the position of the first matter in this answer) and next_offset (the position to ask for next, or null where this answer reaches the end). ' +
-        'To have all of a category, call again with the same category and filters, offset set to next_offset and reading set to the reading of the first answer, and go on until next_offset is null; the first page (offset 0) is read afresh, and the later pages are given from that same reading. Where Luxprax has read again since the first page, a later page is refused, and the category is asked for again from offset 0. Without a category the answer gives all nine whole, unpaged, and may be too large to be read whole. ' +
+        'To have all of a category, call again with the same category and filters, offset set to next_offset and reading set to the reading of the first answer, and go on until next_offset is null; the first page (offset 0) is read afresh, and the later pages are given from that same reading, even where other calls have been made in between. Luxprax holds only its last ' + KEPT_READINGS + ' readings; where the first page\'s is no longer held, a later page is refused, and the category is asked for again from offset 0. Without a category the answer gives all nine whole, unpaged, and may be too large to be read whole. ' +
         'Each matter gives what it is; its project; why it waits; its reassessment date (due); for the three kinds that can be due, its state in its own kind\'s terms; the further facts the window shows; ' +
         'where it lives (the absolute path of its file with the line and heading; or, for a proposal or near-term plan, its description note and the book\'s folder; or the address of its pull request, issue, comparison of trunks, or run); and the link that names it, which is what the spotlight tool takes. ' +
         `The categories are ${categoryList}.`,
       inputSchema: {
         category: z.enum(IDS).optional().describe('One category, whose matters are then given in pages; left out, all nine are given whole, which may be too large to be read whole.'),
         offset: z.number().int().min(0).optional().describe('With category only: the position of the first matter to give, 0 for the first page; for the next page, the next_offset of the last answer. Ask until next_offset is null.'),
-        reading: z.number().int().min(1).optional().describe('With an offset above 0: the reading that the answer for offset 0 gave. A later page is refused without it, or where Luxprax has read again since.'),
+        reading: z.number().int().min(1).optional().describe('With an offset above 0: the reading that the answer for offset 0 gave. A later page is refused without it, or where that reading is no longer held.'),
         only_due: z.boolean().optional().describe('Only the matters that are due today or earlier. Only tangents, near-term plans and proposals can be due.'),
         project: z.string().optional().describe('Only the matters of this project or repository, given as its name ("luxprax") or as owner and name ("ParkviewLab/luxprax"); case is ignored.'),
       },
