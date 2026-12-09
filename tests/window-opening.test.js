@@ -22,7 +22,7 @@ const M = {
 }
 const withScrinotia = { scrinotia: true }
 const withFind = { scrinotia: true, find: true }
-const withDashboard = { scrinotia: true, dashboard: 'http://trixie.local:35850' }
+const withDashboard = { scrinotia: true, dashboard: 'http://dashboard.example:35850' }
 const params = (plan) => Object.fromEntries(new URL(plan.target).searchParams)
 
 describe('the program and the place for each kind', () => {
@@ -53,7 +53,7 @@ describe('the program and the place for each kind', () => {
     expect(howToOpen(M.issue, withScrinotia)).toEqual({ how: 'browser', target: M.issue.where.url })
   })
   it('opens a ParkviewLab repository’s unreleased merges at its row in the Dashboard, GitHub’s comparison behind it', () => {
-    expect(howToOpen(M.unreleasedOrg, withDashboard)).toEqual({ how: 'dashboard', target: 'http://trixie.local:35850/#repo=ParkviewLab/x', fallback: M.unreleasedOrg.where.url })
+    expect(howToOpen(M.unreleasedOrg, withDashboard)).toEqual({ how: 'dashboard', target: 'http://dashboard.example:35850/#repo=ParkviewLab/x', fallback: M.unreleasedOrg.where.url })
   })
   it('opens any other account’s unreleased merges at GitHub’s comparison of the trunks', () => {
     expect(howToOpen(M.unreleasedOwn, withDashboard)).toEqual({ how: 'browser', target: M.unreleasedOwn.where.url })
@@ -119,7 +119,7 @@ describe('carrying it out', () => {
   it('opens the Dashboard’s window at the repository’s row', async () => {
     const s = { ...sys([]), openDashboard: async (u) => s.calls.push(['dashboard', u]) }
     expect(await openMatter(howToOpen(M.unreleasedOrg, withDashboard), s)).toEqual({ opened: true, message: null })
-    expect(s.calls).toEqual([['dashboard', 'http://trixie.local:35850/#repo=ParkviewLab/x']])
+    expect(s.calls).toEqual([['dashboard', 'http://dashboard.example:35850/#repo=ParkviewLab/x']])
   })
   it('opens GitHub’s comparison where the Dashboard cannot be reached, and says so', async () => {
     const s = { ...sys([]), openDashboard: async () => { throw new Error('ERR_CONNECTION_REFUSED') } }

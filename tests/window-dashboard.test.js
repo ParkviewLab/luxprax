@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest'
 import { createDashboardOpener, dashboardHome, dashboardUrl, handleDashboard, hashScript, isDashboardRepository, DASHBOARD_NOT_REACHED, DASHBOARD_NO_ADDRESS } from '../src/main/dashboardWindow.js'
 
-const ADDRESS = 'http://trixie.local:35850'
+const ADDRESS = 'http://dashboard.example:35850'
 const at = (repository) => dashboardUrl(ADDRESS, repository)
 
 /** Electron's parts, faked: each window records what is asked of it. */
@@ -88,8 +88,8 @@ function fakeElectron({ fail = null, status = 200, hang = false } = {}) {
 
 describe('the Dashboard’s address', () => {
   it('is the address with the fragment that selects the repository’s row', () => {
-    expect(dashboardUrl(ADDRESS, 'ParkviewLab/luxprax')).toBe('http://trixie.local:35850/#repo=ParkviewLab/luxprax')
-    expect(dashboardUrl(`${ADDRESS}/`, 'ParkviewLab/luxprax')).toBe('http://trixie.local:35850/#repo=ParkviewLab/luxprax')
+    expect(dashboardUrl(ADDRESS, 'ParkviewLab/luxprax')).toBe('http://dashboard.example:35850/#repo=ParkviewLab/luxprax')
+    expect(dashboardUrl(`${ADDRESS}/`, 'ParkviewLab/luxprax')).toBe('http://dashboard.example:35850/#repo=ParkviewLab/luxprax')
   })
   it('is none for an address that is not http or https', () => {
     expect(dashboardUrl('file:///etc/passwd', 'ParkviewLab/x')).toBeNull()
@@ -99,8 +99,8 @@ describe('the Dashboard’s address', () => {
     expect(dashboardHome(undefined)).toBeNull()
   })
   it('is the bare address, with no fragment, for the bar’s control', () => {
-    expect(dashboardHome(ADDRESS)).toBe('http://trixie.local:35850/')
-    expect(dashboardHome(`${ADDRESS}/#repo=ParkviewLab/x`)).toBe('http://trixie.local:35850/')
+    expect(dashboardHome(ADDRESS)).toBe('http://dashboard.example:35850/')
+    expect(dashboardHome(`${ADDRESS}/#repo=ParkviewLab/x`)).toBe('http://dashboard.example:35850/')
   })
   it('is taken for ParkviewLab’s repositories alone', () => {
     expect(isDashboardRepository('ParkviewLab/luxprax')).toBe(true)
@@ -134,7 +134,7 @@ describe('the Dashboard’s window', () => {
     const [w] = f.windows
     expect(w.options).toMatchObject({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
     expect(w.options.webPreferences.preload).toBeUndefined()
-    expect(w.calls).toEqual([['load', 'http://trixie.local:35850/#repo=ParkviewLab/luxprax'], ['show'], ['focus']])
+    expect(w.calls).toEqual([['load', 'http://dashboard.example:35850/#repo=ParkviewLab/luxprax'], ['show'], ['focus']])
     expect(d.isWindow(w)).toBe(true)
   })
   it('changes only the fragment on a later opening, without loading again', async () => {
@@ -171,10 +171,10 @@ describe('the Dashboard’s window', () => {
     const f = fakeElectron()
     const d = createDashboardOpener(f.electron)
     await d.open(at('ParkviewLab/luxprax'))
-    await d.open(dashboardUrl('http://pacific.local:35850', 'ParkviewLab/luxprax'))
+    await d.open(dashboardUrl('http://other.example:35850', 'ParkviewLab/luxprax'))
     expect(f.windows).toHaveLength(2)
     expect(f.windows[0].destroyed).toBe(true)
-    expect(f.windows[1].calls[0]).toEqual(['load', 'http://pacific.local:35850/#repo=ParkviewLab/luxprax'])
+    expect(f.windows[1].calls[0]).toEqual(['load', 'http://other.example:35850/#repo=ParkviewLab/luxprax'])
   })
   it('fails, and lets the window go, where the Dashboard cannot be reached', async () => {
     const f = fakeElectron({ fail: 'ERR_CONNECTION_REFUSED (-102)' })
@@ -214,7 +214,7 @@ describe('the Dashboard’s window', () => {
     w.contentsEvents['will-navigate']({ preventDefault: () => (prevented = true) }, 'https://github.com/ParkviewLab')
     expect(prevented).toBe(true)
     prevented = false
-    w.contentsEvents['will-navigate']({ preventDefault: () => (prevented = true) }, 'http://trixie.local:35850/other')
+    w.contentsEvents['will-navigate']({ preventDefault: () => (prevented = true) }, 'http://dashboard.example:35850/other')
     expect(prevented).toBe(false)
     expect(f.external).toEqual(['https://github.com/ParkviewLab/luxprax', 'https://github.com/ParkviewLab'])
   })
@@ -240,7 +240,7 @@ describe('the Dashboard’s window', () => {
     w.contentsEvents['will-redirect']({ preventDefault: () => (prevented = true), url: 'https://elsewhere.example/login' })
     expect(prevented).toBe(true)
     prevented = false
-    w.contentsEvents['will-redirect']({ preventDefault: () => (prevented = true), url: 'http://trixie.local:35850/other' })
+    w.contentsEvents['will-redirect']({ preventDefault: () => (prevented = true), url: 'http://dashboard.example:35850/other' })
     expect(prevented).toBe(false)
     expect(f.external).toEqual([])
   })
@@ -255,7 +255,7 @@ describe('the Dashboard’s window shown from the bar', () => {
     expect(f.windows).toHaveLength(1)
     const [w] = f.windows
     expect(w.options).toMatchObject({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
-    expect(w.calls).toEqual([['load', 'http://trixie.local:35850/'], ['show'], ['focus']])
+    expect(w.calls).toEqual([['load', 'http://dashboard.example:35850/'], ['show'], ['focus']])
   })
   it('brings a loaded page forward as it is: no load, no script, the row an opening marked left marked', async () => {
     const f = fakeElectron()
@@ -266,18 +266,18 @@ describe('the Dashboard’s window shown from the bar', () => {
     await d.show(home)
     expect(f.windows).toHaveLength(1)
     expect(w.calls.slice(3)).toEqual([['hide'], ['show'], ['focus']])
-    expect(w.url).toBe('http://trixie.local:35850/#repo=ParkviewLab/luxprax')
+    expect(w.url).toBe('http://dashboard.example:35850/#repo=ParkviewLab/luxprax')
   })
   it('brings forward a page gone elsewhere within the Dashboard as it is, which an opening loads again', async () => {
     const f = fakeElectron()
     const d = createDashboardOpener(f.electron)
     await d.open(at('ParkviewLab/luxprax'))
     const [w] = f.windows
-    w.url = 'http://trixie.local:35850/other'
+    w.url = 'http://dashboard.example:35850/other'
     await d.show(home)
     expect(w.calls.slice(3)).toEqual([['show'], ['focus']])
     await d.open(at('ParkviewLab/luxprax'))
-    expect(f.windows.at(-1).calls[0]).toEqual(['load', 'http://trixie.local:35850/#repo=ParkviewLab/luxprax'])
+    expect(f.windows.at(-1).calls[0]).toEqual(['load', 'http://dashboard.example:35850/#repo=ParkviewLab/luxprax'])
   })
   it('is the same window a later opening uses, which changes only the fragment', async () => {
     const f = fakeElectron()
@@ -299,10 +299,10 @@ describe('the Dashboard’s window shown from the bar', () => {
     const f = fakeElectron()
     const d = createDashboardOpener(f.electron)
     await d.open(at('ParkviewLab/luxprax'))
-    await d.show(dashboardHome('http://pacific.local:35850'))
+    await d.show(dashboardHome('http://other.example:35850'))
     expect(f.windows).toHaveLength(2)
     expect(f.windows[0].destroyed).toBe(true)
-    expect(f.windows[1].calls[0]).toEqual(['load', 'http://pacific.local:35850/'])
+    expect(f.windows[1].calls[0]).toEqual(['load', 'http://other.example:35850/'])
   })
   it('fails, and lets the window go, where the Dashboard cannot be reached, answers with an error or takes too long', async () => {
     for (const [options, loadMs, says] of [[{ fail: 'ERR_CONNECTION_REFUSED (-102)' }, undefined, 'ERR_CONNECTION_REFUSED'], [{ status: 502 }, undefined, '502'], [{ hang: true }, 10, 'no answer']]) {
@@ -333,7 +333,7 @@ describe('the window’s way to the Dashboard’s window', () => {
   it('shows the window at the settings’ address, taking nothing from the window', async () => {
     const h = register()
     expect(await h.call('http://elsewhere.example/')).toEqual({ opened: true, message: null })
-    expect(h.shown).toEqual(['http://trixie.local:35850/'])
+    expect(h.shown).toEqual(['http://dashboard.example:35850/'])
   })
   it('says that the Dashboard could not be reached, and opens nothing else', async () => {
     const h = register({ show: async () => { throw new Error('the Dashboard answered 502') } })

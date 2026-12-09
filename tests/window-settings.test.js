@@ -45,10 +45,10 @@ describe('the settings view', () => {
 
 describe('the bar’s control "Dashboard"', () => {
   it('is enabled where the settings hold the Dashboard’s address', () => {
-    expect(dashboardControl(defaultSettings({ env: {}, home: '/h' }))).toEqual({ disabled: false, title: 'Show Dashboard' })
-    expect(dashboardControl({ dashboardAddress: 'https://dashboard.example' }).disabled).toBe(false)
+    expect(dashboardControl({ dashboardAddress: 'https://dashboard.example' })).toEqual({ disabled: false, title: 'Show Dashboard' })
   })
   it('is disabled, saying why, where they hold none', () => {
+    expect(dashboardControl(defaultSettings({ env: {}, home: '/h' }))).toEqual({ disabled: true, title: 'No address is set for the Dashboard in the settings' })
     for (const dashboardAddress of [undefined, null, '', '  ', 'file:///etc/passwd']) {
       expect(dashboardControl({ dashboardAddress })).toEqual({ disabled: true, title: 'No address is set for the Dashboard in the settings' })
     }

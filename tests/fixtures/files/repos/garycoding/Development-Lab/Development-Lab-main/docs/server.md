@@ -1,4 +1,4 @@
-# trixie
+# The server
 
 What the machine is.
 
@@ -9,7 +9,7 @@ What the machine is.
 ## Open items
 
 - The joplin_server stack runs `postgres:16`; pinning it is the proposal "Joplin's database". A second sentence of detail.
-- 2026-12-03: a trial on `rex` ran `update` twice.
+- 2026-12-03: a trial on `a workstation` ran `update` twice.
   It showed six faults,
   each corrected.
   - A nested point belongs to the item above.
