@@ -21,6 +21,10 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
 describe('the settings, changed from the window', () => {
+  it('has no address for the Dashboard after a fresh install, naming no machine', () => {
+    expect(createSettingsStore(file, defaults()).get().dashboardAddress).toBe('')
+  })
+
   it('has both kinds of notification off after a fresh install', () => {
     const s = createSettingsStore(file, defaults()).get()
     expect(s.notifyFallingDue).toBe(false)
@@ -99,7 +103,7 @@ describe('the settings, changed from the window', () => {
     expect(() => store.set('notifyFallingDue', 'yes')).toThrow('This setting takes on or off.')
     expect(() => store.set('library', '  ')).toThrow('This setting takes a folder.')
     expect(() => store.set('githubAccounts', [])).toThrow(/one account or more/)
-    expect(() => store.set('dashboardAddress', 'trixie.local')).toThrow(/http/)
+    expect(() => store.set('dashboardAddress', 'dashboard.example')).toThrow(/http/)
     expect(() => store.set('weeklyCheckModel', 'gpt')).toThrow(/sonnet, opus, haiku/)
     expect(() => store.set('weeklyCheckLimitMinutes', 0)).toThrow(/whole minutes/)
     expect(() => store.set('weeklyCheckLimitMinutes', 2.5)).toThrow(/whole minutes/)

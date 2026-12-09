@@ -20,10 +20,10 @@ describe('the runbooks reader', () => {
     const { matters, problems } = await read(settings, {})
     expect(problems).toEqual([])
     expect(matters.map((m) => [m.facts.runbook, m.what])).toEqual([
-      ['docs/trixie.md', 'The joplin_server stack runs postgres:16; pinning it is the proposal "Joplin\'s database".'],
-      ['docs/trixie.md', 'a trial on rex ran update twice.'],
-      ['docs/trixie.md', 'Postgres (5432) is published to the LAN.'],
-      ['docs/trixie.md', 'An item under a deeper heading inside the section.'],
+      ['docs/server.md', 'The joplin_server stack runs postgres:16; pinning it is the proposal "Joplin\'s database".'],
+      ['docs/server.md', 'a trial on a workstation ran update twice.'],
+      ['docs/server.md', 'Postgres (5432) is published to the LAN.'],
+      ['docs/server.md', 'An item under a deeper heading inside the section.'],
       ['docs/workstations.md', 'A numbered item.'],
       ['docs/workstations.md', 'Another numbered item.'],
     ])
@@ -40,9 +40,9 @@ describe('the runbooks reader', () => {
     expect(matters[0].facts.detail).toBe('A second sentence of detail.')
     expect(matters.slice(0, 2).map((m) => m.where.find)).toEqual([
       'The joplin_server stack runs postgres:16; pinning it is the proposal "Joplin\'s database".',
-      '2026-12-03: a trial on rex ran update twice.',
+      '2026-12-03: a trial on a workstation ran update twice.',
     ])
-    expect(matters[0].id).toMatch(/trixie\.md:11$/)
+    expect(matters[0].id).toMatch(/server\.md:11$/)
   })
   it('fails when the repository of runbooks is not found', async () => {
     await expect(read({ ...settings, runbooksRepository: 'Elsewhere' }, {})).rejects.toThrow(/Elsewhere/)

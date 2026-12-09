@@ -18,7 +18,7 @@ describe('pull requests', () => {
     expect(r.notCurrent).toBe(false)
     expect(searchedFor(d, 'ParkviewLab')).toBe(false)
     expect(searchedFor(d, 'garycoding')).toBe(true)
-    expect(d.fetchCalls[0].url).toBe('http://trixie.local:35850/api/v1/pull-requests')
+    expect(d.fetchCalls[0].url).toBe('http://dashboard.example:35850/api/v1/pull-requests')
     expect(d.fetchCalls[0].options.signal).toBeInstanceOf(AbortSignal)
     const ids = r.matters.map((m) => m.id)
     expect(ids).toEqual(['ParkviewLab/deco-assaying#29', 'ParkviewLab/garnet-scoping#120', 'ParkviewLab/luxprax#1', 'ParkviewLab/luxprax#2'])

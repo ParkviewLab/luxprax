@@ -17,7 +17,9 @@ export function defaultSettings({ env, home }) {
     notifyFallingDue: false,
     notifyReportArriving: false,
     startAtLogin: false,
-    dashboardAddress: 'http://trixie.local:35850',
+    // None: a public repository names no machine of the lab, so each machine is
+    // given its Dashboard's address in the settings (decisions.md, 9 December 2026).
+    dashboardAddress: '',
     stayAbove: false,
     weeklyCheckModel: 'sonnet',
     weeklyCheckLimitMinutes: 20,
