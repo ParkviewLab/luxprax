@@ -4,6 +4,21 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.6.1] - 2026-12-08
+
+### Highlights
+
+The Linux package now installs the application icon at the sizes the hicolor theme actually lists (16 through 512 px), so GNOME's Dock and app switcher should show the app's own icon instead of the generic one. The remaining changes are documentation: a record of the first measure of the weekly check's accuracy, in which both "Not as recorded" findings from the 7 December 2026 run were confirmed correct, and a sketch of a possible post-run review flow for stepping through a report's findings one at a time.
+
+### Bug fixes
+
+- Install the icon in the sizes the Linux icon theme lists (#57)
+
+### Docs
+
+- Record the first measure of the weekly check's findings, two right of two (#55)
+- Add the idea of a review of the check's findings when a run ends (#56)
+
 ## [v0.6.0] - 2026-12-07
 
 ### Highlights
