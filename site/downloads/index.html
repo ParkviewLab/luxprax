@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
+SPDX-License-Identifier: CC-BY-4.0
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luxprax — download</title>
+<meta name="description" content="Luxprax: see what's due and what matters now. Download for macOS and Linux.">
+<link rel="icon" href="../assets/icon.svg">
+<style>
+/* Palette: the application's own (src/renderer/src/theme.css), light and dark,
+   with the icon's sky blue. The amber is the due block's; the version badge
+   takes it. System fonts only: the page loads nothing from the network. */
+:root{
+  --ground:#bdd5d6; --panel:#f4fbfb; --raised:#dcebec; --line:#9fb9bb;
+  --ink:#10181b; --muted:#4a5d62; --slate:#2b3a41; --slate-ink:#f4fbfb;
+  --sky:#4cb9f2; --link:#1d5f80; --amber:#f1b935; --amber-ink:#10181b;
+  --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ground:#10181b; --panel:#182226; --raised:#2b3a41; --line:#2b3a41;
+    --ink:#bdd5d6; --muted:#94adb0; --slate:#2b3a41; --slate-ink:#f4fbfb;
+    --link:#7fcdf5;
+  }
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{font-family:var(--font-ui); color:var(--ink); background:var(--ground); line-height:1.55; min-height:100vh;}
+a{color:var(--link);}
+code{font-family:var(--font-mono); font-size:.9em; background:var(--raised); padding:1px 6px; border-radius:4px; overflow-wrap:anywhere;}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px;}
+
+.topbar{border-bottom:1px solid var(--line);}
+.topbar .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; padding-bottom:12px;}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.02em; color:var(--ink); text-decoration:none;}
+.brand img{width:26px; height:26px;}
+.toplinks{display:flex; gap:18px; font-size:14px;}
+.toplinks a{color:var(--muted); text-decoration:none;}
+.toplinks a:hover{color:var(--ink);}
+
+.hero{display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center; padding:56px 0 40px;}
+.hero-mark{justify-self:center;}
+.hero-mark img{width:min(260px,60vw); height:auto; display:block; filter:drop-shadow(0 16px 36px rgba(16,24,27,.28));}
+/* The name in a slate block, as the application's bar shows it. */
+.wordmark{display:inline-block; font-size:clamp(40px,6.4vw,64px); line-height:1.05; letter-spacing:.01em; margin:0 0 16px; font-weight:750;
+  background:var(--slate); color:var(--slate-ink); padding:6px 18px 10px; border-radius:10px;}
+.tagline{font-size:clamp(19px,2.5vw,23px); margin:0 0 14px; font-weight:650;}
+.lede{font-size:16px; max-width:52ch; margin:0 0 26px;}
+.lede .muted{color:var(--muted);}
+
+.dl-head{display:flex; align-items:baseline; gap:12px; margin:0 0 14px;}
+.dl-head h2{font-size:22px; margin:0; font-weight:650;}
+.verbadge{font-size:15px; font-weight:700; letter-spacing:.06em; color:var(--amber-ink); background:var(--amber); padding:2px 10px; border-radius:5px;}
+.verbadge:empty{display:none;}
+.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+.tile{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink);
+  background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:12px;
+  padding:12px 15px; transition:transform .09s ease, background .09s ease;}
+.tile:hover{transform:translateY(-2px); background:var(--raised);}
+.tile .t-os{font-size:17px; font-weight:650; line-height:1.15;}
+.tile .t-kind{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:2px;}
+.tile.mac{--accent:var(--sky);} .tile.deb{--accent:var(--amber);} .tile.appimage{--accent:var(--slate);}
+.dl-note{font-size:13px; color:var(--muted); margin:12px 0 0;}
+.dl-note a{color:var(--muted);}
+
+.trio{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; padding:8px 0 44px;}
+.pt h3{font-size:18px; margin:0 0 6px; font-weight:650;}
+.pt p{font-size:14px; color:var(--muted); margin:0;}
+
+.install{padding:0 0 48px;}
+.install h2{font-size:22px; margin:0 0 14px; font-weight:650;}
+.steps{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+.step{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+.step h3{font-size:16px; margin:0 0 6px;}
+.step p{font-size:14px; color:var(--muted); margin:0 0 6px;}
+
+footer{border-top:1px solid var(--line);}
+footer .wrap{display:flex; flex-wrap:wrap; gap:8px 22px; justify-content:space-between; padding-top:18px; padding-bottom:26px; font-size:13px; color:var(--muted);}
+footer a{color:var(--muted);}
+
+@media (max-width:900px){ .steps{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr; gap:24px; padding-top:36px;}
+  .hero-mark{order:-1;}
+  .tiles,.trio,.steps{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="">Luxprax</a>
+    <nav class="toplinks">
+      <a href="../">Documentation</a>
+      <a href="https://github.com/ParkviewLab/luxprax">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1 class="wordmark">Luxprax</h1>
+      <p class="tagline">See what's due and what matters now.</p>
+      <p class="lede">Luxprax is a small desktop application that shows, for each kind of waiting matter in your work, how many are due and how many are outstanding. It reads them where they live: a Library of notes, the repositories on your machine, and GitHub. <span class="muted">It finds matters and opens them; it answers none of them for you.</span></p>
+
+      <div class="dl-head">
+        <h2>Download</h2>
+        <!-- The version is stamped into the page at deploy time, so it is right
+             with no script at all; the script below only uses it. -->
+        <span class="verbadge ver">__LATEST_TAG__</span>
+      </div>
+      <div class="tiles">
+        <a class="tile mac" id="dl-mac" href="https://github.com/ParkviewLab/luxprax/releases/latest">
+          <div><div class="t-os">macOS</div><div class="t-kind">Apple silicon · .dmg</div></div>
+        </a>
+        <a class="tile deb" id="dl-deb" href="https://github.com/ParkviewLab/luxprax/releases/latest">
+          <div><div class="t-os">Ubuntu</div><div class="t-kind">Package · .deb</div></div>
+        </a>
+        <a class="tile appimage" id="dl-appimage" href="https://github.com/ParkviewLab/luxprax/releases/latest">
+          <div><div class="t-os">Linux</div><div class="t-kind">AppImage</div></div>
+        </a>
+      </div>
+      <p class="dl-note">Free and open source under AGPL-3.0-or-later; a commercial licence is available. Needs the GitHub CLI, <code>gh</code>, signed in. See <a href="https://github.com/ParkviewLab/luxprax/releases">all releases</a>.</p>
+    </div>
+    <div class="hero-mark"><img src="../assets/icon.svg" alt="The Luxprax icon"></div>
+  </section>
+
+  <section class="trio">
+    <div class="pt"><h3>What is due, at a glance.</h3><p>One row for each kind of waiting matter (tangents, ideas, plans, pull requests, issues, merges not yet released and more), each with its count due and its count outstanding, and the total due in the menu bar.</p></div>
+    <div class="pt"><h3>Opened where it lives.</h3><p>Open a row to list its matters with their facts; open a matter and it appears in its own place, the note in your notes application or the pull request on GitHub.</p></div>
+    <div class="pt"><h3>A weekly check, on request.</h3><p>One control runs Claude Code over the Library to review what is waiting and write a report. It glows amber when the last check is more than seven days old.</p></div>
+  </section>
+
+  <section class="install">
+    <h2>Installing</h2>
+    <div class="steps">
+      <div class="step"><h3>macOS</h3><p>Open the <code>.dmg</code> and drag Luxprax to Applications. It is signed and notarised.</p></div>
+      <div class="step"><h3>Ubuntu</h3><p>Install the package with <code>sudo apt install ./luxprax-*.deb</code>.</p></div>
+      <div class="step"><h3>Linux AppImage</h3><p>Make it executable and run it.</p></div>
+      <div class="step"><h3>Then, once</h3><p>Check the folders, the Library and the GitHub accounts in Settings. For agents, register its server: <code>claude mcp add --scope user --transport http luxprax http://127.0.0.1:35870/mcp</code></p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Gary Frattarola</span>
+    <span><a href="https://github.com/ParkviewLab/luxprax">Source on GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+// Points each tile straight at its installer in the release this page was
+// published with. The build stamps that release's tag into the page, and the
+// installers' names follow from it (electron-builder.yml's artifactName), so
+// no request is made. Without JavaScript the tiles keep their /releases/latest
+// links.
+(function(){
+  var ver=document.querySelector('.ver');
+  var tag=ver ? ver.textContent.trim() : '';
+  if(!/^v\d+\.\d+\.\d+$/.test(tag)){
+    // A page served without the deploy step (a local preview): no version shown.
+    if(ver && tag.indexOf('__LATEST')===0) ver.textContent='';
+    return;
+  }
+  var v=tag.slice(1), base='https://github.com/ParkviewLab/luxprax/releases/download/'+tag+'/luxprax-'+v;
+  var files={ 'dl-mac':'-arm64.dmg', 'dl-deb':'-amd64.deb', 'dl-appimage':'-x86_64.AppImage' };
+  Object.keys(files).forEach(function(id){ var el=document.getElementById(id); if(el) el.href=base+files[id]; });
+})();
+</script>
+</body>
+</html>
