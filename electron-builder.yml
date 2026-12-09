@@ -12,6 +12,7 @@ directories:
 files:
   - '!src/**'
   - '!docs/**'
+  - '!site/**'
   - '!scripts/**'
   - '!brand/**'
   - '!tests/**'

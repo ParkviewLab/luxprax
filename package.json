@@ -1,9 +1,10 @@
 {
   "name": "luxprax",
-  "version": "0.6.1",
+  "version": "0.6.2-dev0",
   "description": "See what's due and what matters now.",
   "desktopName": "luxprax.desktop",
   "author": "Gary Frattarola <garyf@parkviewlab.ai>",
+  "homepage": "https://github.com/ParkviewLab/luxprax",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "main": "out/main/index.js",

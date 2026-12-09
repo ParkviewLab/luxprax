@@ -6,7 +6,7 @@ SPDX-PackageName = "Luxprax"
 SPDX-PackageSupplier = "Gary Frattarola <garyf@parkviewlab.ai>"
 
 [[annotations]]
-path = ["docs/**", "README.md", "LICENSING.md", "SECURITY.md", "CHANGELOG.md", "REUSE.toml", ".gitignore", "AGENTS.md", "CLAUDE.md"]
+path = ["docs/**", "site/**", "README.md", "LICENSING.md", "SECURITY.md", "CHANGELOG.md", "REUSE.toml", ".gitignore", "AGENTS.md", "CLAUDE.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
 SPDX-License-Identifier = "CC-BY-4.0"
@@ -26,7 +26,7 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 # The app icon is a mark: all rights reserved, not relicensed by the
 # repository.
 [[annotations]]
-path = ["build/icon.png", "build/icon.svg", "build/icon.icns", "build/icons/**", "brand/**"]
+path = ["build/icon.png", "build/icon.svg", "build/icon.icns", "build/icons/**", "brand/**", "site/assets/icon.svg"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
 SPDX-License-Identifier = "LicenseRef-AllRightsReserved"

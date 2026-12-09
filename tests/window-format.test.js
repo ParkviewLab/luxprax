@@ -162,7 +162,7 @@ describe('a matter’s facts', () => {
     expect(factLine(m, '2026-11-29')).toBe('discovered 30 Sep  ·  reassess on 22 Nov, 7 days ago')
   })
   it('turns a fact’s name into words and leaves out empty facts', () => {
-    expect(factLine(matter({ facts: { gatheredAt: 'trixie', status: null } }), '2026-11-29')).toBe('gathered at trixie')
+    expect(factLine(matter({ facts: { gatheredAt: 'server', status: null } }), '2026-11-29')).toBe('gathered at server')
   })
   it('leaves out a fact named, as where the state is given on a line of its own', () => {
     const m = matter({ due: '2026-11-22', facts: { status: 'open', discovered: '2026-09-30' } })

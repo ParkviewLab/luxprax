@@ -101,4 +101,4 @@ Every proposed feature or design decision is tested against these questions. Eac
 - **It is not the view of a session.** What a running session is waiting on is garnet-scoping's to show.
 
 ---
-<sub>© 2026 Gary Frattarola · Licensed under [CC-BY-4.0](../LICENSES/CC-BY-4.0.txt)</sub>
+<sub>© 2026 Gary Frattarola · Licensed under CC-BY-4.0</sub>

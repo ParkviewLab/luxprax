@@ -3,7 +3,7 @@
 //
 // Recorded answers of the Dashboard and of gh, served to the GitHub readers in
 // place of the network. Recorded on 4 December 2026 from the Dashboard on
-// trixie and from gh on the owner's Mac, by running the readers once. The
+// the lab's server and from gh on the owner's Mac, by running the readers once. The
 // owner's private repositories were then taken out of gh's answers, since
 // this repository is public; what remains is as gh answered it.
 
@@ -18,7 +18,9 @@ export const recorded = {
   gh: load('gh-answers.json'),
 }
 
-export const settings = defaultSettings({ env: {}, home: '/nowhere' })
+// Luxprax ships with no Dashboard address; the readers' tests give it one.
+export const DASHBOARD = 'http://dashboard.example:35850'
+export const settings = { ...defaultSettings({ env: {}, home: '/nowhere' }), dashboardAddress: DASHBOARD }
 
 /** A gh that answers from the recording; it fails for any call whose arguments mention one of failFor. */
 export function fakeGh({ failFor = [] } = {}) {
