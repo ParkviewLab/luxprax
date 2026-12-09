@@ -4,6 +4,25 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.7.0] - 2026-12-09
+
+### Highlights
+
+This release publishes a documentation site, with an introduction page and a downloads page listing the macOS, Ubuntu and AppImage installers for the release along with install steps. Luxprax now ships with no address for the Engineering Dashboard: a fresh install has the Dashboard control disabled with a tooltip explaining that no address is set, and reads ParkviewLab's pull requests and unreleased merges through `gh` until an address is entered in the settings; existing settings files that already hold an address are unaffected. The northstar page's footer now names its CC-BY-4.0 licence as plain text rather than a link that returned 404 on the published site, and the package metadata now records the project homepage.
+
+### Features
+
+- A documentation site with an introduction and a download page (#60)
+- Ship with no address for the Engineering Dashboard (#62)
+
+### Docs
+
+- Name the licence in the footer without linking its file (#61)
+
+### Maintenance
+
+- Name the project's homepage in package.json (#59)
+
 ## [v0.6.1] - 2026-12-08
 
 ### Highlights
