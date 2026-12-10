@@ -2,7 +2,7 @@
 
 <img src="build/icon.png" alt="The Luxprax icon" width="128" align="right">
 
-See what's due and what matters now. Luxprax is a small desktop application for macOS and Ubuntu that shows, for each kind of waiting matter in the owner's work, how many are due and how many are outstanding.
+See what's due and what matters now. Luxprax is a small desktop application for macOS and Ubuntu, made for ParkviewLab developers. It knows how ParkviewLab development records information in known places: Discovered Tangents, in-flight ideas, near-term plans, proposals and ideas, runbooks' open items, pull requests, reports of scheduled runs, issues, and merges not yet released. Luxprax reads those places and shows, for each kind, how many matters are due and how many are outstanding, and opens each matter where it lives.
 
 Documentation: https://parkviewlab.github.io/luxprax/
 
