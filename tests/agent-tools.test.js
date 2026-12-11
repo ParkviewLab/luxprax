@@ -170,6 +170,28 @@ describe('searchOf', () => {
     expect(pages.flatMap((p) => p.matches)).toEqual(whole.matches)
   })
 
+  it('gives each category never read, in the window\'s order, as list_waiting gives it, so that it is not taken for one with no match', () => {
+    const reading = searchable()
+    const issues = reading.rows.findIndex((r) => r.id === 'issues')
+    reading.rows[issues] = { ...reading.rows[issues], reading: null, due: null, outstanding: null, notCurrent: true, error: 'gh could not be run' }
+    const tangents = reading.rows.findIndex((r) => r.id === 'tangents')
+    reading.rows[tangents] = { ...reading.rows[tangents], reading: null, due: null, outstanding: null, notCurrent: true, error: 'the Library was not found' }
+    const answer = searchOf(reading, { query: 'quixotic' }, { today, ctx })
+    expect(answer.total).toBe(41)
+    const order = CATEGORIES.map((c) => c.id).filter((id) => ['tangents', 'runbooks', 'issues'].includes(id))
+    expect(answer.groups.map((g) => g.id)).toEqual(order)
+    const listed = (id) => waitingOf(reading, { category: id }, { today, ctx }).categories[0]
+    for (const id of ['tangents', 'issues']) {
+      const group = answer.groups.find((g) => g.id === id)
+      const { not_current, problems, count, offset, next_offset, matters } = listed(id)
+      expect(group).toEqual({ id, label: listed(id).label, not_current, problems, count, offset, next_offset, matches: matters })
+      expect(group).toMatchObject({ not_current: true, count: 0, matches: [] })
+      expect(group.problems[0]).toMatch(/^Not read: /)
+    }
+    const named = searchOf(reading, { query: 'quixotic', category: 'issues' }, { today, ctx })
+    expect(named.groups).toEqual([answer.groups.find((g) => g.id === 'issues')])
+  })
+
   it('gives a named category with no match as a group with a count of 0', () => {
     const answer = searchOf(searchable(), { query: 'quixotic', category: 'issues' }, { today, ctx })
     expect(answer.total).toBe(41)

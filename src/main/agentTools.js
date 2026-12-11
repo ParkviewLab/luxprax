@@ -213,15 +213,22 @@ export function waitingOf(result, args, { today, ctx, budget = PAGE_BUDGET }) {
  * the reason it matched and the day it was raised; never its body. With a
  * category, that group alone, in one page from `offset` (pageOf, PAGE_BUDGET),
  * and given with a count of 0 where nothing in it matches; without one, every
- * group with a match, whole. `total` is the matches in all categories.
+ * group with a match, whole, and every category never read, with a count of 0
+ * and its problems, as list_waiting gives it, so that a category not read is
+ * not taken for one in which nothing matched. `total` is the matches in all
+ * categories.
  * @param {{query: string, category?: string, offset?: number}} args
  */
 export function searchOf(result, args, { today, ctx, budget = PAGE_BUDGET }) {
   const found = search(result.rows, args.query)
-  let groups = found.groups
+  const empty = (c) => ({ id: c.id, label: c.label, matches: [] })
+  let groups
   if (args.category) {
     const c = CATEGORIES.find((x) => x.id === args.category)
-    groups = [groups.find((g) => g.id === c.id) ?? { id: c.id, label: c.label, matches: [] }]
+    groups = [found.groups.find((g) => g.id === c.id) ?? empty(c)]
+  } else {
+    const unread = (c) => result.rows.some((r) => r.id === c.id && r.reading == null)
+    groups = CATEGORIES.map((c) => found.groups.find((g) => g.id === c.id) ?? (unread(c) ? empty(c) : null)).filter(Boolean)
   }
   return {
     query: found.query,
@@ -472,6 +479,7 @@ export function registerTools(server, deps) {
         'A matter matches where the string is in its title, in where it comes from (such as its project or its repository), or in its own text; reason says which, in the words the window shows beside it (such as "in the title" or "mentioned in the text"). ' +
         'A pull request read through the Engineering Dashboard is matched on its title and its repository alone. ' +
         'The answer gives query (as searched, trimmed), total (the matches in all categories) and the categories with a match, in the window\'s order, each with its id, label and count. ' +
+        'A category never read is given too, with a count of 0, not_current true and its problems ("Not read: ..."), as list_waiting gives it: its matters were not searched. ' +
         'Within a category the matches come newest first by the day each was raised, and those with no such day after them, in the order their home gives. ' +
         'Each match gives the matter exactly as list_waiting gives it (what it is, its project, why it waits, its date, its state, its facts, where it lives, and the link that names it, which is what the spotlight tool takes), with kind (its category\'s id), reason, and raised (the day it was raised, or null), and nothing more than these. ' +
         'Name one category to have its matches alone, in pages, as list_waiting gives them: each answer gives offset and next_offset, and reading; ask again with offset set to next_offset and reading set to the reading of the first answer until next_offset is null. Luxprax holds only its last ' + KEPT_READINGS + ' readings; where the first page\'s is no longer held, a later page is refused, and the search is asked for again from offset 0. ' +

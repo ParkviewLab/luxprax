@@ -455,6 +455,7 @@ describe('search', () => {
     expect(tool.description).toMatch(/only the waiting matters/)
     expect(tool.description).toMatch(/newest first by the day each was raised/)
     expect(tool.description).toMatch(/Engineering Dashboard is matched on its title and its repository alone/)
+    expect(tool.description).toMatch(/A category never read is given too/)
     expect(tool.inputSchema.required).toEqual(['query'])
   })
 
@@ -478,6 +479,19 @@ describe('search', () => {
     const sent = JSON.stringify(body.groups)
     expect(sent).not.toMatch(/slow on a cold start/)
     expect(sent).not.toMatch(/"(search|body)"/)
+  })
+
+  it('gives a category never read, with or without category, as list_waiting gives it', async () => {
+    result = makeReading({ unread: ['issues'] })
+    const listed = (await call('list_waiting', { category: 'issues' })).body.categories[0]
+    const { not_current, problems, count, offset, next_offset } = listed
+    const unread = { id: 'issues', label: listed.label, not_current, problems, count, offset, next_offset, matches: [] }
+    expect(unread).toMatchObject({ not_current: true, problems: ['Not read: gh could not be run'], count: 0 })
+    const { body } = await call('search', { query: 'tangent' })
+    expect(body.total).toBe(4)
+    expect(body.groups.map((g) => g.id)).toEqual(['tangents', 'proposals', 'issues'])
+    expect(body.groups[2]).toEqual(unread)
+    expect((await call('search', { query: 'tangent', category: 'issues' })).body.groups).toEqual([unread])
   })
 
   it('refuses a query shorter than two characters after trimming, and reads nothing', async () => {
