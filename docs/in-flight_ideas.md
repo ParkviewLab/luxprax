@@ -32,29 +32,3 @@ Open questions:
 - **Whether the run should check its own findings further,** naming the pull request that did the work, checking every part of the record, and proposing the closing, so that the review has less for an agent to do. The report's form was judged fine as it is; this would change what the run examines, not how it reports.
 
 To be weighed after some days of using 0.6.0, which may show what else the check's reports call for.
-
-
-## A search across the waiting matters
-
-Raised by the owner on 10 December 2026: a search box, so that a search for "Luxprax" fills the left pane with every waiting matter related to that string. Discussed the same day, and the points below ruled by the owner one at a time. Nothing is designed.
-
-What a search matches:
-
-- **A literal string,** against three things: a matter's title, its provenance, and its body. No model judges meaning; a matter that concerns the subject without containing the string in any of the three is not found. A search by meaning would cost a paid run of Claude Code for each search and was set aside.
-- **Provenance counts as part of the matter.** The owner's example: an in-flight idea of project XYZ may not name XYZ in its title, but it is read from XYZ's in-flight ideas, so a search for XYZ returns all of that project's in-flight ideas. By kind, provenance is the repository (in-flight ideas, pull requests, issues, merges not yet released); `target`, `origin` and `keywords` (tangents); the book's folder name, `subject` and `keywords` (proposals, ideas and near-term plans); the runbook's file name (runbooks' open items); and the task's name (reports of scheduled runs).
-- **Waiting matters only,** read afresh, with no store kept (northstar, "What it is"). A handled tangent or a merged pull request is not found, because Luxprax does not read them.
-
-How the results are shown:
-
-- **Grouped by kind,** as the rows are now, and not as one list across kinds.
-- **Newest first within each group,** by the date the matter was raised (its creation, not its last change). No ranking by where the match was found.
-- **Home order for the kinds that carry no date.** As read from the readers on 10 December 2026, tangents carry `discovered`, pull requests and issues `opened`, and reports of scheduled runs the day the run finished; in-flight ideas and merges not yet released carry no date, and a runbook's open item carries `noted` only where the item states one. Those groups keep the order their home gives (the file's order; by repository). A date recovered from git history, the commit that added the entry, is a later improvement if the order proves a nuisance; its cost is not measured.
-- **Each result says why it matched,** for example "in luxprax's in-flight ideas", "target: luxprax" or "mentioned in the text", so that a result whose title says nothing of the search is not a puzzle.
-
-Proposed in discussion and not ruled: the same search offered to agents as a tool on the server.
-
-To be found out before any design:
-
-- **What date the readers for near-term plans and for proposals and ideas carry.** Not read on 10 December.
-- **How the bodies of pull requests and issues are best fetched:** with the listing Luxprax already makes, or by GitHub's own search. The bodies of the kinds kept in files are on the machine and cheap to read.
-- **Whether a search reads every body each time,** or only at a refresh, and what that costs across the Library and the clones.
