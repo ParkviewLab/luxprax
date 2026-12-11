@@ -65,6 +65,11 @@ describe('pull requests', () => {
       expect(searchedFor(d, 'ParkviewLab')).toBe(true)
       expect(r.matters.map((m) => m.id).sort()).toEqual(['ParkviewLab/deco-assaying#29', 'ParkviewLab/garnet-scoping#120', 'ParkviewLab/luxprax#1', 'ParkviewLab/luxprax#2'])
       expect(r.matters.find((m) => m.id === 'ParkviewLab/garnet-scoping#120').facts).toMatchObject({ status: 'open', opened: '2026-11-29', age: 6 })
+      expect(r.matters.find((m) => m.id === 'ParkviewLab/garnet-scoping#120').search).toEqual({
+        provenance: [{ value: 'ParkviewLab/garnet-scoping', says: 'in ParkviewLab/garnet-scoping' }, { value: 'garnet-scoping', says: 'in ParkviewLab/garnet-scoping' }],
+        body: null,
+        raised: '2026-11-29',
+      })
       expect(r.problems[0]).toMatch(/Dashboard/)
     })
   }
