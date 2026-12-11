@@ -24,9 +24,9 @@
 //
 // For the search (../search.js): the provenance is the book's folder name, its
 // `subject` and each of its `keywords`; the body is the text of every Markdown
-// note in the book's folder after its head (bookText in ./library-files.js);
-// the description note records no day the book was raised, so `raised` is
-// null.
+// note in the book's folder and its chapters, after its head (bookText in
+// ./library-files.js); the description note records no day the book was
+// raised, so `raised` is null.
 
 import { join } from 'node:path'
 import { asDate } from './frontmatter.js'

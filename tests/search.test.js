@@ -72,6 +72,14 @@ describe('the search over a reading of the fixtures', () => {
     expect(inflight.matches.map((x) => x.matter.what)).toEqual(['A page for each release', 'A darker footer'])
     for (const x of inflight.matches) expect(x.reason).toEqual({ kind: 'provenance', says: "in site's in-flight ideas" })
   })
+
+  it('finds a book by a word in a note of one of its chapters alone', async () => {
+    const { rows } = await readAll(settings, deps)
+    const r = search(rows, 'kingcup')
+    expect(r.total).toBe(1)
+    const proposals = r.groups.find((g) => g.id === 'proposals')
+    expect(proposals.matches.map((x) => [x.matter.what, x.reason])).toEqual([['A proposal with a chapter', { kind: 'body', says: 'mentioned in the text' }]])
+  })
 })
 
 describe('a reading for the window', () => {

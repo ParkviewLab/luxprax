@@ -21,6 +21,7 @@ describe('proposals and ideas', () => {
       'Proposals/A book whose note is named otherwise (proposal)',
       'Proposals/A deferred proposal (deferred)',
       'Proposals/A proposal under consideration (proposal)',
+      'Proposals/A proposal with a chapter (proposal)',
       'Proposals/A ruled proposal (ruled)',
       'Ideas/An idea under consideration (proposal)',
     ])
@@ -63,6 +64,15 @@ describe('proposals and ideas', () => {
     expect(m.search.body).not.toContain('status:')
     expect(m.search.body).not.toContain('a conflict copy')
     expect(problems.some((p) => p.includes('A ruled proposal'))).toBe(false)
+  })
+
+  it('gives the search the text of the notes in a book\'s chapter folders, without their heads or a conflict copy', async () => {
+    const { matters, problems } = await read({ library }, deps)
+    const m = matters.find((x) => x.what === 'A proposal with a chapter')
+    expect(m.search.body).toBe('# A proposal with a chapter\n\nAn example book whose notes are partly in a chapter folder.\n\n' +
+      '## Notes\n1. [[Field notes/A chapter note|A chapter note]]\n\n# A chapter note\n\nA note inside a chapter, about the kingcup by the stream.')
+    expect(m.search.body).not.toContain('marshwort')
+    expect(problems.some((p) => p.includes('A proposal with a chapter'))).toBe(false)
   })
 
   it('is due by the description note\'s due', async () => {

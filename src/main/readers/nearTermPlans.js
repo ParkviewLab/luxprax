@@ -13,8 +13,9 @@
 //
 // For the search (../search.js): the provenance is the book's folder name, its
 // `subject` and each of its `keywords`; the body is the text of every Markdown
-// note in the book's folder after its head (bookText in ./library-files.js);
-// the head records no day the plan was raised, so `raised` is null.
+// note in the book's folder and its chapters, after its head (bookText in
+// ./library-files.js); the head records no day the plan was raised, so
+// `raised` is null.
 //
 // Until 5 December 2026 these books were read, with the plans folder's files,
 // as the one category `plans`; a book's matter then had that category, and the
