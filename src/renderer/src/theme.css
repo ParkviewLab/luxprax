@@ -89,6 +89,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   --icon-control-width: 34px; /* the bar's three icon controls, equal in size */
   --icon-size: 20px; /* the radar and the gear */
   --icon-size-mark: 24px; /* GitHub's mark, drawn 1.2 times the others */
+  --search-width: 210px; /* the bar's search box */
+  --search-icon-size: 15px; /* its glass and its cross */
   --bar-gap: 12px;
   --bar-rule-gap: 14px;
   --column-top: 18px;
@@ -227,6 +229,74 @@ button {
 
 .last-report:hover {
   text-decoration: underline;
+}
+
+/* The search box (design section 4, "The search"): the outline and height of
+   the bar's controls, the ground of a field whilst it is typed in, a glass at
+   its left and, whilst it holds text, a cross at its right. */
+.search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: var(--search-width);
+  height: var(--control-height);
+  border: var(--outline) solid var(--ink);
+  color: var(--ink);
+}
+
+.search:focus-within {
+  background: var(--field);
+}
+
+.search .icon {
+  flex: none;
+  width: var(--search-icon-size);
+  height: var(--search-icon-size);
+}
+
+.search .glass {
+  margin: 0 7px 0 8px;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--size-fact);
+  user-select: text;
+  cursor: text;
+}
+
+.search-box::placeholder {
+  color: var(--muted);
+}
+
+.search-clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.search-clear:hover {
+  background: var(--opened);
 }
 
 .bar-said {
@@ -819,6 +889,16 @@ button {
 
 .repo-ideas {
   padding-left: var(--chevron-width);
+}
+
+/* Beneath a match of the search: why it matched, and the day it was raised. */
+.search-reason {
+  margin: 6px 0 0;
+  font-size: var(--size-fact);
+  color: var(--mid);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .problem {

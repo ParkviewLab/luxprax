@@ -7,7 +7,8 @@
 // the showing of the Dashboard's window, at the address of the settings; and
 // the application's version, which the bar shows after the name; and the
 // weekly check started by the button, with its state, and the opening of the
-// newest report from the bar.
+// newest report from the bar; and the search of the bar's box, made over the
+// last reading.
 import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('luxprax', {
@@ -17,6 +18,8 @@ contextBridge.exposeInMainWorld('luxprax', {
   getReading: () => ipcRenderer.invoke('reading:get'),
   /** A category to open at start (development fixture only), or null. */
   openAtStart: () => ipcRenderer.invoke('reading:openAtStart'),
+  /** The search of the latest reading for a string (search.js), each matter without its body. */
+  search: (query) => ipcRenderer.invoke('search:run', query),
   /** Opens a matter in its right place, named by its category and id alone. */
   openMatter: (category, id) => ipcRenderer.invoke('matter:open', category, id),
   /** The Spotlighted note: its list, and adding, removing and opening an entry (design section 5). */

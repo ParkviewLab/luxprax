@@ -14,7 +14,12 @@
 // the main process, and is disabled whilst no address is set for it. The
 // control "Run the check now" starts the weekly check, by the main process,
 // which tells the window the run's state (check.js says what is shown of
-// it); the bar's date of the newest report opens that report.
+// it); the bar's date of the newest report opens that report. The bar's
+// search box (searching.js) shows its answer in the right column, as a tree
+// by kind, until it is dismissed: by "← Spotlighted", by choosing a row, by
+// its cross, or by Escape in the box, each of which empties the box. Whilst it
+// is shown, the opened row's mark and pointer are hidden; the cross and Escape
+// bring back the row that was open, as it was, or Spotlighted.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -37,6 +42,7 @@ import { dashboardControl } from './settings-format.js'
 import { showVersion } from './version.js'
 import { checkControl, lastReportCell } from './check.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
+import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, notReadLine, reasonLine, searchFolders, searchHeading } from './searching.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -79,8 +85,9 @@ function renderTotal() {
 function renderRows() {
   const list = $('rows')
   list.replaceChildren()
+  const marked = markedRow(view.opened, !!searchAnswer())
   for (const row of rows()) {
-    const item = el('div', `row row-grid${row.id === view.opened ? ' opened' : ''}`)
+    const item = el('div', `row row-grid${row.id === marked ? ' opened' : ''}`)
     item.setAttribute('role', 'listitem')
     item.tabIndex = 0
     item.dataset.id = row.id
@@ -107,10 +114,11 @@ function renderRows() {
   placePointer()
 }
 
-/** The pointer on the rule between the columns, level with the opened row. */
+/** The pointer on the rule between the columns, level with the opened row; hidden whilst a search is shown. */
 function placePointer() {
   const pointer = $('pointer')
-  const row = view.opened && $('rows').querySelector(`[data-id="${view.opened}"]`)
+  const marked = markedRow(view.opened, !!searchAnswer())
+  const row = marked && $('rows').querySelector(`[data-id="${marked}"]`)
   if (!row) {
     pointer.hidden = true
     return
@@ -185,29 +193,42 @@ function matterItem(m, row) {
 }
 
 /**
- * A repository of the in-flight ideas (design section 4, amended 6 December
- * 2026): its line, a control that opens and closes it, and beneath the line,
- * whilst it is open, its ideas, each drawn as a matter of the row is.
+ * A folder of a tree: its line, a control that opens and closes it, and
+ * beneath the line, whilst it is open, the items it holds.
+ * @param {string} key       the folder's key, by which it keeps the keyboard across a redraw
+ * @param {string} name
+ * @param {number} count
+ * @param {boolean} opened
+ * @param {() => void} toggle  opens or closes it
+ * @param {() => Node[]} items  what it holds, drawn only whilst it is open
  */
-function repositoryItems(group, row) {
-  const opened = view.openRepositories.has(group.key)
+function folderItems(key, name, count, opened, toggle, items) {
   const line = el('button', 'repo-line')
   line.type = 'button'
-  line.dataset.repo = group.key ?? ''
+  line.dataset.repo = key ?? ''
   line.setAttribute('aria-expanded', String(opened))
-  line.title = group.name
-  line.append(el('span', 'chevron'), el('span', 'repo-name display', group.name), el('span', 'figure', String(group.count)))
-  line.addEventListener('click', () => {
+  line.title = name
+  line.append(el('span', 'chevron'), el('span', 'repo-name display', name), el('span', 'figure', String(count)))
+  line.addEventListener('click', toggle)
+  if (!opened) return [line]
+  const held = el('div', 'repo-ideas')
+  held.setAttribute('role', 'group')
+  held.setAttribute('aria-label', name)
+  held.append(...items())
+  return [line, held]
+}
+
+/**
+ * A repository of the in-flight ideas (design section 4, amended 6 December
+ * 2026): a folder whose ideas are each drawn as a matter of the row is.
+ */
+function repositoryItems(group, row) {
+  const toggle = () => {
     if (view.openRepositories.has(group.key)) view.openRepositories.delete(group.key)
     else view.openRepositories.add(group.key)
     renderRight()
-  })
-  if (!opened) return [line]
-  const ideas = el('div', 'repo-ideas')
-  ideas.setAttribute('role', 'group')
-  ideas.setAttribute('aria-label', group.name)
-  for (const m of group.matters) ideas.append(matterItem(m, row))
-  return [line, ideas]
+  }
+  return folderItems(group.key, group.name, group.count, view.openRepositories.has(group.key), toggle, () => group.matters.map((m) => matterItem(m, row)))
 }
 
 function renderOpened(right, row) {
@@ -243,29 +264,73 @@ function renderOpened(right, row) {
     }
     if (!due.length && !rest.length) body.append(el('p', 'none-yet small', 'none outstanding'))
   }
-  right.append(body)
-  const foot = el('div', 'foot')
+  right.append(body, foot())
+}
+
+/** The right column's foot under an opened row or a search: "← Spotlighted", which returns to the list, and its count. */
+function foot() {
+  const line = el('div', 'foot')
   const back = el('button', 'foot-link', '← Spotlighted')
   back.type = 'button'
   back.addEventListener('click', () => open(null))
-  foot.append(back, el('span', 'heading-figure display', spotlightCount()))
-  right.append(foot)
+  line.append(back, el('span', 'heading-figure display', spotlightCount()))
+  return line
 }
 
-// What the right column last showed: an opened category's id, or '' for
-// Spotlighted. A redraw of the same list (a new reading, as on coming back to
-// the window) keeps how far it was scrolled; another list starts at its top.
+/**
+ * The search's answer (design section 4, "The search"): a tree by kind, in
+ * the form of the in-flight ideas', each kind closed until opened; each match
+ * drawn as the opened row draws a matter, with why it matched beneath it.
+ */
+function renderSearch(right, answer) {
+  right.append(heading(searchHeading(answer), el('span', 'heading-figure display', String(answer.total))))
+  const body = el('div', 'right-body')
+  // Once the first reading has arrived, the kinds never read are named, since
+  // their matters were not searched; before it, the line below says so of all.
+  const unread = view.reading && notReadLine(view.reading.rows)
+  if (unread) body.append(el('p', 'none-yet small', unread))
+  const none = noMatchLine(answer)
+  if (none) body.append(el('p', 'none-yet small', none))
+  for (const folder of searchFolders(answer, searching.isOpen)) {
+    const row = rows().find((r) => r.id === folder.id)
+    const items = () =>
+      folder.matches.map((match) => {
+        const item = matterItem(match.matter, row)
+        item.append(el('p', 'search-reason', reasonLine(match)))
+        return item
+      })
+    body.append(...folderItems(folder.id, folder.label, folder.count, folder.open, () => searching.toggle(folder.id), items))
+  }
+  right.append(body, foot())
+}
+
+// What the right column last showed: an opened category's id, 'search' for
+// the search's answer, or '' for Spotlighted. A redraw of the same list (a new
+// reading, as on coming back to the window, or a search narrowed by further
+// typing) keeps how far it was scrolled; another list starts at its top.
 let drawn = null
+
+/**
+ * The search's answer as the right column shows it, or null where it shows
+ * none. An answer asked for before the first reading is shown, saying so; it
+ * has no matches, which are drawn only with a reading.
+ */
+function searchAnswer() {
+  const shown = searching.shown()
+  return shown && (view.reading || shown.read === false) ? shown : null
+}
 
 function renderRight() {
   const right = $('right')
   const row = view.opened && rows().find((r) => r.id === view.opened)
-  const showing = row ? row.id : ''
+  const answer = searchAnswer()
+  const showing = answer ? 'search' : row ? row.id : ''
   const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
-  // A repository's line that had the keyboard keeps it, as a row does.
+  // A folder's line (a repository's, or a kind's in the search) that had the keyboard keeps it, as a row does.
   const focused = showing === drawn ? document.activeElement?.closest?.('#right .repo-line')?.dataset.repo : undefined
   right.replaceChildren()
-  if (row) renderOpened(right, row)
+  if (answer) renderSearch(right, answer)
+  else if (row) renderOpened(right, row)
   else renderSpotlighted(right)
   drawn = showing
   const body = right.querySelector('.right-body')
@@ -296,6 +361,8 @@ function render() {
 }
 
 function open(id) {
+  // Choosing a row, or Spotlighted, dismisses the search.
+  clearSearch()
   if (id !== view.opened) {
     view.showRest = false
     view.openRepositories = new Set()
@@ -314,6 +381,66 @@ function setDashboardControl(settings) {
   control.setAttribute('aria-label', title)
   $('dashboard-said').hidden = true
 }
+
+// ---- the search ----
+
+const searchBox = $('search-box')
+const searching = createSearching({
+  box: searchBox,
+  run: (query) => api.search(query),
+  onChange: (typed) => {
+    // A search shown by typing in the box takes the place of the settings, as
+    // a row chosen would; one made again over a new reading leaves them open.
+    if (typed && searching.shown() && view.settings) showSettings(false)
+    render()
+  },
+})
+
+/** Empties the box and its search, the cross with it; the caller draws the window again. */
+function clearSearch() {
+  searching.clear()
+  $('search-clear').hidden = true
+}
+
+/**
+ * The cross, or Escape in the box: the box is emptied, and the right column
+ * brings back what the search replaced, the row that was open as it was (its
+ * repositories opened, and its matters not due shown, as they were), or
+ * Spotlighted where none was or where that row has gone from the reading.
+ */
+function dismissSearch() {
+  clearSearch()
+  const opened = afterDismiss(view.opened, rows())
+  if (opened !== view.opened) {
+    view.showRest = false
+    view.openRepositories = new Set()
+  }
+  view.opened = opened
+  render()
+}
+
+searchBox.addEventListener('input', () => {
+  $('search-clear').hidden = !searchBox.value
+  searching.input()
+})
+searchBox.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && searchBox.value) {
+    e.preventDefault()
+    dismissSearch()
+  }
+})
+$('search-clear').addEventListener('click', () => {
+  dismissSearch()
+  searchBox.focus()
+})
+// Command-F on macOS, Control-F on Ubuntu, puts the cursor in the box.
+const mac = /^Mac/.test(navigator.platform)
+document.addEventListener('keydown', (e) => {
+  if (!isFindKey(e, mac)) return
+  e.preventDefault()
+  searchBox.focus()
+  searchBox.select()
+})
 
 const settingsView = createSettingsView({ api, container: $('settings'), home: () => view.reading?.home ?? null, onChange: setDashboardControl })
 
@@ -414,6 +541,8 @@ api.onReading((reading) => {
   view.reading = reading
   render()
   refreshSpotlight()
+  // A search shown is made again over the new reading.
+  searching.refresh()
 })
 
 initSpotlight(api, () => render())
