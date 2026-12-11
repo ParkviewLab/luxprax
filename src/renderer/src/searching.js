@@ -102,6 +102,19 @@ export const markedRow = (opened, searchShown) => (searchShown ? null : opened)
  */
 export const afterDismiss = (opened, rows) => (opened && rows.some((r) => r.id === opened) ? opened : null)
 
+/**
+ * The line under the heading naming the kinds never read, in the order of the
+ * rows ('not yet read: Issues, Pull requests'), whose matters were therefore
+ * not searched; null where every kind has been read. A kind whose last reading
+ * failed but which was read before has been read, and is not named. Asked for
+ * only once the first reading has arrived.
+ * @param {{label: string, reading: Object|null}[]} rows
+ */
+export function notReadLine(rows) {
+  const labels = rows.filter((r) => r.reading == null).map((r) => r.label)
+  return labels.length ? `not yet read: ${labels.join(', ')}` : null
+}
+
 /** The heading over the answer: 'Search: <query>'. */
 export const searchHeading = (answer) => `Search: ${answer.query}`
 

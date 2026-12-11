@@ -42,7 +42,7 @@ import { dashboardControl } from './settings-format.js'
 import { showVersion } from './version.js'
 import { checkControl, lastReportCell } from './check.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
-import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, reasonLine, searchFolders, searchHeading } from './searching.js'
+import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, notReadLine, reasonLine, searchFolders, searchHeading } from './searching.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -285,6 +285,10 @@ function foot() {
 function renderSearch(right, answer) {
   right.append(heading(searchHeading(answer), el('span', 'heading-figure display', String(answer.total))))
   const body = el('div', 'right-body')
+  // Once the first reading has arrived, the kinds never read are named, since
+  // their matters were not searched; before it, the line below says so of all.
+  const unread = view.reading && notReadLine(view.reading.rows)
+  if (unread) body.append(el('p', 'none-yet small', unread))
   const none = noMatchLine(answer)
   if (none) body.append(el('p', 'none-yet small', none))
   for (const folder of searchFolders(answer, searching.isOpen)) {

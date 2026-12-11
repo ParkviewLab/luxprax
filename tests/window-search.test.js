@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, reasonLine, searchable, searchFolders, searchHeading } from '../src/renderer/src/searching.js'
+import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, notReadLine, reasonLine, searchable, searchFolders, searchHeading } from '../src/renderer/src/searching.js'
 import { search } from '../src/main/search.js'
 import { forWindow, handleSearch } from '../src/main/search-ipc.js'
 
@@ -137,6 +137,22 @@ describe('the answer in the right column', () => {
     expect(render).toMatch(/const none = noMatchLine\(answer\)\n\s*if \(none\) body\.append\(el\('p', 'none-yet small', none\)\)/)
     // Before the first reading the window has no reading of its own, and still shows such an answer.
     expect(main).toContain('return shown && (view.reading || shown.read === false) ? shown : null')
+  })
+
+  it('names under the heading the kinds never read, once the first reading has arrived', () => {
+    const rows = [
+      { id: 'tangents', label: 'Tangents', reading: { matters: [m('Lux in the bar')] } },
+      { id: 'issues', label: 'Issues', reading: null },
+      { id: 'pullRequests', label: 'Pull requests', reading: null },
+      // Read before, and not read this time: its last reading was searched.
+      { id: 'proposals', label: 'Proposals and ideas', reading: { matters: [] }, notCurrent: true, error: 'not found' },
+    ]
+    expect(notReadLine(rows)).toBe('not yet read: Issues, Pull requests')
+    expect(notReadLine(rows.filter((r) => r.reading))).toBeNull()
+    // Said whether or not anything matches.
+    expect(noMatchLine(forWindow(search(rows, 'nowhere')))).toBe('nothing matches')
+    const render = /function renderSearch\(right, answer\) \{[\s\S]*?\n\}/.exec(main)[0]
+    expect(render).toMatch(/const body = el\('div', 'right-body'\)\n(\s*\/\/[^\n]*\n)*\s*const unread = view\.reading && notReadLine\(view\.reading\.rows\)\n\s*if \(unread\) body\.append\(el\('p', 'none-yet small', unread\)\)\n\s*const none = noMatchLine\(answer\)/)
   })
 
   it('says beneath each match why it matched and the day it was raised', () => {
