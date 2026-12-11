@@ -109,9 +109,19 @@ describe('reports of scheduled runs: the Claude app\'s runs', () => {
       why: null,
       due: null,
       facts: { kind: 'scheduled run', task: 'example-weekly-watch', finished: dayOf(id), summary: 'The example service does not answer yet; the watch stays.' },
+      search: {
+        provenance: [{ value: 'Does the example service answer yet?', says: 'report of Does the example service answer yet?' }],
+        body: 'The example service does not answer yet; the watch stays.',
+        raised: dayOf(id),
+      },
     })
     const other = matters.find((m) => m.id === 'local_00000000-0000-4000-8000-000000000003')
     expect(other.facts.summary).toBe('the soak found nothing amiss')
+    expect(other.search).toEqual({
+      provenance: [{ value: 'Review the example soak after a week', says: 'report of Review the example soak after a week' }],
+      body: 'the soak found nothing amiss',
+      raised: dayOf('00000000-0000-4000-8000-000000000003'),
+    })
     expect(other.what).toBe(`Review the example soak after a week (run of ${dayOf('00000000-0000-4000-8000-000000000003')})`)
   })
 

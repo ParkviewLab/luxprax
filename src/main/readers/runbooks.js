@@ -21,12 +21,18 @@
 // the fact `noted`.
 //
 // Opened at the item's line, its first sentence found there (design section 8).
+//
+// For the search (../search.js): the provenance is the repository's name and
+// the runbook's file name without its folder; the body is the item's text with
+// its continuation lines and nested items; the day raised is `noted`, where
+// the item states one, else null.
 
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import { parseNote } from './frontmatter.js'
 import { findRepositories } from './files-repos.js'
 import { lines, headings, listItems, plain, firstSentence, findText, sentence } from './files-markdown.js'
+import { provenance } from './matter.js'
 
 const OPEN_ITEMS = /^open items$/i
 
@@ -86,6 +92,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
       continue
     }
     const file = relative(repo.released, path)
+    const fileName = basename(path)
     for (const item of openItems(text)) {
       const words = plain(item.text)
       const noted = /^(\d{4}-\d{2}-\d{2}):\s*/.exec(words)
@@ -100,6 +107,11 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         why: null,
         due: null,
         facts: { project: repo.name, repository: `${repo.account}/${repo.name}`, runbook: file, noted: noted ? noted[1] : null, detail: detail || null, line: item.line },
+        search: {
+          provenance: provenance({ value: repo.name, says: `in ${repo.name}'s runbooks` }, { value: fileName, says: `in the runbook ${fileName}` }),
+          body: item.text,
+          raised: noted ? noted[1] : null,
+        },
       })
     }
   }

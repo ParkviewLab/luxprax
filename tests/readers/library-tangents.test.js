@@ -41,7 +41,26 @@ describe('tangents', () => {
       due: '2026-11-22',
       fingerprint: fingerprint(readFileSync(path, 'utf-8')),
       facts: { project: 'example-tool', origin: 'example-app', discovered: '2026-09-30', status: 'open' },
+      search: {
+        provenance: [
+          { value: 'example-tool', says: 'target: example-tool' },
+          { value: 'example-app', says: 'origin: example-app' },
+          { value: 'cache', says: 'keyword: cache' },
+          { value: 'lookups', says: 'keyword: lookups' },
+        ],
+        body: 'The example tool looks the same names up again on every run; a small cache would spare the repeated work.\n\n' +
+          'Origin: a review of example-app on its feature branch.\nSet aside because: set aside during other work\nWhat it would take: an hour of agent time.',
+        raised: '2026-09-30',
+      },
     })
+  })
+
+  it('gives the search a note with no head by its text alone, raised on no day', async () => {
+    const { matters } = await read({ library }, deps)
+    const m = matters.find((x) => x.what === 'A note written by hand with no head')
+    expect(m.search.provenance).toEqual([])
+    expect(m.search.raised).toBeNull()
+    expect(m.search.body).toBe(readFileSync(m.id, 'utf-8').trim())
   })
 
   it('reads due from the head and is due only when the date has come', async () => {

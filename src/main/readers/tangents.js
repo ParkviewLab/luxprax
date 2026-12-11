@@ -17,10 +17,15 @@
 // opened row") are the target repository as its project, the origin, the
 // date discovered and the status. Luxprax gives no answer to a matter, so
 // what was last said is null.
+//
+// For the search (../search.js): the provenance is the target, the origin
+// and each keyword, in that order; the body is the note's text after its
+// head; the day raised is `discovered`.
 
 import { join } from 'node:path'
 import { asDate } from './frontmatter.js'
-import { listNotes, readNote, text } from './library-files.js'
+import { provenance } from './matter.js'
+import { listNotes, readNote, text, keywordFacts } from './library-files.js'
 
 /**
  * @param {Object} settings  see ../settings.js
@@ -35,6 +40,8 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
     const path = join(folder, name)
     const { data, body, fingerprint } = await readNote(path, problems)
     const target = text(data.target)
+    const origin = text(data.origin)
+    const discovered = asDate(data.discovered)
     matters.push({
       category: 'tangents',
       id: path,
@@ -45,9 +52,14 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
       fingerprint,
       facts: {
         project: target === 'none' ? null : target,
-        origin: text(data.origin),
-        discovered: asDate(data.discovered),
+        origin,
+        discovered,
         status: text(data.status),
+      },
+      search: {
+        provenance: provenance({ value: target, says: `target: ${target}` }, { value: origin, says: `origin: ${origin}` }, ...keywordFacts(data)),
+        body: body.trim(),
+        raised: discovered,
       },
     })
   }

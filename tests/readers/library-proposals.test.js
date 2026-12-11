@@ -44,7 +44,25 @@ describe('proposals and ideas', () => {
         form: 'Proposal',
         note: join(folder, '00 - A proposal under consideration.md'),
       },
+      search: {
+        provenance: [
+          { value: 'A proposal under consideration', says: 'in the book A proposal under consideration' },
+          { value: 'Example subject', says: 'subject: Example subject' },
+        ],
+        body: '# A proposal under consideration\n\nAn example book whose status is proposal.\n\n## Notes\n1. [[Overview|Overview]]\n\n# Overview\n\nA page of the book.',
+        raised: null,
+      },
     })
+  })
+
+  it('gives the search a book\'s keywords, and the text of its notes without their heads or a conflict copy', async () => {
+    const { matters, problems } = await read({ library }, deps)
+    const m = matters.find((x) => x.what === 'A ruled proposal')
+    expect(m.search.provenance.map((p) => p.says)).toEqual(['in the book A ruled proposal', 'subject: Example subject', 'keyword: ballot', 'keyword: vote'])
+    expect(m.search.body).toContain('A page of the book.')
+    expect(m.search.body).not.toContain('status:')
+    expect(m.search.body).not.toContain('a conflict copy')
+    expect(problems.some((p) => p.includes('A ruled proposal'))).toBe(false)
   })
 
   it('is due by the description note\'s due', async () => {

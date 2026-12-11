@@ -11,6 +11,11 @@
 // counted. Due by `due` in the description note's head (requirements 5 and
 // 6).
 //
+// For the search (../search.js): the provenance is the book's folder name, its
+// `subject` and each of its `keywords`; the body is the text of every Markdown
+// note in the book's folder after its head (bookText in ./library-files.js);
+// the head records no day the plan was raised, so `raised` is null.
+//
 // Until 5 December 2026 these books were read, with the plans folder's files,
 // as the one category `plans`; a book's matter then had that category, and the
 // category is no part of how the Spotlighted note names a book (spotlight.js),
@@ -21,6 +26,8 @@ import { join } from 'node:path'
 import { parseNote, asDate } from './frontmatter.js'
 import { fingerprint } from './fingerprint.js'
 import { lines, headings, plain, firstParagraph } from './files-markdown.js'
+import { provenance } from './matter.js'
+import { bookText, keywordFacts } from './library-files.js'
 
 export const BOOK_OUTSTANDING = ['proposal', 'ruled', 'deferred']
 // The Library's terms of status (Library Catalog/The vocabulary.md).
@@ -39,7 +46,7 @@ function isFile(p) {
   }
 }
 
-function readBooks(library, problems) {
+async function readBooks(library, problems) {
   const matters = []
   const collection = join(library, COLLECTION)
   let names
@@ -70,6 +77,7 @@ function readBooks(library, problems) {
     if (!BOOK_OUTSTANDING.includes(status)) continue
     const ls = lines(note.body, note.bodyLine)
     const title = headings(ls).find((h) => h.level === 1)
+    const subject = str(note.data.subject)
     matters.push({
       category: 'nearTermPlans',
       id: folder,
@@ -80,10 +88,15 @@ function readBooks(library, problems) {
       fingerprint: fingerprint(text),
       facts: {
         status,
-        subject: str(note.data.subject),
+        subject,
         summary: firstParagraph(ls, title ? title.line : 0),
         note: notePath,
         book: `${COLLECTION}/${book}`,
+      },
+      search: {
+        provenance: provenance({ value: book, says: `in the book ${book}` }, { value: subject, says: `subject: ${subject}` }, ...keywordFacts(note.data)),
+        body: await bookText(folder, `${COLLECTION}/${book}`, problems),
+        raised: null,
       },
     })
   }
@@ -98,6 +111,6 @@ function readBooks(library, problems) {
 export async function read(settings, deps) { // eslint-disable-line no-unused-vars
   if (!settings?.library) throw new Error('no Library folder is set')
   const problems = []
-  const matters = readBooks(settings.library, problems)
+  const matters = await readBooks(settings.library, problems)
   return { matters, source: 'files', problems }
 }

@@ -21,10 +21,17 @@
 // description note records its status, not a reason for waiting, and the
 // status is given among the facts. Luxprax gives no answer to a matter, so what
 // was last said is null.
+//
+// For the search (../search.js): the provenance is the book's folder name, its
+// `subject` and each of its `keywords`; the body is the text of every Markdown
+// note in the book's folder after its head (bookText in ./library-files.js);
+// the description note records no day the book was raised, so `raised` is
+// null.
 
 import { join } from 'node:path'
 import { asDate } from './frontmatter.js'
-import { listFolder, isDescriptionNote, isConflictCopy, readNote, text } from './library-files.js'
+import { provenance } from './matter.js'
+import { listFolder, isDescriptionNote, isConflictCopy, readNote, text, keywordFacts, bookText } from './library-files.js'
 
 /** The statuses under which a proposal or idea waits (requirement 18). */
 export const OUTSTANDING = ['proposal', 'ruled', 'deferred']
@@ -54,6 +61,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
       const { data, fingerprint } = await readNote(note, problems)
       const status = text(data.status)
       if (!OUTSTANDING.includes(status)) continue
+      const subject = text(data.subject)
       matters.push({
         category: 'proposals',
         id: folder,
@@ -65,9 +73,14 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         facts: {
           collection,
           status,
-          subject: text(data.subject),
+          subject,
           form: text(data.form),
           note,
+        },
+        search: {
+          provenance: provenance({ value: book.name, says: `in the book ${book.name}` }, { value: subject, says: `subject: ${subject}` }, ...keywordFacts(data)),
+          body: await bookText(folder, `${collection}/${book.name}`, problems),
+          raised: null,
         },
       })
     }

@@ -3,7 +3,8 @@
 
 import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
-import { read, entries } from '../../src/main/readers/inflight.js'
+import { read, entries, entryText } from '../../src/main/readers/inflight.js'
+import { lines, headings } from '../../src/main/readers/files-markdown.js'
 
 const REPOS = fileURLToPath(new URL('../fixtures/files/repos/', import.meta.url))
 const settings = { repositoryFolders: [`${REPOS}ParkviewLab`, `${REPOS}garycoding`] }
@@ -68,6 +69,30 @@ describe('the in-flight reader', () => {
     })
     expect(m.where.path).toMatch(/alpha-main\/docs\/in-flight_ideas\.md$/)
   })
+  it('gives the search the repository and the entry\'s text, to the next heading of its level or above', async () => {
+    const { matters } = await read(settings, {})
+    const alpha = matters.filter((m) => m.facts.file === 'docs/in-flight_ideas.md' && m.facts.repository === 'ParkviewLab/alpha')
+    expect(alpha[0].search).toEqual({
+      provenance: [
+        { value: 'alpha', says: "in alpha's in-flight ideas" },
+        { value: 'ParkviewLab/alpha', says: "in alpha's in-flight ideas" },
+      ],
+      body: '## A faster index\n\nRead the index once and keep it.\n\n### Why it waits\n\nA subheading inside an idea is not an idea.',
+      raised: null,
+    })
+    // a heading inside fenced code does not end the entry
+    expect(alpha[1].search.body).toMatch(/^## Sharing \*\*notes\*\*[\s\S]*## nor is this\n```$/)
+    expect(alpha[2].search.body).toBe('## A faster index\n\nThe same heading twice in one file.')
+  })
+
+  it('ends an idea under a section at the next heading of its level or above', async () => {
+    const { matters } = await read(settings, {})
+    const beta = matters.filter((m) => m.facts.repository === 'ParkviewLab/beta')
+    expect(beta.map((m) => m.search.body)).toEqual(['### Installer dev builds\n\nBuilds for testing.', '### Dev releases published only to TestPyPI', "### Each source's age"])
+    const ls = lines('## Open\n\n### a\n\ntext of a\n\n## Parked\n\n### b\n')
+    expect(entryText(ls, headings(ls), { level: 3, line: 3 })).toBe('### a\n\ntext of a')
+  })
+
   it('keeps the ids of two ideas with the same heading apart', async () => {
     const { matters } = await read(settings, {})
     const ids = matters.filter((m) => m.what === 'A faster index').map((m) => m.id)

@@ -9,6 +9,7 @@
 // checks`, for one, does not exist until the weekly check's first run makes it).
 
 import { readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { parseNote } from './frontmatter.js'
 import { fingerprint } from './fingerprint.js'
 
@@ -66,4 +67,45 @@ export function text(v) {
   if (v == null) return null
   const s = String(v).trim()
   return s === '' ? null : s
+}
+
+/** A property's texts, such as `keywords`: a list's items, or a single value as one; empty ones left out. */
+export function texts(v) {
+  return (Array.isArray(v) ? v : [v]).map(text).filter((s) => s != null)
+}
+
+/** A book's keywords as provenance for the search, each telling `keyword: <value>`. */
+export function keywordFacts(data) {
+  return texts(data?.keywords).map((k) => ({ value: k, says: `keyword: ${k}` }))
+}
+
+/**
+ * The words of a book for the search: the body of every Markdown note in its
+ * folder, after its head, in the order of their names, joined by a blank
+ * line. Hidden files and Syncthing conflict copies are passed over, as for the
+ * description note. A note that cannot be read is named in `problems`, under
+ * `label`, the book as a problem names it (such as `Proposals/A book`).
+ * @returns {Promise<string>}
+ */
+export async function bookText(folder, label, problems) {
+  let entries
+  try {
+    entries = await listFolder(folder)
+  } catch (e) {
+    problems.push(`${label} could not be read (${e.code ?? e.message})`)
+    return ''
+  }
+  const names = entries
+    .filter((e) => e.isFile() && !e.name.startsWith('.') && e.name.endsWith('.md') && !isConflictCopy(e.name))
+    .map((e) => e.name)
+    .sort((a, b) => a.localeCompare(b))
+  const parts = []
+  for (const name of names) {
+    try {
+      parts.push(parseNote(await readFile(join(folder, name), 'utf-8')).body.trim())
+    } catch (e) {
+      problems.push(`${label}/${name} could not be read (${e.code ?? e.message})`)
+    }
+  }
+  return parts.filter(Boolean).join('\n\n')
 }
