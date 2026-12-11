@@ -4,6 +4,9 @@ aliases:
 subject: "Example subject"
 form: "Proposal"
 status: "ruled"
+keywords:
+  - "ballot"
+  - "vote"
 ---
 
 # A ruled proposal

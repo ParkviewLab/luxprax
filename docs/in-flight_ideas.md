@@ -32,4 +32,3 @@ Open questions:
 - **Whether the run should check its own findings further,** naming the pull request that did the work, checking every part of the record, and proposing the closing, so that the review has less for an agent to do. The report's form was judged fine as it is; this would change what the run examines, not how it reports.
 
 To be weighed after some days of using 0.6.0, which may show what else the check's reports call for.
-

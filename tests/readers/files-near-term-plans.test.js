@@ -40,6 +40,18 @@ describe('the near-term plans reader', () => {
     expect(book.fingerprint).toMatch(/^[0-9a-f]{64}$/)
     expect(isDue(book, '2026-12-05')).toBe(true)
   })
+  it('gives the search the book\'s name and subject, and the text of every note in its folder', async () => {
+    const [book] = (await read(settings, {})).matters
+    expect(book.search).toEqual({
+      provenance: [
+        { value: 'Alpha plan', says: 'in the book Alpha plan' },
+        { value: 'Development lab', says: 'subject: Development lab' },
+      ],
+      body: '# Alpha plan\n\nThe plan for the alpha work that remains.\n\n## Notes\n1. [[2026-12-01 Notes|Notes]]\n\n# Notes\n\nA page of the book, not a book.',
+      raised: null,
+    })
+  })
+
   it('reads nothing but the Library', async () => {
     const r = await read({ library: `${FIX}library`, plansFolder: `${FIX}nowhere` }, {})
     expect(r.matters).toHaveLength(1)

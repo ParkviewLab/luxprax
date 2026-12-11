@@ -13,9 +13,14 @@
 // (docs/endpoints.md). For the owner's own account, and for ParkviewLab when
 // the Dashboard does not answer, gh applies the same rule as nearly as it can
 // (countUnreleased in ./github-gh.js) and the reading is marked approximate.
+//
+// For the search (../search.js): the provenance is the repository, as
+// `account/name` and by its name; a repository's unreleased work has no text
+// of its own and no day raised, so both are null.
 
 import { readGithub, fact, firstLine } from './github-dashboard.js'
 import { listRepositories, trunksOf, compareTrunks, countUnreleased, COMPARE_LIMIT } from './github-gh.js'
+import { repositoryProvenance } from './matter.js'
 
 function matter({ repository, url, count, documentation, trunks }) {
   const plural = count === 1 ? 'merged pull request' : 'merged pull requests'
@@ -27,6 +32,7 @@ function matter({ repository, url, count, documentation, trunks }) {
     why: null,
     due: null,
     facts: { repository, pullRequests: count, documentation, release: trunks.release, integration: trunks.integration },
+    search: { provenance: repositoryProvenance(repository), body: null, raised: null },
   }
 }
 

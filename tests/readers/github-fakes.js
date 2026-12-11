@@ -5,7 +5,11 @@
 // place of the network. Recorded on 4 December 2026 from the Dashboard on
 // the lab's server and from gh on the owner's Mac, by running the readers once. The
 // owner's private repositories were then taken out of gh's answers, since
-// this repository is public; what remains is as gh answered it.
+// this repository is public; what remains is as gh answered it. On 10
+// December 2026 the searches for pull requests and issues began to ask for
+// each one's `body`; their recorded queries were changed to match, and the
+// recorded answers were not, so they carry no body. The tests that check a
+// body give gh's answer themselves.
 
 import { readFileSync } from 'node:fs'
 import { defaultSettings } from '../../src/main/settings.js'

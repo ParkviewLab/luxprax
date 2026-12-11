@@ -26,12 +26,18 @@
 // Outstanding whilst the heading is present. Cannot be due (requirement 6):
 // `due` is always null. Luxprax writes nothing here (requirement 7). No
 // field in the files records why an idea waits, so `why` is null.
+//
+// For the search (../search.js): the provenance is the repository, by its
+// name and as `account/name`; the body is the entry's text, from its heading
+// to the next heading of its level or above (fenced code being no heading);
+// no day raised is recorded in the files, so `raised` is null.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseNote } from './frontmatter.js'
 import { findRepositories } from './files-repos.js'
 import { lines, headings, plain } from './files-markdown.js'
+import { provenance } from './matter.js'
 
 const IDEAS_FILE = /_ideas\.md$/
 
@@ -53,6 +59,19 @@ export function entries(hs) {
     else if (h.level === level) out.push({ ...h, section: section ? plain(section.text) : null })
   }
   return { level, entries: out }
+}
+
+/**
+ * The text of an entry: its lines from its heading to the next heading of its
+ * level or above, or to the file's end.
+ * @param {import('./files-markdown.js').Line[]} ls  the file's lines
+ * @param {{level: number, line: number}[]} hs      the file's headings in order
+ * @param {{level: number, line: number}} entry
+ */
+export function entryText(ls, hs, entry) {
+  const next = hs.find((h) => h.line > entry.line && h.level <= entry.level)
+  const first = ls.length ? ls[0].line : 1
+  return ls.slice(entry.line - first, next ? next.line - first : ls.length).map((l) => l.text).join('\n').trim()
 }
 
 /**
@@ -83,8 +102,12 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
         continue
       }
       const note = parseNote(text)
+      const ls = lines(note.body, note.bodyLine)
+      const hs = headings(ls)
+      const repository = `${repo.account}/${repo.name}`
+      const says = `in ${repo.name}'s in-flight ideas`
       const seen = {}
-      for (const e of entries(headings(lines(note.body, note.bodyLine))).entries) {
+      for (const e of entries(hs).entries) {
         seen[e.text] = (seen[e.text] ?? 0) + 1
         const suffix = seen[e.text] > 1 ? ` (${seen[e.text]})` : ''
         matters.push({
@@ -94,7 +117,12 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
           where: { kind: 'file', path, line: e.line, heading: e.text },
           why: null,
           due: null,
-          facts: { project: repo.name, repository: `${repo.account}/${repo.name}`, file: `docs/${name}`, section: e.section, line: e.line },
+          facts: { project: repo.name, repository, file: `docs/${name}`, section: e.section, line: e.line },
+          search: {
+            provenance: provenance({ value: repo.name, says }, { value: repository, says }),
+            body: entryText(ls, hs, e),
+            raised: null,
+          },
         })
       }
     }

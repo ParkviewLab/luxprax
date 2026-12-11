@@ -224,6 +224,7 @@ Settled 28 November 2026, in the owner's words: "the read only as you said, but 
 - **A further list, first called "Needs Immediate Attention" and renamed "Spotlighted" by requirement 15.** It holds matters, drawn from the outstanding lists, that someone has judged important to the work in hand now.
 - **Agents may add to it,** from the lists the tool reports.
 - **People may add to it.**
+- **Agents may also search** the matters, through a tool that changes nothing (added 10 December 2026; requirement 22).
 - **Only a person can remove from it.**
 
 **Ground.** Whoever is working on a project, a person or an agent, is the one who sees which of the outstanding matters bear on it now, and that judgement is worth capturing at the moment it is made. Letting an agent add but not remove means an agent can raise a matter and can never quietly lower one: what has been called to the owner's attention stays there until the owner has seen to it.
@@ -414,6 +415,25 @@ Settled 4 December 2026, in the owner's words: "Yes, in the Plans row".
 **Ground.** Luxprax's purpose is that nothing set aside goes unseen. On 3 December 2026 two plans were written as books in that collection (then named `Plans`, renamed `Near-term Plans` on 4 December), and Luxprax as designed would not have seen them. They are plans, so they belong in the Plans row; the reader differs only in where it looks and which statuses it reads. No setting is added, the Library's folder being one already.
 
 **Set aside:** a tenth row, "Near-term plans", which would keep the two kinds of status apart at the cost of a row for two matters.
+
+## 22. A search across the waiting matters
+
+Settled 10 December 2026 by the owner, each point in turn, after the owner asked: "Could we add a search feature to Luxprax. So that I could search for "Luxprax" and it would fill the left pane with the search results: all matter related to that search string?" The layout was settled against four drawings shown that day.
+
+- **A literal string is matched** against three things of each matter: its title; where it comes from (its provenance); and its own text. Case is ignored. No model judges meaning, so a matter that concerns the subject without containing the string in any of the three is not found.
+- **Where a matter comes from counts as part of it.** The owner's example: "an in-flight idea fro a project might not contain that project name in its title, but we know we are reading the in-flight ideas for project XYZ so if the search was for XYZ then we should include all of it's in-flight ideas whether or not XYZ is in their titles."
+- **Only waiting matters are searched,** from what Luxprax already reads (requirement 8). A handled tangent or a merged pull request is not found, since Luxprax does not read it.
+- **The results are grouped by kind,** as the rows are, and not given as one list across kinds.
+- **Within a kind, newest first by the day the matter was raised,** its creation and not its last change; no ranking by where the match was found. The owner: "I'd rather they be sorted by date, newest first", and "when the matter was raised; creation dates".
+- **The kinds that carry no such day keep the order their home gives,** in this release: "keep home order for the undated kinds in this work". On 10 December only tangents (`discovered`), issues and reports of scheduled runs always carry one; pull requests carry it only where they are read through `gh`; runbooks' open items carry one only where the item states it (`noted`); in-flight ideas, near-term plans, proposals and ideas, and merges not yet released carry none. A pull request read through the Engineering Dashboard also has no text of its own to match, since the Dashboard does not give it, so it is matched on its title and repository alone. The owner kept the ruling with these facts in view. Giving them a day is set aside for later (design section 4, "The search").
+- **Each result says why it matched,** for example "target: luxprax", "in luxprax's in-flight ideas" or "mentioned in the text", so that a result whose title says nothing of the search is not a puzzle.
+- **The layout.** "Everything" stays as it is, with its full counts. The results take the right column, where an opened row is shown, as a tree in the form the in-flight ideas have (design section 4, amended 6 December 2026), the kinds as its folders, closed at first. The list scrolls within the column and never makes the window grow; the column ends with "← Spotlighted", as an opened row does, by which the search is dismissed. The owner, on a drawing that lacked it: "how do we dismiss that search list? the other temp left panes have "<- Spotlighted" at the bottom of the column"; and "the list should not force the window to grow it should be scrollable, right?" The owner: "keep the right side as EVERYTHING and use the left side for the search pane list after a serach", meaning the present arrangement, which the drawing showed; and "yes, the layout is settled".
+- **The search runs as the owner types.** The owner: "as you type".
+- **Agents can search too,** through one tool on the server that changes nothing (requirement 12). The owner: "yes, add the search tool for agents".
+
+**Ground.** The owner's purpose: to search for a subject, such as a project, and see "all matter related to that search string", without opening each row in turn.
+
+**Set aside:** a search by meaning, which would need a paid run of Claude Code for each search; one list across kinds, in favour of groups by kind; ordering by where the match was found, in favour of the day raised; giving the undated kinds a day in this release; and the results in place of Everything, in favour of the column an opened row uses.
 
 ## Noted in discussion, not settled
 

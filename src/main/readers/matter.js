@@ -33,6 +33,8 @@ export const CATEGORIES = [
  *           writing of a due date is refused if the note has changed since
  * @property {Object<string, string|number|null>} [facts]  further facts for the opened
  *           row, by name (e.g. project, discovered, repository, status)
+ * @property {import('../search.js').Searchable} search  what the search matches it on,
+ *           besides its title, and the day it was raised
  */
 
 /**
@@ -56,6 +58,23 @@ export const CATEGORIES = [
  * @property {string|null} [gatheredAt]  ISO time the source gathered it, where it says
  * @property {string[]} [problems]       short plain statements for the owner
  */
+
+/**
+ * A matter's provenance for the search, in the order given, a fact whose
+ * value is null or empty being left out.
+ * @param {...{value: string|null, says: string}} facts
+ * @returns {import('../search.js').Provenance[]}
+ */
+export function provenance(...facts) {
+  return facts.filter((f) => f.value != null && f.value !== '')
+}
+
+/** A repository's provenance, `account/name` and the bare name, each telling `in <account/name>`. */
+export function repositoryProvenance(repository) {
+  if (!repository) return []
+  const says = `in ${repository}`
+  return provenance({ value: repository, says }, { value: repository.split('/').pop(), says })
+}
 
 /** A matter is due when it has a date and the date is today or past. */
 export function isDue(matter, today) {
