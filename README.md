@@ -18,7 +18,7 @@ The first release, 0.1.0 ("seeing"), reads the places where waiting matters live
 
 ## The server for agents
 
-Whilst Luxprax runs, it serves agents on this machine over MCP at `http://127.0.0.1:35870/mcp`, and nowhere else. An agent can read the nine rows, the matters of a category in the window's order (the in-flight ideas in one list, where the window groups them by repository), with where each lives and the link that names it, and the Spotlighted list; it can add an entry to that list, and can change nothing else: it cannot remove an entry, set a date, start the weekly check, or change a matter. Register it once on each workstation:
+Whilst Luxprax runs, it serves agents on this machine over MCP at `http://127.0.0.1:35870/mcp`, and nowhere else. An agent can read the nine rows, the matters of a category in the window's order (the in-flight ideas in one list, where the window groups them by repository), with where each lives and the link that names it, and the Spotlighted list; it can search the waiting matters for a string, as the window's search does, and have the matches grouped by category with the reason each matched; it can add an entry to the Spotlighted list, and can change nothing else: it cannot remove an entry, set a date, start the weekly check, or change a matter. Register it once on each workstation:
 
 ```bash
 claude mcp add --scope user --transport http luxprax http://127.0.0.1:35870/mcp
