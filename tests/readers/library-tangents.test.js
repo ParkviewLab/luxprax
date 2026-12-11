@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs'
 import { fingerprint } from '../../src/main/readers/fingerprint.js'
 import { read, setAsideBecause } from '../../src/main/readers/tangents.js'
 import { isDue } from '../../src/main/readers/matter.js'
+import { keywordFacts } from '../../src/main/readers/library-files.js'
+import { search } from '../../src/main/search.js'
 
 const fixtures = fileURLToPath(new URL('../fixtures/library/', import.meta.url))
 const library = join(fixtures, 'vault')
@@ -41,7 +43,26 @@ describe('tangents', () => {
       due: '2026-11-22',
       fingerprint: fingerprint(readFileSync(path, 'utf-8')),
       facts: { project: 'example-tool', origin: 'example-app', discovered: '2026-09-30', status: 'open' },
+      search: {
+        provenance: [
+          { value: 'example-tool', says: 'target: example-tool' },
+          { value: 'example-app', says: 'origin: example-app' },
+          { value: 'cache', says: 'keyword: cache' },
+          { value: 'lookups', says: 'keyword: lookups' },
+        ],
+        body: 'The example tool looks the same names up again on every run; a small cache would spare the repeated work.\n\n' +
+          'Origin: a review of example-app on its feature branch.\nSet aside because: set aside during other work\nWhat it would take: an hour of agent time.',
+        raised: '2026-09-30',
+      },
     })
+  })
+
+  it('gives the search a note with no head by its text alone, raised on no day', async () => {
+    const { matters } = await read({ library }, deps)
+    const m = matters.find((x) => x.what === 'A note written by hand with no head')
+    expect(m.search.provenance).toEqual([])
+    expect(m.search.raised).toBeNull()
+    expect(m.search.body).toBe(readFileSync(m.id, 'utf-8').trim())
   })
 
   it('reads due from the head and is due only when the date has come', async () => {
@@ -62,6 +83,20 @@ describe('tangents', () => {
   it('gives no project for a target of "none"', async () => {
     const { matters } = await read({ library }, deps)
     expect(matters.find((x) => x.what === 'An undated idea for no repository').facts.project).toBeNull()
+  })
+
+  it('gives the search no target of "none", so a search for "none" does not match an untargeted tangent', async () => {
+    const reading = await read({ library }, deps)
+    const m = reading.matters.find((x) => x.what === 'An undated idea for no repository')
+    expect(m.search.provenance.map((p) => p.says)).toEqual(['origin: example-app', 'keyword: idea'])
+    expect(search([{ id: 'tangents', reading }], 'none').total).toBe(0)
+  })
+
+  it('gives as keywords only those that are strings', () => {
+    expect(keywordFacts({ keywords: ['cache', { a: 1 }, 7, null, ' '] })).toEqual([{ value: 'cache', says: 'keyword: cache' }])
+    expect(keywordFacts({ keywords: { a: 1 } })).toEqual([])
+    expect(keywordFacts({ keywords: 'cache' })).toEqual([{ value: 'cache', says: 'keyword: cache' }])
+    expect(keywordFacts({})).toEqual([])
   })
 
   it('counts a note whose head is broken and says so', async () => {

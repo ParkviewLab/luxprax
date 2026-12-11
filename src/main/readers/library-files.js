@@ -9,6 +9,7 @@
 // checks`, for one, does not exist until the weekly check's first run makes it).
 
 import { readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { parseNote } from './frontmatter.js'
 import { fingerprint } from './fingerprint.js'
 
@@ -66,4 +67,59 @@ export function text(v) {
   if (v == null) return null
   const s = String(v).trim()
   return s === '' ? null : s
+}
+
+/** A property's texts, such as `keywords`: a list's items, or a single value as one; empty ones left out. */
+export function texts(v) {
+  return (Array.isArray(v) ? v : [v]).map(text).filter((s) => s != null)
+}
+
+/**
+ * A note's keywords as provenance for the search, each telling `keyword: <value>`.
+ * A keyword that is not a string, such as a mapping written by mistake, is passed over.
+ */
+export function keywordFacts(data) {
+  const keywords = data?.keywords
+  const strings = (Array.isArray(keywords) ? keywords : [keywords]).filter((k) => typeof k === 'string')
+  return texts(strings).map((k) => ({ value: k, says: `keyword: ${k}` }))
+}
+
+/**
+ * The words of a book for the search: the body of every Markdown note in its
+ * folder and in its chapters, the non-hidden folders within it at any depth,
+ * each after its head, joined by a blank line. A folder's notes come in the
+ * order of their names, then its chapters, each in the order of its name.
+ * Hidden files and folders and Syncthing conflict copies are passed over, as
+ * for the description note. A note or a chapter that cannot be read is named
+ * in `problems`, under `label`, the book as a problem names it (such as
+ * `Proposals/A book`), and its path within the book.
+ * @returns {Promise<string>}
+ */
+export async function bookText(folder, label, problems) {
+  const parts = []
+  await chapterText(folder, label, problems, parts)
+  return parts.filter(Boolean).join('\n\n')
+}
+
+/** Adds the bodies of a folder's notes, then its chapters', to `parts`; see bookText. */
+async function chapterText(folder, label, problems, parts) {
+  let entries
+  try {
+    entries = await listFolder(folder)
+  } catch (e) {
+    problems.push(`${label} could not be read (${e.code ?? e.message})`)
+    return
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name)
+  const visible = entries.filter((e) => !e.name.startsWith('.')).sort(byName)
+  for (const e of visible.filter((x) => x.isFile() && x.name.endsWith('.md') && !isConflictCopy(x.name))) {
+    try {
+      parts.push(parseNote(await readFile(join(folder, e.name), 'utf-8')).body.trim())
+    } catch (err) {
+      problems.push(`${label}/${e.name} could not be read (${err.code ?? err.message})`)
+    }
+  }
+  for (const e of visible.filter((x) => x.isDirectory())) {
+    await chapterText(join(folder, e.name), `${label}/${e.name}`, problems, parts)
+  }
 }

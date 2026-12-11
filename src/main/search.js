@@ -111,3 +111,14 @@ export function search(rows, query) {
   }
   return { query: trimmed, made: true, total: groups.reduce((n, g) => n + g.matches.length, 0), groups }
 }
+
+/**
+ * The rows with each matter's `search` property taken off, for a reading sent
+ * to the window: what the search reads is kept in the main process (design
+ * section 2, amended 10 December 2026). The rows given are not changed.
+ */
+export function withoutSearch(rows) {
+  return (rows ?? []).map((row) => (row.reading
+    ? { ...row, reading: { ...row.reading, matters: row.reading.matters.map(({ search: _search, ...matter }) => matter) } } // eslint-disable-line no-unused-vars
+    : row))
+}

@@ -26,13 +26,13 @@ async function search(deps, q, fields) {
 /** The open pull requests of an account's unarchived repositories, with their head branches. */
 export function searchPullRequests(deps, account) {
   return search(deps, `is:pr is:open archived:false user:${account}`,
-    '... on PullRequest { number title url createdAt isDraft headRefName repository { nameWithOwner } }')
+    '... on PullRequest { number title url body createdAt isDraft headRefName repository { nameWithOwner } }')
 }
 
 /** The open issues of an account's unarchived repositories. */
 export function searchIssues(deps, account) {
   return search(deps, `is:issue is:open archived:false user:${account}`,
-    '... on Issue { number title url createdAt repository { nameWithOwner } }')
+    '... on Issue { number title url body createdAt repository { nameWithOwner } }')
 }
 
 /** The unarchived repositories of an account, with their default branches. */

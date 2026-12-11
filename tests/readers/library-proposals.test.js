@@ -21,6 +21,7 @@ describe('proposals and ideas', () => {
       'Proposals/A book whose note is named otherwise (proposal)',
       'Proposals/A deferred proposal (deferred)',
       'Proposals/A proposal under consideration (proposal)',
+      'Proposals/A proposal with a chapter (proposal)',
       'Proposals/A ruled proposal (ruled)',
       'Ideas/An idea under consideration (proposal)',
     ])
@@ -44,7 +45,34 @@ describe('proposals and ideas', () => {
         form: 'Proposal',
         note: join(folder, '00 - A proposal under consideration.md'),
       },
+      search: {
+        provenance: [
+          { value: 'A proposal under consideration', says: 'in the book A proposal under consideration' },
+          { value: 'Example subject', says: 'subject: Example subject' },
+        ],
+        body: '# A proposal under consideration\n\nAn example book whose status is proposal.\n\n## Notes\n1. [[Overview|Overview]]\n\n# Overview\n\nA page of the book.',
+        raised: null,
+      },
     })
+  })
+
+  it('gives the search a book\'s keywords, and the text of its notes without their heads or a conflict copy', async () => {
+    const { matters, problems } = await read({ library }, deps)
+    const m = matters.find((x) => x.what === 'A ruled proposal')
+    expect(m.search.provenance.map((p) => p.says)).toEqual(['in the book A ruled proposal', 'subject: Example subject', 'keyword: ballot', 'keyword: vote'])
+    expect(m.search.body).toContain('A page of the book.')
+    expect(m.search.body).not.toContain('status:')
+    expect(m.search.body).not.toContain('a conflict copy')
+    expect(problems.some((p) => p.includes('A ruled proposal'))).toBe(false)
+  })
+
+  it('gives the search the text of the notes in a book\'s chapter folders, without their heads or a conflict copy', async () => {
+    const { matters, problems } = await read({ library }, deps)
+    const m = matters.find((x) => x.what === 'A proposal with a chapter')
+    expect(m.search.body).toBe('# A proposal with a chapter\n\nAn example book whose notes are partly in a chapter folder.\n\n' +
+      '## Notes\n1. [[Field notes/A chapter note|A chapter note]]\n\n# A chapter note\n\nA note inside a chapter, about the kingcup by the stream.')
+    expect(m.search.body).not.toContain('marshwort')
+    expect(problems.some((p) => p.includes('A proposal with a chapter'))).toBe(false)
   })
 
   it('is due by the description note\'s due', async () => {
