@@ -166,10 +166,10 @@ Approved by the owner on 29 November 2026 ("Yes, approved"), from a drawing plac
 
 ### The search
 
-Designed 10 December 2026 to requirement 22. The layout, the order and the means of dismissing were settled by the owner against drawings that day; the rest is the design's.
+Designed 10 December 2026 to requirement 22. The layout, the order, the foot and searching as the owner types were settled by the owner against drawings that day (requirement 22); the box's place, the keys, the two characters, the cross and the other means of dismissing are the design's.
 
 - **The box** stands in the bar, before the three controls, with the word "Search" in it until something is typed, and a cross to clear it whilst it holds text. Command-F on macOS, Control-F on Ubuntu, puts the cursor in it.
-- **A search is made from the second character,** as each character is typed, and again with each new reading whilst its results are shown. It reads nothing: it filters the latest reading (section 2), in the main process, and the window is given the matches without their text.
+- **A search is made from the second character,** as each character is typed, and again with each new reading whilst its results are shown. In the window it reads nothing: it filters the latest reading (section 2), in the main process, and the window is given the matches without their text. The agents' tool reads afresh, as every tool does (section 6).
 - **What is matched,** the case ignored, as a plain run of characters: the matter's title; then its provenance, by kind: the repository (in-flight ideas, runbooks' open items, pull requests, issues, merges not yet released); `target`, `origin` and each keyword (tangents); the book's folder name, `subject` and each keyword (near-term plans, proposals and ideas); the runbook's file name; the task's name (reports of scheduled runs); then the matter's own text: the note (tangents); every note of the book (near-term plans, proposals and ideas); the entry, from its heading to the next heading of its level (in-flight ideas); the item with its nested lines (runbooks' open items); the report (reports of scheduled runs); the text GitHub holds (pull requests and issues read through `gh`). Merges not yet released have no text of their own.
 - **The reason shown** is the first that applies, in that order: "in the title"; the fact of provenance that matched, such as "target: luxprax" or "in luxprax's in-flight ideas"; "mentioned in the text".
 - **The results** take the right column in place of Spotlighted or an opened row, under the heading "Search: " and the string, with the number found. Each kind with a match is one line, as a repository is in the in-flight ideas' tree: a chevron, the kind's label, its count; closed at first, opened and closed by selecting it, and left open as the list narrows or a new reading arrives. Opened, it lists its matters, each drawn as an opened row draws it and opened in its home in the same way (section 8), with one line beneath giving the reason and the day raised where there is one. Kinds with no match are left out. The list scrolls within the column; the heading and the foot stay where they are.
@@ -177,7 +177,7 @@ Designed 10 December 2026 to requirement 22. The layout, the order and the means
 - **The foot** is that of an opened row, "← Spotlighted" with its count.
 - **The search is dismissed** by "← Spotlighted", by selecting a row of Everything, by the cross, or by Escape in the box. Each empties the box, so that it never shows a search whose results are not on screen, and leaves the column as that action otherwise would.
 
-**Not yet given a day, and how each could be (10 December 2026).** In-flight ideas and runbooks' open items could take the day of the commit that added the entry, from the clone's history; the Library's books, a property in the description note or the vault's own history; pull requests read through the Engineering Dashboard, a field added to the Dashboard's answer, which today gives neither a day nor a pull request's text, so that such a pull request is matched on its title and repository alone. None is built; each is weighed when its kind's order proves a nuisance.
+**Not yet given a day, and how each could be (10 December 2026).** In-flight ideas, and runbooks' open items that state no `noted` day, could take the day of the commit that added the entry, from the clone's history; the Library's books, a property in the description note or the vault's own history; pull requests read through the Engineering Dashboard, a field added to the Dashboard's answer, which today gives neither a day nor a pull request's text, so that such a pull request is matched on its title and repository alone. None is built; each is weighed when its kind's order proves a nuisance.
 
 ### The figure in the menu bar
 
@@ -277,7 +277,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 
 - **An MCP server inside the running application,** answering over HTTP on the machine itself and nowhere else, at a fixed port taken from the lab's range. PensaGrex and phonorheos, the lab's other desktop applications that serve agents, do exactly this (read in the owner's registrations on the day: `http://127.0.0.1:35899/mcp` and `http://127.0.0.1:35861/mcp`). The port is 35870 (below).
 - **Registered once on each workstation** as the other servers are. When Luxprax is not running its tools are absent, which is the plain truth of the matter and is what happens with PensaGrex.
-- **Four tools, and no more.**
+- **Four tools, and no more.** *Altered 10 December 2026: five, with `search`; see the amendment at the end of this section.*
 
 | Tool | What it gives or does |
 |---|---|
@@ -291,7 +291,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 - **The server's instructions to an agent** say what Luxprax lists (the nine kinds of matter and the Spotlighted list), and three things more: that what it reads may have changed the moment after and is to be read again before being relied on; that a waiting matter is a question for the owner and is not to be acted on silently; and that an entry is spotlighted because it bears on the work in hand, with the reason given, not to draw attention to the agent's own work.
 - **`spotlight` refuses** a link that names no outstanding matter, and an entry already in the list, saying which.
 
-**Ground.** The form follows the two applications that already serve agents on the owner's machines, so nothing new is asked of a workstation's set-up. Four tools are what requirement 12 names: reading the lists, reading the spotlight, and adding to it. Whatever a tool does not offer cannot be done by mistake, which is how "only a person removes" is kept without relying on an agent's obedience.
+**Ground.** The form follows the two applications that already serve agents on the owner's machines, so nothing new is asked of a workstation's set-up. Four tools are what requirement 12 names: reading the lists, reading the spotlight, and adding to it. *Altered 10 December 2026: a fifth, `search`, is what requirement 22 adds.* Whatever a tool does not offer cannot be done by mistake, which is how "only a person removes" is kept without relying on an agent's obedience.
 
 **Settled in building it, 5 December 2026** (for 0.3.0; [decisions](decisions.md), 5 December 2026). What the section above left open, and nothing it approved altered:
 
@@ -307,7 +307,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 
 **For the workstation runbook, not for this design:** Luxprax becomes one more application and one more MCP registration that a workstation needs. That belongs to the workstation plan's list of requirements, and is recorded as the Discovered Tangent "Add Luxprax to the applications the workstation set-up installs" (29 November 2026), which also carries the server's registration.
 
-**Amended 10 December 2026,** to requirement 22: a fifth tool, `search`, which changes nothing. It takes `query`, a string of two characters or more, and gives the matches the window shows for it (section 4, "The search"), grouped by kind in the window's order, each matter in the form `list_waiting` gives it, with its kind, the reason it matched and the day it was raised, and never its text. Without `category` every kind with a match is given whole; with `category` that kind alone, in pages, as `list_waiting` pages it.
+**Amended 10 December 2026,** to requirement 22: a fifth tool, `search`, which changes nothing. It takes `query`, a string of two characters or more, and gives the matches the window shows for it (section 4, "The search"), grouped by kind in the window's order, each matter in the form `list_waiting` gives it, with its kind, the reason it matched and the day it was raised, and never its text. Like every tool, it reads afresh at the moment of asking, and gives the number of its reading. Without `category` every kind with a match is given whole; with `category` that kind alone, in pages, with `offset` and `next_offset`, a later page given from the reading of its first, as `list_waiting` pages it.
 
 ## 7. The weekly check
 
