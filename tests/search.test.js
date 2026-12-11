@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, it, expect } from 'vitest'
+import { fileURLToPath } from 'node:url'
 import { search, MIN_LENGTH } from '../src/main/search.js'
+import { readAll } from '../src/main/readers/index.js'
 
 const m = (what, search) => ({ what, search })
 
@@ -50,5 +52,24 @@ describe('the search', () => {
   it('keeps home order where no matter of a kind is dated', () => {
     const r = search(rows({ inflight: [m('lux 3', null), m('lux 1', null), m('lux 2', null)] }), 'lux')
     expect(r.groups[0].matches.map((x) => x.matter.what)).toEqual(['lux 3', 'lux 1', 'lux 2'])
+  })
+})
+
+describe('the search over a reading of the fixtures', () => {
+  const fixtures = (p) => fileURLToPath(new URL(`fixtures/${p}`, import.meta.url))
+  const settings = {
+    library: fixtures('library/vault'),
+    repositoryFolders: [fixtures('files/repos/ParkviewLab'), fixtures('files/repos/garycoding')],
+    runbooksRepository: 'Development-Lab',
+    githubAccounts: [],
+  }
+  const deps = { now: () => new Date('2026-12-05T12:00:00'), home: fixtures('no-such-home'), env: {}, gh: async () => { throw new Error('no gh') }, fetch: async () => { throw new Error('no net') } }
+
+  it('finds an in-flight idea by its repository\'s name alone', async () => {
+    const { rows } = await readAll(settings, deps)
+    const r = search(rows, 'site')
+    const inflight = r.groups.find((g) => g.id === 'inflight')
+    expect(inflight.matches.map((x) => x.matter.what)).toEqual(['A page for each release', 'A darker footer'])
+    for (const x of inflight.matches) expect(x.reason).toEqual({ kind: 'provenance', says: "in site's in-flight ideas" })
   })
 })
