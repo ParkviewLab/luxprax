@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
-import { search, MIN_LENGTH } from '../src/main/search.js'
+import { search, MIN_LENGTH, withoutSearch } from '../src/main/search.js'
 import { readAll } from '../src/main/readers/index.js'
 
 const m = (what, search) => ({ what, search })
@@ -71,5 +71,15 @@ describe('the search over a reading of the fixtures', () => {
     const inflight = r.groups.find((g) => g.id === 'inflight')
     expect(inflight.matches.map((x) => x.matter.what)).toEqual(['A page for each release', 'A darker footer'])
     for (const x of inflight.matches) expect(x.reason).toEqual({ kind: 'provenance', says: "in site's in-flight ideas" })
+  })
+})
+
+describe('a reading for the window', () => {
+  it('carries no search property, and leaves the rows given unchanged', () => {
+    const given = rows({ tangents: [m('a', { provenance: [], body: 'secret text', raised: null })], issues: null })
+    const out = withoutSearch(given)
+    expect(out[0].reading.matters[0]).toEqual({ what: 'a' })
+    expect(out[1].reading).toBeNull()
+    expect(given[0].reading.matters[0].search.body).toBe('secret text')
   })
 })
