@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createSearching, isFindKey, noMatchLine, reasonLine, searchable, searchFolders, searchHeading } from '../src/renderer/src/searching.js'
+import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, reasonLine, searchable, searchFolders, searchHeading } from '../src/renderer/src/searching.js'
 import { search } from '../src/main/search.js'
 import { forWindow, handleSearch } from '../src/main/search-ipc.js'
 
@@ -136,7 +136,7 @@ describe('the answer in the right column', () => {
     const render = /function renderSearch\(right, answer\) \{[\s\S]*?\n\}/.exec(main)[0]
     expect(render).toMatch(/const none = noMatchLine\(answer\)\n\s*if \(none\) body\.append\(el\('p', 'none-yet small', none\)\)/)
     // Before the first reading the window has no reading of its own, and still shows such an answer.
-    expect(main).toContain('const answer = shown && (view.reading || shown.read === false) ? shown : null')
+    expect(main).toContain('return shown && (view.reading || shown.read === false) ? shown : null')
   })
 
   it('says beneath each match why it matched and the day it was raised', () => {
@@ -183,8 +183,8 @@ describe('dismissing the search', () => {
     expect(main).toContain("back.addEventListener('click', () => open(null))")
   })
 
-  it('by the cross and by Escape in the box, which return the column to Spotlighted', () => {
-    expect(main).toMatch(/function dismissSearch\(\) \{\n\s*if \(searching\.shown\(\)\) open\(null\)\n\s*else clearSearch\(\)/)
+  it('by the cross and by Escape in the box, each of which empties the box by dismissSearch()', () => {
+    expect(main).toMatch(/function dismissSearch\(\) \{\n\s*clearSearch\(\)/)
     expect(main).toMatch(/\$\('search-clear'\)\.addEventListener\('click', \(\) => \{\n\s*dismissSearch\(\)/)
     expect(main).toMatch(/searchBox\.addEventListener\('keydown', \(e\) => \{\n\s*if \(e\.key === 'Escape' && searchBox\.value\) \{\n\s*e\.preventDefault\(\)\n\s*dismissSearch\(\)/)
   })
@@ -204,7 +204,57 @@ describe('dismissing the search', () => {
     expect(main).not.toMatch(/if \(searching\.shown\(\) && view\.settings\)/)
   })
 
+  it('leaves "← Spotlighted" going to Spotlighted and a row of Everything opening that row', () => {
+    const dismiss = /function dismissSearch\(\) \{[\s\S]*?\n\}/.exec(main)[0]
+    expect(dismiss).not.toContain('open(')
+    expect(main).toMatch(/function open\(id\) \{\n\s*\/\/[^\n]*\n\s*clearSearch\(\)\n\s*if \(id !== view\.opened\) \{\n\s*view\.showRest = false\n\s*view\.openRepositories = new Set\(\)\n\s*\}\n\s*view\.opened = id\n\s*render\(\)/)
+  })
+
   it('is made again over each new reading whilst it is shown', () => {
     expect(main).toMatch(/api\.onReading\(\(reading\) => \{[\s\S]*?searching\.refresh\(\)\n\}\)/)
+  })
+})
+
+// The owner's ruling of 10 December 2026: a row opened, then a search typed, then the search cleared by the cross or Escape.
+describe('a search over an opened row', () => {
+  const drawn = [{ id: 'tangents' }, { id: 'inflight' }, { id: 'issues' }]
+
+  it('hides the opened row\'s mark and the pointer whilst the search is shown, and shows them again when it is not', async () => {
+    expect(markedRow('tangents', true)).toBeNull()
+    expect(markedRow('tangents', false)).toBe('tangents')
+    expect(markedRow(null, false)).toBeNull()
+    // Typing back below two characters shows no search, and so the mark again.
+    const { s, type } = searchingOver()
+    await type('lux')
+    expect(markedRow('tangents', !!s.shown())).toBeNull()
+    await type('l')
+    expect(markedRow('tangents', !!s.shown())).toBe('tangents')
+    // The window asks the same of the search as the right column does, in drawing the rows and in placing the pointer.
+    expect(main).toMatch(/function searchAnswer\(\) \{\n\s*const shown = searching\.shown\(\)\n\s*return shown && \(view\.reading \|\| shown\.read === false\) \? shown : null/)
+    expect(main).toMatch(/function renderRight\(\) \{[\s\S]*?const answer = searchAnswer\(\)/)
+    const renderRows = /function renderRows\(\) \{[\s\S]*?\n\}/.exec(main)[0]
+    expect(renderRows).toContain('const marked = markedRow(view.opened, !!searchAnswer())')
+    expect(renderRows).toContain("row-grid${row.id === marked ? ' opened' : ''}")
+    const pointer = /function placePointer\(\) \{[\s\S]*?\n\}/.exec(main)[0]
+    expect(pointer).toContain('const marked = markedRow(view.opened, !!searchAnswer())')
+    expect(pointer).toMatch(/const row = marked && \$\('rows'\)\.querySelector\(`\[data-id="\$\{marked\}"\]`\)\n\s*if \(!row\) \{\n\s*pointer\.hidden = true/)
+  })
+
+  it('brings back by the cross and Escape the row that was open, as it was, or Spotlighted where none was', () => {
+    expect(afterDismiss('tangents', drawn)).toBe('tangents')
+    expect(afterDismiss('inflight', drawn)).toBe('inflight')
+    expect(afterDismiss(null, drawn)).toBeNull()
+    const dismiss = /function dismissSearch\(\) \{[\s\S]*?\n\}/.exec(main)[0]
+    expect(dismiss).toMatch(/clearSearch\(\)\n\s*const opened = afterDismiss\(view\.opened, rows\(\)\)/)
+    // The row's own state (its repositories opened, its matters not due shown) is kept where the row comes back.
+    expect(dismiss).toMatch(/if \(opened !== view\.opened\) \{\n\s*view\.showRest = false\n\s*view\.openRepositories = new Set\(\)\n\s*\}\n\s*view\.opened = opened\n\s*render\(\)/)
+    // The search keeps none of the row's state, and clearing it changes none.
+    const searchingSource = read('src/renderer/src/searching.js')
+    expect(searchingSource).not.toMatch(/openRepositories|showRest|view\./)
+  })
+
+  it('goes to Spotlighted where the row that was open has gone from the reading', () => {
+    expect(afterDismiss('runbooks', drawn)).toBeNull()
+    expect(afterDismiss('tangents', [])).toBeNull()
   })
 })

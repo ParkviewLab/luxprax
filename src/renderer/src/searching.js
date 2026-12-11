@@ -62,7 +62,10 @@ export function createSearching({ box, run, onChange }) {
       else opened.add(id)
       onChange()
     },
-    /** Empties the box and shows no search; the caller draws the window again. */
+    /**
+     * Empties the box and shows no search; the caller draws the window again.
+     * The row open beneath the search is the page's, and is left as it was.
+     */
     clear() {
       box.value = ''
       shown = null
@@ -80,6 +83,24 @@ export function noMatchLine(answer) {
   if (answer.read === false) return 'nothing has been read yet'
   return answer.total ? null : 'nothing matches'
 }
+
+/**
+ * The row marked as opened in Everything, with the pointer beside it: the
+ * opened row's id, or null whilst a search is shown, since the right column
+ * is then not showing that row.
+ * @param {string|null} opened  the id of the opened row, or null for Spotlighted
+ * @param {boolean} searchShown
+ */
+export const markedRow = (opened, searchShown) => (searchShown ? null : opened)
+
+/**
+ * What the cross and Escape bring back when they dismiss the search: the row
+ * that was open, or Spotlighted (null) where none was or where that row has
+ * since gone from the reading.
+ * @param {string|null} opened  the id of the row open beneath the search, or null
+ * @param {{id: string}[]} rows  the rows now drawn
+ */
+export const afterDismiss = (opened, rows) => (opened && rows.some((r) => r.id === opened) ? opened : null)
 
 /** The heading over the answer: 'Search: <query>'. */
 export const searchHeading = (answer) => `Search: ${answer.query}`

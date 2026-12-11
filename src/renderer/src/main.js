@@ -17,7 +17,9 @@
 // it); the bar's date of the newest report opens that report. The bar's
 // search box (searching.js) shows its answer in the right column, as a tree
 // by kind, until it is dismissed: by "← Spotlighted", by choosing a row, by
-// its cross, or by Escape in the box, each of which empties the box.
+// its cross, or by Escape in the box, each of which empties the box. Whilst it
+// is shown, the opened row's mark and pointer are hidden; the cross and Escape
+// bring back the row that was open, as it was, or Spotlighted.
 
 import { CATEGORIES } from '../../main/readers/matter.js'
 import {
@@ -40,7 +42,7 @@ import { dashboardControl } from './settings-format.js'
 import { showVersion } from './version.js'
 import { checkControl, lastReportCell } from './check.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
-import { createSearching, isFindKey, noMatchLine, reasonLine, searchFolders, searchHeading } from './searching.js'
+import { afterDismiss, createSearching, isFindKey, markedRow, noMatchLine, reasonLine, searchFolders, searchHeading } from './searching.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -83,8 +85,9 @@ function renderTotal() {
 function renderRows() {
   const list = $('rows')
   list.replaceChildren()
+  const marked = markedRow(view.opened, !!searchAnswer())
   for (const row of rows()) {
-    const item = el('div', `row row-grid${row.id === view.opened ? ' opened' : ''}`)
+    const item = el('div', `row row-grid${row.id === marked ? ' opened' : ''}`)
     item.setAttribute('role', 'listitem')
     item.tabIndex = 0
     item.dataset.id = row.id
@@ -111,10 +114,11 @@ function renderRows() {
   placePointer()
 }
 
-/** The pointer on the rule between the columns, level with the opened row. */
+/** The pointer on the rule between the columns, level with the opened row; hidden whilst a search is shown. */
 function placePointer() {
   const pointer = $('pointer')
-  const row = view.opened && $('rows').querySelector(`[data-id="${view.opened}"]`)
+  const marked = markedRow(view.opened, !!searchAnswer())
+  const row = marked && $('rows').querySelector(`[data-id="${marked}"]`)
   if (!row) {
     pointer.hidden = true
     return
@@ -302,13 +306,20 @@ function renderSearch(right, answer) {
 // typing) keeps how far it was scrolled; another list starts at its top.
 let drawn = null
 
+/**
+ * The search's answer as the right column shows it, or null where it shows
+ * none. An answer asked for before the first reading is shown, saying so; it
+ * has no matches, which are drawn only with a reading.
+ */
+function searchAnswer() {
+  const shown = searching.shown()
+  return shown && (view.reading || shown.read === false) ? shown : null
+}
+
 function renderRight() {
   const right = $('right')
   const row = view.opened && rows().find((r) => r.id === view.opened)
-  // An answer asked for before the first reading is shown, saying so; it has
-  // no matches, which are drawn only with a reading.
-  const shown = searching.shown()
-  const answer = shown && (view.reading || shown.read === false) ? shown : null
+  const answer = searchAnswer()
   const showing = answer ? 'search' : row ? row.id : ''
   const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
   // A folder's line (a repository's, or a kind's in the search) that had the keyboard keeps it, as a row does.
@@ -387,10 +398,21 @@ function clearSearch() {
   $('search-clear').hidden = true
 }
 
-/** The cross, or Escape in the box: where a search is shown, the right column returns to Spotlighted. */
+/**
+ * The cross, or Escape in the box: the box is emptied, and the right column
+ * brings back what the search replaced, the row that was open as it was (its
+ * repositories opened, and its matters not due shown, as they were), or
+ * Spotlighted where none was or where that row has gone from the reading.
+ */
 function dismissSearch() {
-  if (searching.shown()) open(null)
-  else clearSearch()
+  clearSearch()
+  const opened = afterDismiss(view.opened, rows())
+  if (opened !== view.opened) {
+    view.showRest = false
+    view.openRepositories = new Set()
+  }
+  view.opened = opened
+  render()
 }
 
 searchBox.addEventListener('input', () => {
