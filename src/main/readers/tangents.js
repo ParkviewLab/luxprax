@@ -18,8 +18,8 @@
 // date discovered and the status. Luxprax gives no answer to a matter, so
 // what was last said is null.
 //
-// For the search (../search.js): the provenance is the target, the origin
-// and each keyword, in that order; the body is the note's text after its
+// For the search (../search.js): the provenance is the target (unless it is
+// `none`), the origin and each keyword, in that order; the body is the note's text after its
 // head; the day raised is `discovered`.
 
 import { join } from 'node:path'
@@ -39,7 +39,8 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
   for (const name of await listNotes(folder, problems)) {
     const path = join(folder, name)
     const { data, body, fingerprint } = await readNote(path, problems)
-    const target = text(data.target)
+    // A target of `none` names no repository: no project, and nothing to search by.
+    const target = text(data.target) === 'none' ? null : text(data.target)
     const origin = text(data.origin)
     const discovered = asDate(data.discovered)
     matters.push({
@@ -51,7 +52,7 @@ export async function read(settings, deps) { // eslint-disable-line no-unused-va
       due: asDate(data.due),
       fingerprint,
       facts: {
-        project: target === 'none' ? null : target,
+        project: target,
         origin,
         discovered,
         status: text(data.status),

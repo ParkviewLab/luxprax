@@ -74,9 +74,14 @@ export function texts(v) {
   return (Array.isArray(v) ? v : [v]).map(text).filter((s) => s != null)
 }
 
-/** A book's keywords as provenance for the search, each telling `keyword: <value>`. */
+/**
+ * A note's keywords as provenance for the search, each telling `keyword: <value>`.
+ * A keyword that is not a string, such as a mapping written by mistake, is passed over.
+ */
 export function keywordFacts(data) {
-  return texts(data?.keywords).map((k) => ({ value: k, says: `keyword: ${k}` }))
+  const keywords = data?.keywords
+  const strings = (Array.isArray(keywords) ? keywords : [keywords]).filter((k) => typeof k === 'string')
+  return texts(strings).map((k) => ({ value: k, says: `keyword: ${k}` }))
 }
 
 /**

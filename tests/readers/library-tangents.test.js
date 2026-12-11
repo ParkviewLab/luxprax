@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs'
 import { fingerprint } from '../../src/main/readers/fingerprint.js'
 import { read, setAsideBecause } from '../../src/main/readers/tangents.js'
 import { isDue } from '../../src/main/readers/matter.js'
+import { keywordFacts } from '../../src/main/readers/library-files.js'
+import { search } from '../../src/main/search.js'
 
 const fixtures = fileURLToPath(new URL('../fixtures/library/', import.meta.url))
 const library = join(fixtures, 'vault')
@@ -81,6 +83,20 @@ describe('tangents', () => {
   it('gives no project for a target of "none"', async () => {
     const { matters } = await read({ library }, deps)
     expect(matters.find((x) => x.what === 'An undated idea for no repository').facts.project).toBeNull()
+  })
+
+  it('gives the search no target of "none", so a search for "none" does not match an untargeted tangent', async () => {
+    const reading = await read({ library }, deps)
+    const m = reading.matters.find((x) => x.what === 'An undated idea for no repository')
+    expect(m.search.provenance.map((p) => p.says)).toEqual(['origin: example-app', 'keyword: idea'])
+    expect(search([{ id: 'tangents', reading }], 'none').total).toBe(0)
+  })
+
+  it('gives as keywords only those that are strings', () => {
+    expect(keywordFacts({ keywords: ['cache', { a: 1 }, 7, null, ' '] })).toEqual([{ value: 'cache', says: 'keyword: cache' }])
+    expect(keywordFacts({ keywords: { a: 1 } })).toEqual([])
+    expect(keywordFacts({ keywords: 'cache' })).toEqual([{ value: 'cache', says: 'keyword: cache' }])
+    expect(keywordFacts({})).toEqual([])
   })
 
   it('counts a note whose head is broken and says so', async () => {
