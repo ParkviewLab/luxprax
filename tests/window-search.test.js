@@ -4,9 +4,9 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createSearching, isFindKey, reasonLine, searchable, searchFolders, searchHeading } from '../src/renderer/src/searching.js'
+import { createSearching, isFindKey, noMatchLine, reasonLine, searchable, searchFolders, searchHeading } from '../src/renderer/src/searching.js'
 import { search } from '../src/main/search.js'
-import { forWindow } from '../src/main/search-ipc.js'
+import { forWindow, handleSearch } from '../src/main/search-ipc.js'
 
 const read = (file) => readFileSync(join(__dirname, '..', file), 'utf-8')
 const main = read('src/renderer/src/main.js')
@@ -121,6 +121,22 @@ describe('the answer in the right column', () => {
     expect(searchFolders(s.shown(), s.isOpen)[0]).toMatchObject({ id: 'tangents', count: 2, open: true })
     s.toggle('tangents')
     expect(folders().tangents).toBe(false)
+  })
+
+  it('says that nothing has been read yet where it was asked for before the first reading, and otherwise that nothing matches', async () => {
+    const handlers = new Map()
+    handleSearch({ ipcMain: { handle: (name, fn) => handlers.set(name, fn) }, latest: () => null })
+    const box = { value: 'lux' }
+    const s = createSearching({ box, run: async (q) => handlers.get('search:run')({}, q), onChange: () => {} })
+    await s.input()
+    expect(s.shown()).toMatchObject({ query: 'lux', total: 0, groups: [] })
+    expect(noMatchLine(s.shown())).toBe('nothing has been read yet')
+    expect(noMatchLine(forWindow(search(reading.rows, 'nowhere')))).toBe('nothing matches')
+    expect(noMatchLine(forWindow(search(reading.rows, 'lux')))).toBeNull()
+    const render = /function renderSearch\(right, answer\) \{[\s\S]*?\n\}/.exec(main)[0]
+    expect(render).toMatch(/const none = noMatchLine\(answer\)\n\s*if \(none\) body\.append\(el\('p', 'none-yet small', none\)\)/)
+    // Before the first reading the window has no reading of its own, and still shows such an answer.
+    expect(main).toContain('const answer = shown && (view.reading || shown.read === false) ? shown : null')
   })
 
   it('says beneath each match why it matched and the day it was raised', () => {

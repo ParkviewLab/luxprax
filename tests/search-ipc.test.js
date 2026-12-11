@@ -41,8 +41,13 @@ describe('the search, as the window asks for it', () => {
     expect(tangent.search.body).toBe('More text.')
   })
 
-  it('searches nothing before the first reading, and nothing for a single character', () => {
-    expect(handler(() => null)('luxprax')).toEqual({ query: 'luxprax', made: true, total: 0, groups: [] })
+  it('searches nothing for a single character', () => {
     expect(handler(() => reading)('l')).toEqual({ query: 'l', made: false, total: 0, groups: [] })
+  })
+
+  it('answers before the first reading that nothing has been read, not that nothing matches', () => {
+    expect(handler(() => null)('luxprax')).toEqual({ query: 'luxprax', made: true, total: 0, groups: [], read: false })
+    expect(handler(() => reading)('luxprax')).not.toHaveProperty('read')
+    expect(handler(() => ({ rows: [] }))('luxprax')).toEqual({ query: 'luxprax', made: true, total: 0, groups: [] })
   })
 })

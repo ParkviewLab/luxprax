@@ -40,7 +40,7 @@ import { dashboardControl } from './settings-format.js'
 import { showVersion } from './version.js'
 import { checkControl, lastReportCell } from './check.js'
 import { initSpotlight, refreshSpotlight, spotlightBody, spotlightControl, spotlightCount } from './spotlight.js'
-import { createSearching, isFindKey, reasonLine, searchFolders, searchHeading } from './searching.js'
+import { createSearching, isFindKey, noMatchLine, reasonLine, searchFolders, searchHeading } from './searching.js'
 
 const api = window.luxprax
 const $ = (id) => document.getElementById(id)
@@ -281,7 +281,8 @@ function foot() {
 function renderSearch(right, answer) {
   right.append(heading(searchHeading(answer), el('span', 'heading-figure display', String(answer.total))))
   const body = el('div', 'right-body')
-  if (!answer.total) body.append(el('p', 'none-yet small', 'nothing matches'))
+  const none = noMatchLine(answer)
+  if (none) body.append(el('p', 'none-yet small', none))
   for (const folder of searchFolders(answer, searching.isOpen)) {
     const row = rows().find((r) => r.id === folder.id)
     const items = () =>
@@ -304,7 +305,10 @@ let drawn = null
 function renderRight() {
   const right = $('right')
   const row = view.opened && rows().find((r) => r.id === view.opened)
-  const answer = view.reading && searching.shown()
+  // An answer asked for before the first reading is shown, saying so; it has
+  // no matches, which are drawn only with a reading.
+  const shown = searching.shown()
+  const answer = shown && (view.reading || shown.read === false) ? shown : null
   const showing = answer ? 'search' : row ? row.id : ''
   const top = showing === drawn ? (right.querySelector('.right-body')?.scrollTop ?? 0) : 0
   // A folder's line (a repository's, or a kind's in the search) that had the keyboard keeps it, as a row does.

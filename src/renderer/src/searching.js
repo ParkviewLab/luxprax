@@ -71,6 +71,16 @@ export function createSearching({ box, run, onChange }) {
   }
 }
 
+/**
+ * What the column says where the answer has no match: that nothing has been
+ * read yet, where it was asked for before the first reading (search-ipc.js
+ * marks it so); that nothing matches, otherwise; or null where it has matches.
+ */
+export function noMatchLine(answer) {
+  if (answer.read === false) return 'nothing has been read yet'
+  return answer.total ? null : 'nothing matches'
+}
+
 /** The heading over the answer: 'Search: <query>'. */
 export const searchHeading = (answer) => `Search: ${answer.query}`
 

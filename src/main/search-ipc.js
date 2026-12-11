@@ -33,7 +33,15 @@ export function forWindow(result) {
  * @param {Object} o
  * @param {{handle: Function}} o.ipcMain
  * @param {() => ({rows: Object[]}|null)} o.latest  the latest reading, or null before the first
+ *
+ * Before the first reading the answer has no matches and carries `read: false`.
  */
 export function handleSearch({ ipcMain, latest }) {
-  ipcMain.handle('search:run', (_event, query) => forWindow(search(latest()?.rows ?? [], String(query ?? ''))))
+  ipcMain.handle('search:run', (_event, query) => {
+    const reading = latest()
+    const answer = forWindow(search(reading?.rows ?? [], String(query ?? '')))
+    // Before the first reading nothing has been searched, and the answer says
+    // so, so that the window does not say that nothing matches.
+    return reading ? answer : { ...answer, read: false }
+  })
 }
