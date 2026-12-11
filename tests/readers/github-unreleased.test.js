@@ -30,6 +30,18 @@ describe('merges not yet released', () => {
     expect(r.problems.join(' ')).toMatch(/cities-of-progress: only the first 250 of 401/)
   })
 
+  it('gives the search the repository alone, with no body and no day, by either path', async () => {
+    for (const answers of [answering(), unreachable]) {
+      const r = await read(settings, deps({ answers }))
+      const m = r.matters.find((x) => x.id === 'ParkviewLab/garnet-scoping')
+      expect(m.search).toEqual({
+        provenance: [{ value: 'ParkviewLab/garnet-scoping', says: 'in ParkviewLab/garnet-scoping' }, { value: 'garnet-scoping', says: 'in ParkviewLab/garnet-scoping' }],
+        body: null,
+        raised: null,
+      })
+    }
+  })
+
   it('is exact where the owner\'s account is not read', async () => {
     const r = await read({ ...settings, githubAccounts: ['ParkviewLab'] }, deps({ answers: answering() }))
     expect(r.approximate).toBe(false)

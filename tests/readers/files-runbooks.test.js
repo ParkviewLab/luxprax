@@ -44,6 +44,21 @@ describe('the runbooks reader', () => {
     ])
     expect(matters[0].id).toMatch(/server\.md:11$/)
   })
+  it('gives the search the repository by both its names and the runbook\'s file name, the item\'s whole text and its date', async () => {
+    const { matters } = await read(settings, {})
+    expect(matters[1].search).toEqual({
+      provenance: [
+        { value: 'Development-Lab', says: "in Development-Lab's runbooks" },
+        { value: 'garycoding/Development-Lab', says: "in Development-Lab's runbooks" },
+        { value: 'server.md', says: 'in the runbook server.md' },
+      ],
+      body: '2026-12-03: a trial on `a workstation` ran `update` twice. It showed six faults, each corrected. - A nested point belongs to the item above.',
+      raised: '2026-12-03',
+    })
+    expect(matters[0].search.raised).toBeNull()
+    expect(matters[4].search.provenance[2]).toEqual({ value: 'workstations.md', says: 'in the runbook workstations.md' })
+  })
+
   it('fails when the repository of runbooks is not found', async () => {
     await expect(read({ ...settings, runbooksRepository: 'Elsewhere' }, {})).rejects.toThrow(/Elsewhere/)
   })

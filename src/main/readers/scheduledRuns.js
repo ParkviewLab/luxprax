@@ -37,11 +37,16 @@
 // The facts: a run's task, the day it finished and its closing summary, which
 // design section 8 shows where the app's link fails. Neither records why it
 // waits or what was last said of it.
+//
+// For the search (../search.js): the provenance is the task's name; the body
+// is the report's text as the record holds it, which is the run's closing
+// summary (the record does not hold the session's transcript); the day raised
+// is the day the run finished.
 
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { asDate } from './frontmatter.js'
-import { localDate } from './matter.js'
+import { localDate, provenance } from './matter.js'
 import { listFolder, listNotes, readNote, text } from './library-files.js'
 
 /** The scheduled task whose runs are the weekly check's reports, counted as notes. */
@@ -162,6 +167,7 @@ async function readRuns(deps, problems) {
     if (!outstanding) continue
     const name = names.get(task) ?? text(record.title) ?? task
     const day = finished != null ? localDate(new Date(finished)) : null
+    const summary = text(record.turnWrapUp?.description) ?? text(record.postTurnSummary?.status_detail)
     found.push({ at: finished ?? 0, matter: {
       category: 'scheduledRuns',
       id: record.sessionId,
@@ -173,8 +179,9 @@ async function readRuns(deps, problems) {
         kind: 'scheduled run',
         task,
         finished: day,
-        summary: text(record.turnWrapUp?.description) ?? text(record.postTurnSummary?.status_detail),
+        summary,
       },
+      search: { provenance: provenance({ value: name, says: `report of ${name}` }), body: summary, raised: day },
     } })
   }
   return found.sort((a, b) => a.at - b.at).map((f) => f.matter)

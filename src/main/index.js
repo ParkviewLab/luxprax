@@ -67,6 +67,7 @@ import { ground } from './theme-values.js'
 import { createMarker } from './checkMarker.js'
 import { pruneReports } from './reportsKept.js'
 import { askSignedIn, createCheckRunner, findClaude, handleCheck, notFoundReason, runEnvironment, taskFilePath } from './weeklyCheck.js'
+import { withoutSearch } from './search.js'
 
 // The window's least content size, at which no label runs onto a second line;
 // a row's notes, or an opened row's heading name, that would not fit are cut
@@ -94,7 +95,7 @@ const keepsRunning = process.platform === 'darwin' || process.platform === 'linu
 
 /** What the window is given: the rows, and the day and home they are read against. */
 function payload(result) {
-  return result && { ...result, today: localDate(new Date()), home: homedir() }
+  return result && { ...result, rows: withoutSearch(result.rows), today: localDate(new Date()), home: homedir() }
 }
 
 function startReading() {
