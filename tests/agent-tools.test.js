@@ -4,11 +4,12 @@
 // The paging of list_waiting (design section 6), as plain functions, without
 // the server: pageOf alone, and waitingOf over a reading of invented matters the
 // size of the runbooks' open items in the runs of 6 December 2026 (41 matters,
-// an answer of 59.6 KB unpaged).
+// an answer of 59.6 KB unpaged); and the search's answer, searchOf, over the
+// same reading.
 
 import { describe, it, expect } from 'vitest'
 import { CATEGORIES } from '../src/main/readers/matter.js'
-import { pageOf, waitingOf, PAGE_BUDGET } from '../src/main/agentTools.js'
+import { pageOf, waitingOf, searchOf, PAGE_BUDGET } from '../src/main/agentTools.js'
 
 const one = () => 1
 
@@ -118,5 +119,60 @@ describe('waitingOf in pages', () => {
     const { categories } = waitingOf(reading, {}, { today, ctx })
     expect(categories).toHaveLength(9)
     for (const c of categories) expect(c).toMatchObject({ offset: 0, next_offset: null })
+  })
+})
+
+describe('searchOf', () => {
+  /** The runbooks' reading, each matter given what a reader gives the search, a text with a word found nowhere else among them. */
+  function searchable() {
+    const reading = runbookReading()
+    const runbooks = reading.rows.find((r) => r.id === 'runbooks')
+    runbooks.reading.matters.forEach((m, i) => {
+      m.search = { provenance: [{ value: 'Development-Lab', says: 'in Development-Lab' }], body: `The text of item ${i + 1}: quixotic.`, raised: i === 3 ? '2026-12-02' : null }
+    })
+    return reading
+  }
+
+  it('groups the matches by category, each in list_waiting\'s form with its kind, reason and day raised', () => {
+    const reading = searchable()
+    const answer = searchOf(reading, { query: 'Item 4.' }, { today, ctx })
+    expect(answer).toMatchObject({ query: 'Item 4.', total: 1 })
+    const listed = waitingOf(reading, { category: 'runbooks' }, { today, ctx }).categories[0].matters.find((m) => m.what.startsWith('Item 4.'))
+    expect(answer.groups).toHaveLength(1)
+    expect(answer.groups[0]).toMatchObject({ id: 'runbooks', label: "Runbooks' open items", count: 1, offset: 0, next_offset: null })
+    expect(answer.groups[0].matches).toEqual([{ ...listed, kind: 'runbooks', reason: 'in the title', raised: '2026-12-02' }])
+  })
+
+  it('gives the reason a matter matched on its text, and never the text itself', () => {
+    const answer = searchOf(searchable(), { query: 'QUIXOTIC' }, { today, ctx })
+    expect(answer.total).toBe(41)
+    expect(answer.groups[0].matches[0]).toMatchObject({ what: expect.stringMatching(/^Item 4\./), reason: 'mentioned in the text' })
+    const sent = asSent(answer.groups)
+    expect(sent).not.toMatch(/The text of item/)
+    expect(sent).not.toMatch(/"search"/)
+    expect(sent).not.toMatch(/"body"/)
+  })
+
+  it('gives one category in pages that together give every match in order', () => {
+    const reading = searchable()
+    const whole = searchOf(reading, { query: 'development-lab' }, { today, ctx }).groups[0]
+    expect(whole).toMatchObject({ count: 41, next_offset: null })
+    const pages = []
+    let offset = 0
+    while (offset != null) {
+      const [group] = searchOf(reading, { query: 'development-lab', category: 'runbooks', offset }, { today, ctx }).groups
+      expect(group).toMatchObject({ count: 41, offset })
+      expect(group.matches.reduce((n, m) => n + asSent(m).length, 0)).toBeLessThanOrEqual(PAGE_BUDGET)
+      pages.push(group)
+      offset = group.next_offset
+    }
+    expect(pages.length).toBeGreaterThan(1)
+    expect(pages.flatMap((p) => p.matches)).toEqual(whole.matches)
+  })
+
+  it('gives a named category with no match as a group with a count of 0', () => {
+    const answer = searchOf(searchable(), { query: 'quixotic', category: 'issues' }, { today, ctx })
+    expect(answer.total).toBe(41)
+    expect(answer.groups).toEqual([{ id: 'issues', label: 'Issues', not_current: false, problems: [], count: 0, offset: 0, next_offset: null, matches: [] }])
   })
 })

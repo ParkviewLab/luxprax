@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The four tools of the server for agents (design section 6; requirement 12):
-// counts, list_waiting, list_spotlighted and spotlight, and nothing else. No
-// tool removes a Spotlighted entry, sets or moves a due date, starts the
+// The five tools of the server for agents (design section 6; requirement 12):
+// counts, list_waiting, list_spotlighted, spotlight and search, and nothing
+// else. No tool removes a Spotlighted entry, sets or moves a due date, starts the
 // weekly check, or changes a matter in any way.
 //
 // Every answer is made from a reading taken at the moment of asking, by the
@@ -22,6 +22,7 @@ import { z } from 'zod'
 import { CATEGORIES } from './readers/matter.js'
 import { notePath, headLink, matchEntries, linkFor } from './spotlight.js'
 import { spotlightState, addEntry } from './spotlightNote.js'
+import { search, MIN_LENGTH } from './search.js'
 import { rowNotes, openedMatters, stateText, projectFor, words } from '../renderer/src/format.js'
 
 /**
@@ -51,8 +52,10 @@ const NOT_READ = 'Luxprax has not yet finished a reading of the nine places, so 
 
 const READING_WANTED = 'A later page (offset above 0) is given only with reading: the reading that the answer for offset 0 gave. Ask again from offset 0, and give its reading with each later page.'
 
-/** How many of the readings it has given list_waiting holds, for their later pages. */
+/** How many of the readings it has given list_waiting and search holds, for their later pages. */
 export const KEPT_READINGS = 10
+
+const TOO_SHORT = `Nothing was searched: a search needs at least ${MIN_LENGTH} characters, not counting spaces at either end. Give a longer query.`
 
 const READING_GONE = `Luxprax no longer holds the reading of the first page: it keeps the last ${KEPT_READINGS} readings it has given, and has given more since, or has started again. Ask again from offset 0, and give the reading of that answer with each later page.`
 
@@ -204,6 +207,48 @@ export function waitingOf(result, args, { today, ctx, budget = PAGE_BUDGET }) {
   }
 }
 
+/**
+ * The matters the window's search shows for a query (search.js), grouped by
+ * category in the window's order, each in list_waiting's form with its kind,
+ * the reason it matched and the day it was raised; never its body. With a
+ * category, that group alone, in one page from `offset` (pageOf, PAGE_BUDGET),
+ * and given with a count of 0 where nothing in it matches; without one, every
+ * group with a match, whole. `total` is the matches in all categories.
+ * @param {{query: string, category?: string, offset?: number}} args
+ */
+export function searchOf(result, args, { today, ctx, budget = PAGE_BUDGET }) {
+  const found = search(result.rows, args.query)
+  let groups = found.groups
+  if (args.category) {
+    const c = CATEGORIES.find((x) => x.id === args.category)
+    groups = [groups.find((g) => g.id === c.id) ?? { id: c.id, label: c.label, matches: [] }]
+  }
+  return {
+    query: found.query,
+    total: found.total,
+    groups: groups.map((g) => {
+      const row = result.rows.find((r) => r.id === g.id) ?? { id: g.id }
+      const all = g.matches.map(({ matter, reason }) => ({
+        ...matterOf(matter, row, today, ctx),
+        kind: g.id,
+        reason: reason.says,
+        raised: matter.search?.raised ?? null,
+      }))
+      const page = args.category ? pageOf(all, args.offset ?? 0, matterSize, budget) : { items: all, offset: 0, next_offset: null }
+      return {
+        id: g.id,
+        label: g.label,
+        not_current: !!row.notCurrent,
+        problems: rowProblems(row),
+        count: all.length,
+        offset: page.offset,
+        next_offset: page.next_offset,
+        matches: page.items,
+      }
+    }),
+  }
+}
+
 /** The Spotlighted entries as the window shows them (by project, unnamed last), optionally of one project. */
 export function spotlightedOf(path, result, ctx, project) {
   const state = spotlightState(path, result, ctx)
@@ -262,7 +307,7 @@ export function spotlightIn(path, result, { link, project, why, session }, { tod
 
 // ---- the tools ----
 
-// Each reading list_waiting answers from is given a number, which the answer
+// Each reading list_waiting or search answers from is given a number, which the answer
 // gives as `reading`, and the last KEPT_READINGS of them are held, so that a
 // later page is given from the reading of its first page even where other
 // calls have read again in between (the owner's ruling of 7 December 2026,
@@ -306,11 +351,11 @@ function withReading(deps, body) {
 
 const categoryList = CATEGORIES.map((c) => `${c.id} ("${c.label}")`).join(', ')
 
-/** The names of the tools, exactly four. */
-export const TOOL_NAMES = ['counts', 'list_waiting', 'list_spotlighted', 'spotlight']
+/** The names of the tools, exactly five. */
+export const TOOL_NAMES = ['counts', 'list_waiting', 'list_spotlighted', 'spotlight', 'search']
 
 /**
- * Registers the four tools on an McpServer.
+ * Registers the five tools on an McpServer.
  * @param {import('@modelcontextprotocol/sdk/server/mcp.js').McpServer} server
  * @param {ToolDeps} deps
  */
@@ -318,17 +363,25 @@ export function registerTools(server, deps) {
   const now = deps.now ?? Date.now
   const waiting = (result, args, ctx) => json({ reading: numberOf(result), ...waitingOf(result, args, { today: deps.today(), ctx }) })
   const listWaiting = withReading(deps, waiting)
+  const searching = (result, args, ctx) => {
+    const { query, total, groups } = searchOf(result, args, { today: deps.today(), ctx })
+    return json({ query, reading: numberOf(result), total, groups })
+  }
+  const searchNow = withReading(deps, searching)
   // A later page (offset above 0) is given from the reading of its first
   // page, whose number the agent gives back, so that no matter is skipped or
   // given twice. Where that reading is no longer held, the page is refused
   // and the agent asks again from offset 0 (the owner's ruling of 7 December
-  // 2026, "Yes, refuse it").
-  async function listWaitingOn(args, extra) {
+  // 2026, "Yes, refuse it"). The search pages in the same way, from the same
+  // held readings.
+  const onHeldReading = (body) => async (args, extra) => {
     if (args.reading === undefined) return refusal(READING_WANTED)
     const result = heldReading(args.reading)
     if (!result?.rows) return refusal(READING_GONE)
-    return withReading({ ...deps, read: async () => result }, waiting)(args, extra)
+    return withReading({ ...deps, read: async () => result }, body)(args, extra)
   }
+  const listWaitingOn = onHeldReading(waiting)
+  const searchOn = onHeldReading(searching)
 
   server.registerTool(
     'counts',
@@ -408,5 +461,33 @@ export function registerTools(server, deps) {
       deps.afterSpotlight?.()
       return { content: [{ type: 'text', text: done.message }] }
     }),
+  )
+  server.registerTool(
+    'search',
+    {
+      title: 'Search the waiting matters',
+      description:
+        'The waiting matters that match a query, as the search in Luxprax\'s window shows them for the same string: only the waiting matters of the nine categories are searched. ' +
+        'The query is a literal string, case ignored, of at least ' + MIN_LENGTH + ' characters not counting spaces at either end; a shorter one is refused. ' +
+        'A matter matches where the string is in its title, in where it comes from (such as its project or its repository), or in its own text; reason says which, in the words the window shows beside it (such as "in the title" or "mentioned in the text"). ' +
+        'A pull request read through the Engineering Dashboard is matched on its title and its repository alone. ' +
+        'The answer gives query (as searched, trimmed), total (the matches in all categories) and the categories with a match, in the window\'s order, each with its id, label and count. ' +
+        'Within a category the matches come newest first by the day each was raised, and those with no such day after them, in the order their home gives. ' +
+        'Each match gives the matter exactly as list_waiting gives it (what it is, its project, why it waits, its date, its state, its facts, where it lives, and the link that names it, which is what the spotlight tool takes), with kind (its category\'s id), reason, and raised (the day it was raised, or null); never the matter\'s text. ' +
+        'Name one category to have its matches alone, in pages, as list_waiting gives them: each answer gives offset and next_offset, and reading; ask again with offset set to next_offset and reading set to the reading of the first answer until next_offset is null. Luxprax holds only its last ' + KEPT_READINGS + ' readings; where the first page\'s is no longer held, a later page is refused, and the search is asked for again from offset 0. ' +
+        `The categories are ${categoryList}.`,
+      inputSchema: {
+        query: z.string().describe(`The string to search for, taken literally, case ignored; at least ${MIN_LENGTH} characters not counting spaces at either end.`),
+        category: z.enum(IDS).optional().describe('One category, whose matches are then given in pages; left out, every category with a match is given whole.'),
+        offset: z.number().int().min(0).optional().describe('With category only: the position of the first match to give, 0 for the first page; for the next page, the next_offset of the last answer. Ask until next_offset is null.'),
+        reading: z.number().int().min(1).optional().describe('With an offset above 0: the reading that the answer for offset 0 gave. A later page is refused without it, or where that reading is no longer held.'),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (args, extra) => {
+      if (String(args?.query ?? '').trim().length < MIN_LENGTH) return refusal(TOO_SHORT)
+      if (args?.offset !== undefined && !args?.category) return refusal(OFFSET_ALONE)
+      return (args?.offset > 0 ? searchOn : searchNow)(args, extra)
+    },
   )
 }

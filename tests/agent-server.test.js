@@ -169,10 +169,10 @@ describe('the server for agents', () => {
     expect(server.url()).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/)
   })
 
-  it('offers exactly the four tools', async () => {
+  it('offers exactly the five tools', async () => {
     const names = (await client.listTools()).tools.map((t) => t.name).sort()
     expect(names).toEqual([...TOOL_NAMES].sort())
-    expect(names).toEqual(['counts', 'list_spotlighted', 'list_waiting', 'spotlight'])
+    expect(names).toEqual(['counts', 'list_spotlighted', 'list_waiting', 'search', 'spotlight'])
   })
 
   it('gives an agent the three things of design section 6', () => {
@@ -442,6 +442,88 @@ describe('spotlight', () => {
   })
 })
 
+describe('search', () => {
+  /** Gives the named tangent what a reader gives the search. */
+  function searchable(name, s) {
+    result.rows.find((r) => r.id === 'tangents').reading.matters.find((m) => m.what === name).search = s
+  }
+
+  it('is listed as read-only, saying what it matches and in what order', async () => {
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'search')
+    expect(tool.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false })
+    expect(tool.description).toMatch(/literal string, case ignored/)
+    expect(tool.description).toMatch(/only the waiting matters/)
+    expect(tool.description).toMatch(/newest first by the day each was raised/)
+    expect(tool.description).toMatch(/Engineering Dashboard is matched on its title and its repository alone/)
+    expect(tool.inputSchema.required).toEqual(['query'])
+  })
+
+  it('gives the matches grouped by category in the window\'s order, with the reason and the link list_waiting gives', async () => {
+    const { body } = await call('search', { query: '  TANGENT ' })
+    expect(body).toMatchObject({ query: 'TANGENT', reading: expect.any(Number), total: 4 })
+    expect(body.groups.map((g) => [g.id, g.label, g.count])).toEqual([['tangents', 'Tangents', 3], ['proposals', 'Proposals and ideas', 1]])
+    const tangents = body.groups[0].matches
+    expect(tangents.map((m) => m.what)).toEqual(['A later tangent', 'An overdue tangent', 'An undated tangent'])
+    const listed = (await call('list_waiting', { category: 'tangents' })).body.categories[0].matters.find((m) => m.what === 'An overdue tangent')
+    expect(tangents[1]).toEqual({ ...listed, kind: 'tangents', reason: 'in the title', raised: null })
+    const { res, text } = await call('spotlight', { link: body.groups[1].matches[0].link, why: 'a test', session: 'Tests' })
+    expect(res.isError, text).toBeFalsy()
+  })
+
+  it('gives a matter matched on its text with its day raised, and never its text', async () => {
+    searchable('A cache for the lookups', { provenance: [], body: 'The lookups are slow on a cold start.', raised: '2026-11-30' })
+    const { body } = await call('search', { query: 'cold start' })
+    expect(body.total).toBe(1)
+    expect(body.groups[0].matches[0]).toMatchObject({ what: 'A cache for the lookups', kind: 'tangents', reason: 'mentioned in the text', raised: '2026-11-30' })
+    const sent = JSON.stringify(body.groups)
+    expect(sent).not.toMatch(/slow on a cold start/)
+    expect(sent).not.toMatch(/"(search|body)"/)
+  })
+
+  it('refuses a query shorter than two characters after trimming, and reads nothing', async () => {
+    reads = 0
+    for (const query of ['', ' ', ' x ']) {
+      const { res, text } = await call('search', { query })
+      expect(res.isError).toBe(true)
+      expect(text).toMatch(/^Nothing was searched: a search needs at least 2 characters/)
+    }
+    expect(reads).toBe(0)
+  })
+
+  it('gives a named category in pages from the reading of its first, as list_waiting does', async () => {
+    const first = (await call('search', { query: 'tangent', category: 'tangents' })).body
+    expect(first.groups).toHaveLength(1)
+    expect(first.groups[0]).toMatchObject({ id: 'tangents', count: 3, offset: 0, next_offset: null })
+    result = makeReading() // another call, or the window, reads again
+    await call('list_waiting', { category: 'runbooks' })
+    reads = 0
+    const later = (await call('search', { query: 'tangent', category: 'tangents', offset: 2, reading: first.reading })).body
+    expect(reads).toBe(0)
+    expect(later).toMatchObject({ reading: first.reading, groups: [{ id: 'tangents', count: 3, offset: 2, next_offset: null }] })
+    expect(later.groups[0].matches.map((m) => m.what)).toEqual(['An undated tangent'])
+    const none = (await call('search', { query: 'tangent', category: 'issues' })).body
+    expect(none.groups).toEqual([expect.objectContaining({ id: 'issues', count: 0, matches: [] })])
+  })
+
+  it('refuses a later page as list_waiting does: no reading, a reading no longer held, or an offset without a category', async () => {
+    const { reading } = (await call('search', { query: 'tangent', category: 'tangents' })).body
+    for (let i = 0; i < KEPT_READINGS; i++) {
+      result = makeReading()
+      await call('list_waiting', { category: 'runbooks' })
+    }
+    reads = 0
+    const gone = await call('search', { query: 'tangent', category: 'tangents', offset: 2, reading })
+    const listGone = await call('list_waiting', { category: 'tangents', offset: 2, reading })
+    expect(gone.res.isError).toBe(true)
+    expect(gone.text).toBe(listGone.text)
+    const wanting = await call('search', { query: 'tangent', category: 'tangents', offset: 2 })
+    expect(wanting.text).toBe((await call('list_waiting', { category: 'tangents', offset: 2 })).text)
+    const alone = await call('search', { query: 'tangent', offset: 0 })
+    expect(alone.text).toBe((await call('list_waiting', { offset: 0 })).text)
+    expect(reads).toBe(0)
+  })
+})
+
 /** A raw request to the server, with the headers given. */
 function request(method, headers, path = '/mcp') {
   const { port } = new URL(server.url())
@@ -476,7 +558,7 @@ describe('what reaches the server', () => {
     const r = await request('POST', { host: `localhost:${port}`, origin: `http://localhost:${port}` })
     expect(r.status).toBe(200)
     expect(Object.keys(r.headers).filter((h) => h.startsWith('access-control-'))).toEqual([])
-    expect(JSON.parse(r.body).result.tools).toHaveLength(4)
+    expect(JSON.parse(r.body).result.tools).toHaveLength(5)
   })
 
   it('answers GET and DELETE with 405, and another path with 404', async () => {
