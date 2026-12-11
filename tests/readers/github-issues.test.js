@@ -28,6 +28,23 @@ describe('issues', () => {
     })
   })
 
+  it('asks gh for each issue\'s body, and gives the search the repository, the body and the day it was opened', async () => {
+    const d = deps()
+    const page = [{ data: { search: { pageInfo: { hasNextPage: false }, nodes: [
+      { number: 3, title: 'The window forgets its size', url: 'u3', body: 'Seen after a restart.', createdAt: '2026-11-30T23:10:00Z', repository: { nameWithOwner: 'garycoding/x' } },
+      { number: 4, title: 'No body', url: 'u4', createdAt: '2026-12-01T00:00:00Z', repository: { nameWithOwner: 'garycoding/x' } },
+    ] } } }]
+    const calls = []
+    const r = await read({ ...settings, githubAccounts: ['garycoding'] }, { ...d, gh: async (args) => { calls.push(args); return JSON.stringify(page) } })
+    expect(calls[0].find((x) => x.startsWith('query='))).toMatch(/\.\.\. on Issue \{ number title url body createdAt /)
+    expect(r.matters[0].search).toEqual({
+      provenance: [{ value: 'garycoding/x', says: 'in garycoding/x' }, { value: 'x', says: 'in garycoding/x' }],
+      body: 'Seen after a restart.',
+      raised: '2026-11-30',
+    })
+    expect(r.matters[1].search.body).toBeNull()
+  })
+
   it('marks the reading not current when gh fails for one account', async () => {
     const r = await read(settings, deps({ failFor: ['user:garycoding'] }))
     expect(r.notCurrent).toBe(true)

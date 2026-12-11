@@ -10,9 +10,14 @@
 // altered 4 December 2026; docs/decisions.md). The Dashboard is not asked for
 // issues, since it gives open issues only as a count for each repository
 // (`open_issues`, docs/endpoints.md in ParkviewLab/hazel-tracking).
+//
+// For the search (../search.js): the provenance is the repository, as
+// `account/name` and by its name; the body is GitHub's `body`; the day raised
+// is the day it was opened.
 
 import { ageDays, firstLine } from './github-dashboard.js'
 import { searchIssues } from './github-gh.js'
+import { repositoryProvenance } from './matter.js'
 
 /**
  * @param {Object} settings  see ../settings.js
@@ -39,6 +44,7 @@ export async function read(settings, deps) {
         why: null,
         due: null,
         facts: { repository: issue.repository.nameWithOwner, number: issue.number, status: 'open', opened: issue.createdAt?.slice(0, 10) ?? null, age: ageDays(issue.createdAt, now) },
+        search: { provenance: repositoryProvenance(issue.repository.nameWithOwner), body: issue.body ?? null, raised: issue.createdAt?.slice(0, 10) ?? null },
       })
     }
   })
