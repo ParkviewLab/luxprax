@@ -57,6 +57,7 @@ const LETTERING = [
   ['--mid', '--opened', 'facts on the opened band, as on the licences page'],
   ['--muted', '--ground', 'small labels, dashes and notes'],
   ['--muted', '--opened', "the opened row's notes and dashes"],
+  ['--muted', '--field', "the search box's placeholder whilst it is typed in"],
   ['--paper', '--ink', "lettering on an ink block (a row's due, a switch's cell in force, the Settings control pressed), and the glint in the eyes"],
   ['--slate-lettering', '--slate', 'the name block and the project label blocks'],
   ['--due-lettering', '--due', "the total due's block"],
