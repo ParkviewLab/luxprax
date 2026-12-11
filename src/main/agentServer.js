@@ -3,7 +3,7 @@
 //
 // The server for agents (design section 6; requirement 12): an MCP server
 // inside the running application, at http://127.0.0.1:35870/mcp, offering the
-// four tools of agentTools.js. Built, as PensaGrex's is, on the MCP SDK's
+// five tools of agentTools.js. Built, as PensaGrex's is, on the MCP SDK's
 // Streamable HTTP transport over Node's own http server.
 //
 // - Bound to the loopback address only. A request whose Host is not this
