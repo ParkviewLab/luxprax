@@ -21,20 +21,22 @@ export const searchable = (text) => String(text ?? '').trim().length >= MIN_LENG
  * @param {Object} o
  * @param {{value: string}} o.box                 the box typed in
  * @param {(query: string) => Promise<Object>} o.run  the search of the latest reading (the preload's search)
- * @param {() => void} o.onChange                 draws the window again
+ * @param {(typed?: boolean) => void} o.onChange  draws the window again; typed is true where the change
+ *   comes of typing in the box, and false or absent where it comes of a new
+ *   reading or of a kind opened or closed
  */
 export function createSearching({ box, run, onChange }) {
   let shown = null // the answer shown, or null where no search is shown
   let opened = new Set() // the kinds opened in the tree, by id
 
   /** Asks for the answer for the box as it now reads, and shows it unless the box has changed since. */
-  async function input() {
+  async function input(typed = true) {
     const text = box.value
     if (!text.trim()) opened = new Set()
     if (!searchable(text)) {
       if (shown) {
         shown = null
-        onChange()
+        onChange(typed)
       }
       return
     }
@@ -43,15 +45,16 @@ export function createSearching({ box, run, onChange }) {
     // search dismissed meanwhile) is not shown.
     if (!answer?.made || answer.query !== box.value.trim()) return
     shown = answer
-    onChange()
+    onChange(typed)
   }
 
   return {
-    input,
+    /** Asks for the answer as the box has been typed in. */
+    input: () => input(true),
     /** The answer shown, or null. */
     shown: () => shown,
     /** Asks again for the answer shown, as after a new reading. */
-    refresh: () => (shown ? input() : Promise.resolve()),
+    refresh: () => (shown ? input(false) : Promise.resolve()),
     isOpen: (id) => opened.has(id),
     /** Opens a kind in the tree, or closes it. */
     toggle(id) {

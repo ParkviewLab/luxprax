@@ -24,16 +24,17 @@ function searchingOver() {
   const box = { value: '' }
   const asked = []
   let changes = 0
+  const typed = []
   const s = createSearching({
     box,
     run: async (q) => (asked.push(q), forWindow(search(reading.rows, q))),
-    onChange: () => changes++,
+    onChange: (t) => (changes++, typed.push(!!t)),
   })
   const type = async (text) => {
     box.value = text
     await s.input()
   }
-  return { s, box, asked, type, changes: () => changes }
+  return { s, box, asked, type, typed, changes: () => changes }
 }
 
 describe('the search box', () => {
@@ -170,6 +171,21 @@ describe('dismissing the search', () => {
     expect(main).toMatch(/function dismissSearch\(\) \{\n\s*if \(searching\.shown\(\)\) open\(null\)\n\s*else clearSearch\(\)/)
     expect(main).toMatch(/\$\('search-clear'\)\.addEventListener\('click', \(\) => \{\n\s*dismissSearch\(\)/)
     expect(main).toMatch(/searchBox\.addEventListener\('keydown', \(e\) => \{\n\s*if \(e\.key === 'Escape' && searchBox\.value\) \{\n\s*e\.preventDefault\(\)\n\s*dismissSearch\(\)/)
+  })
+
+  it('closes the settings when typing in the box shows a search, and never when a new reading makes it again', async () => {
+    const { s, type, typed } = searchingOver()
+    await type('l')
+    await type('lux')
+    expect(typed).toEqual([true])
+    await s.refresh()
+    expect(typed).toEqual([true, false])
+    s.toggle('issues')
+    expect(typed).toEqual([true, false, false])
+    await type('l')
+    expect(typed).toEqual([true, false, false, true])
+    expect(main).toMatch(/onChange: \(typed\) => \{\n(\s*\/\/[^\n]*\n)*\s*if \(typed && searching\.shown\(\) && view\.settings\) showSettings\(false\)/)
+    expect(main).not.toMatch(/if \(searching\.shown\(\) && view\.settings\)/)
   })
 
   it('is made again over each new reading whilst it is shown', () => {

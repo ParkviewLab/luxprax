@@ -369,9 +369,10 @@ const searchBox = $('search-box')
 const searching = createSearching({
   box: searchBox,
   run: (query) => api.search(query),
-  onChange: () => {
-    // A search shown takes the place of the settings, as a row chosen would.
-    if (searching.shown() && view.settings) showSettings(false)
+  onChange: (typed) => {
+    // A search shown by typing in the box takes the place of the settings, as
+    // a row chosen would; one made again over a new reading leaves them open.
+    if (typed && searching.shown() && view.settings) showSettings(false)
     render()
   },
 })
