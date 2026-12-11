@@ -224,6 +224,7 @@ Settled 28 November 2026, in the owner's words: "the read only as you said, but 
 - **A further list, first called "Needs Immediate Attention" and renamed "Spotlighted" by requirement 15.** It holds matters, drawn from the outstanding lists, that someone has judged important to the work in hand now.
 - **Agents may add to it,** from the lists the tool reports.
 - **People may add to it.**
+- **Agents may also search** the matters, through a tool that changes nothing (added 10 December 2026; requirement 22).
 - **Only a person can remove from it.**
 
 **Ground.** Whoever is working on a project, a person or an agent, is the one who sees which of the outstanding matters bear on it now, and that judgement is worth capturing at the moment it is made. Letting an agent add but not remove means an agent can raise a matter and can never quietly lower one: what has been called to the owner's attention stays there until the owner has seen to it.

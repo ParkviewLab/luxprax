@@ -285,6 +285,7 @@ Approved by the owner on 29 November 2026 ("Yes, approved"). It gives form to re
 | `list_waiting` | The matters of one category, in pages, or of all, whole, optionally only those due and optionally only those of a named project or repository; each with its five facts and the link that names it. |
 | `list_spotlighted` | The Spotlighted entries, optionally of one project. |
 | `spotlight` | Adds one entry: the matter's link as `list_waiting` gave it, the project, why, and the title of the session adding it. |
+| `search` | The matches the window shows for a string of two characters or more, grouped by kind, each with its reason and the day raised; changes nothing. Added 10 December 2026 (requirement 22). |
 
 - **What an agent cannot do through it:** remove a Spotlighted entry, set or move a due date, or start the weekly check. There is no tool for any of these, and none that changes a matter in any way: no answer, no status, no date (decisions, 5 December 2026).
 - **Every answer is read at the moment of asking,** by the same readers the window uses (section 2), so the server and the window cannot disagree.
