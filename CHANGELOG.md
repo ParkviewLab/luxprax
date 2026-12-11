@@ -4,6 +4,27 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.8.0] - 2026-12-10
+
+### Highlights
+
+This release adds a search across waiting matters: a search box in the bar, reachable with Command-F or Control-F, matches a literal string against each matter's title, provenance and text from the second character typed, and shows the results in the right column as a tree grouped by kind, newest first within a kind, each result stating why it matched. The search can be dismissed with Escape, the cross, the "← Spotlighted" foot or a row of Everything, and kinds that have never been read are named so it is clear what was not searched. Agents gain a fifth, read-only `search` tool over the same results, which reports a matter's kind, match reason and day raised but never its text. The README and the design documentation were updated to cover the search, to link the documentation and download pages, and to state that Luxprax is made for ParkviewLab developers.
+
+### Features
+
+- The search over a reading, and what each reader gives it (#68)
+- A search box in the bar, its answer a tree in the right column (#69)
+- A search tool for agents over the window's search (#70)
+
+### Docs
+
+- Link the documentation site and the download page (#64)
+- Say that Luxprax is made for ParkviewLab developers (#65)
+- Add the idea of a search across the waiting matters (#66)
+- Add requirement 22, a search across the waiting matters (#67)
+- Describe the search in the status paragraph (#71)
+- Describe the search as released in 0.8.0, and list its tool (#72)
+
 ## [v0.7.0] - 2026-12-09
 
 ### Highlights
