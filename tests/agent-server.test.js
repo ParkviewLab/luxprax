@@ -456,6 +456,7 @@ describe('search', () => {
     expect(tool.description).toMatch(/newest first by the day each was raised/)
     expect(tool.description).toMatch(/Engineering Dashboard is matched on its title and its repository alone/)
     expect(tool.description).toMatch(/A category never read is given too/)
+    expect(tool.description).toMatch(/So is a category with no match whose reading is not current/)
     expect(tool.inputSchema.required).toEqual(['query'])
   })
 
@@ -492,6 +493,18 @@ describe('search', () => {
     expect(body.groups.map((g) => g.id)).toEqual(['tangents', 'proposals', 'issues'])
     expect(body.groups[2]).toEqual(unread)
     expect((await call('search', { query: 'tangent', category: 'issues' })).body.groups).toEqual([unread])
+  })
+
+  it('gives a category with no match whose reading is not current, as list_waiting gives it', async () => {
+    result = makeReading({ notCurrent: ['issues'] })
+    const listed = (await call('list_waiting', { category: 'issues' })).body.categories[0]
+    const { not_current, problems, offset, next_offset } = listed
+    const stale = { id: 'issues', label: listed.label, not_current, problems, count: 0, offset, next_offset, matches: [] }
+    expect(stale).toMatchObject({ not_current: true, problems: ['Not current: part of this could not be read.'] })
+    const { body } = await call('search', { query: 'tangent' })
+    expect(body.total).toBe(4)
+    expect(body.groups.map((g) => g.id)).toEqual(['tangents', 'proposals', 'issues'])
+    expect(body.groups[2]).toEqual(stale)
   })
 
   it('refuses a query shorter than two characters after trimming, and reads nothing', async () => {

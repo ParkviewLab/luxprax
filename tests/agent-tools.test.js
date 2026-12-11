@@ -192,6 +192,31 @@ describe('searchOf', () => {
     expect(named.groups).toEqual([answer.groups.find((g) => g.id === 'issues')])
   })
 
+  it('gives each category with no match whose reading is not current, as list_waiting gives it, and leaves out a current one with none', () => {
+    const reading = searchable()
+    const at = (id) => reading.rows.findIndex((r) => r.id === id)
+    // Read before and not this time: the last reading is kept, with its error.
+    reading.rows[at('issues')] = { ...reading.rows[at('issues')], notCurrent: true, error: 'gh could not be run' }
+    // Read in part: the reading itself says what could not be read.
+    reading.rows[at('tangents')] = { ...reading.rows[at('tangents')], reading: { matters: [], notCurrent: true, problems: ['One note could not be read.'] }, notCurrent: true }
+    // Not current, with matches: given as before.
+    reading.rows[at('runbooks')] = { ...reading.rows[at('runbooks')], notCurrent: true }
+    const answer = searchOf(reading, { query: 'quixotic' }, { today, ctx })
+    expect(answer.total).toBe(41)
+    const order = CATEGORIES.map((c) => c.id).filter((id) => ['tangents', 'runbooks', 'issues'].includes(id))
+    expect(answer.groups.map((g) => g.id)).toEqual(order)
+    const listed = (id) => waitingOf(reading, { category: id }, { today, ctx }).categories[0]
+    for (const id of ['tangents', 'issues']) {
+      const group = answer.groups.find((g) => g.id === id)
+      const { not_current, problems, count, offset, next_offset, matters } = listed(id)
+      expect(group).toEqual({ id, label: listed(id).label, not_current, problems, count, offset, next_offset, matches: matters })
+      expect(group).toMatchObject({ not_current: true, count: 0, matches: [] })
+    }
+    expect(answer.groups.find((g) => g.id === 'issues').problems).toEqual(['Not read: gh could not be run'])
+    expect(answer.groups.find((g) => g.id === 'tangents').problems).toEqual(['One note could not be read.'])
+    expect(answer.groups.find((g) => g.id === 'runbooks')).toMatchObject({ not_current: true, count: 41 })
+  })
+
   it('gives a named category with no match as a group with a count of 0', () => {
     const answer = searchOf(searchable(), { query: 'quixotic', category: 'issues' }, { today, ctx })
     expect(answer.total).toBe(41)
