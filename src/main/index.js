@@ -15,7 +15,8 @@
 // are changed from the window and written to that file (settings-ipc.js);
 // each reading sets the figure in the menu bar (tray.js) and is compared with
 // the last for what to announce (notify.js). The Library's Spotlighted note is
-// read and written by the window's controls (spotlightIpc.js). The server for
+// read and written by the window's controls (spotlightIpc.js). The bar's
+// search is made here over the last reading (search-ipc.js). The server for
 // agents (agentServer.js) answers at http://127.0.0.1:35870/mcp from readings
 // made at the moment of asking, and may add to the Spotlighted note through
 // the window's own path. The button "Run the check now" starts one run of
@@ -59,6 +60,7 @@ import { howToOpen, openMatter, plistVersion, scrinotiaCan } from './opening.js'
 import { setDueById } from './dueing.js'
 import { createDashboardOpener, handleDashboard } from './dashboardWindow.js'
 import { registerSpotlight } from './spotlightIpc.js'
+import { handleSearch } from './search-ipc.js'
 import { handleVersion } from './version-ipc.js'
 import { createAgentServer } from './agentServer.js'
 import { ground } from './theme-values.js'
@@ -124,6 +126,7 @@ function startReading() {
   ipcMain.handle('matter:open', (_event, category, id) => openById(String(category), String(id)))
   ipcMain.handle('matter:due', (_event, category, id, shown, due) => setDueById(readings, String(category), String(id), String(shown), due))
   handleVersion({ ipcMain, version: () => app.getVersion() })
+  handleSearch({ ipcMain, latest: () => readings.latest() })
   handleDashboard({ ipcMain, address: () => settings?.dashboardAddress, show: (url) => dashboard.show(url) })
   handleSettings({ ipcMain, nativeTheme, store, onChange: (next) => (settings = next), readAgain: () => readings.readAgain(), windows: () => BrowserWindow.getAllWindows().filter(isMainWindow) })
   registerSpotlight({
