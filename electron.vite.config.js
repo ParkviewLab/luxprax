@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Gary Frattarola <garyf@parkviewlab.ai>
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 
 // Every process is bundled with its dependencies (only Electron and Node's
@@ -7,6 +8,13 @@ import { defineConfig } from 'electron-vite'
 // and electron-builder leaves them out; see electron-builder.yml.
 export default defineConfig({
   main: { build: { externalizeDeps: false } },
-  preload: { build: { externalizeDeps: false } },
+  // Two preloads: the main window's, and the Agent Set-up window's
+  // (requirement 23), which exposes less.
+  preload: {
+    build: {
+      externalizeDeps: false,
+      rollupOptions: { input: { index: resolve('src/preload/index.js'), agentSetup: resolve('src/preload/agentSetup.js') } },
+    },
+  },
   renderer: {},
 })

@@ -19,7 +19,10 @@
 // search is made here over the last reading (search-ipc.js). The server for
 // agents (agentServer.js) answers at http://127.0.0.1:35870/mcp from readings
 // made at the moment of asking, and may add to the Spotlighted note through
-// the window's own path. The button "Run the check now" starts one run of
+// the window's own path. Luxprax's Claude Code plugin, which registers that
+// server, is copied to the application's own folder at each start, and Help's
+// Agent Set-up installs it by Claude Code's own commands on the person's
+// click (agentSetup.js). The button "Run the check now" starts one run of
 // Claude Code for the weekly check (weeklyCheck.js); nothing else starts one,
 // Luxprax never running the check on a schedule. The run's state is held here
 // and told to the window, and the run is stopped at its limit and when
@@ -37,8 +40,8 @@
 //                              start (a CATEGORIES id, e.g. tangents).
 
 import { app, BrowserWindow, ipcMain, nativeTheme, powerMonitor, shell } from 'electron'
-import { constants as fsConstants, existsSync, readFileSync } from 'node:fs'
-import { access, readdir, readFile, stat } from 'node:fs/promises'
+import { existsSync, readFileSync } from 'node:fs'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { execFile, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir, hostname } from 'node:os'
@@ -47,6 +50,8 @@ import themeCss from '../renderer/src/theme.css?raw'
 import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
+import { installAgentPlugin, isAgentSetupWindow, registerAgentIpc } from './agentSetup.js'
+import { isExecutable } from './agentPlugin.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings } from './settings.js'
 import { createSettingsStore, readKey } from './settings-store.js'
@@ -84,8 +89,8 @@ let dashboard = null
 let agentServer = null
 let check = null
 
-/** Whether a window is other than the main one: About, the licences, the Dashboard, one hidden for drawing the figure. */
-const isOtherWindow = (w) => isAuxiliaryWindow(w) || !!dashboard?.isWindow(w) || isFigureWindow(w)
+/** Whether a window is other than the main one: About, the licences, Agent Set-up, the Dashboard, one hidden for drawing the figure. */
+const isOtherWindow = (w) => isAuxiliaryWindow(w) || isAgentSetupWindow(w) || !!dashboard?.isWindow(w) || isFigureWindow(w)
 const isMainWindow = (w) => !isOtherWindow(w)
 
 // macOS and Ubuntu keep Luxprax running when its last window closes, since
@@ -157,16 +162,6 @@ function startReading() {
     },
   })
   agentServer.start()
-}
-
-/** Whether a path is a file that can be run. */
-async function isExecutable(path) {
-  try {
-    await access(path, fsConstants.X_OK)
-    return (await stat(path)).isFile()
-  } catch {
-    return false
-  }
 }
 
 /** The run of the weekly check, started by the button, and the window's way to it. */
@@ -328,6 +323,12 @@ function showWindow(category = null) {
 // forward and quits.
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) app.quit()
+// A run from source keeps its own folder for its data, apart from the
+// installed app's, so that the two never share the settings or the plugin's
+// copy (`<userData>/claude-plugin`). It is set after the lock, which stays the
+// installed app's, so that the two still never run at once (they serve one
+// port). Nothing reads userData before this line.
+if (!app.isPackaged) app.setPath('userData', join(app.getPath('appData'), `${app.getName()}-dev`))
 let windowsReady = false
 
 app.on('second-instance', () => {
@@ -340,6 +341,10 @@ app.whenReady().then(() => {
   // A packaged app carries its icon; running from source, the Dock shows it too.
   if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
   buildMenu()
+  // Agent Set-up's two calls, and the copy of the plugin at the app's version;
+  // no Claude Code command is run here, only on the person's click.
+  registerAgentIpc()
+  installAgentPlugin().catch(() => {})
   dashboard = createDashboardOpener({ BrowserWindow, app, shell }, { window: process.platform === 'linux' ? { icon: appIcon } : {} })
   startReading()
   createWindow()
