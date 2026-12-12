@@ -17,8 +17,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&am
 /** The :root block of theme.css, which holds every named value of the look, and the dark theme's block. */
 export const rootValues = themeBlocks
 
-/** The style both pages share: the named values, Michroma, and the ground. */
-function baseStyle({ themeCss, fontBase64 }) {
+/** The style the pages share (these two and Agent Set-up's): the named values, Michroma, and the ground. */
+export function baseStyle({ themeCss, fontBase64 }) {
   const font = fontBase64
     ? `@font-face{font-family:'Michroma';src:url(data:font/woff2;base64,${fontBase64}) format('woff2');font-weight:400;font-style:normal;font-display:block}`
     : ''

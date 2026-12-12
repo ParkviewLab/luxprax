@@ -21,6 +21,8 @@ files:
   # The weekly check's task file is shipped beside legal/ in the resources
   # (extraResources below), not in the asar.
   - '!scheduled-tasks/**'
+  # The Claude Code plugin is shipped in the resources too (extraResources below).
+  - '!plugin/**'
   # Every dependency is bundled into out/ by electron-vite, so no module is
   # loaded from node_modules at run time and none is packaged.
   - '!node_modules/**'
@@ -58,6 +60,12 @@ extraResources:
   # (src/main/weeklyCheck.js, taskFilePath).
   - from: scheduled-tasks
     to: scheduled-tasks
+    filter: ['**/*']
+  # Luxprax's Claude Code plugin and the local marketplace that holds it
+  # (requirement 23), as real files; src/main/agentSetup.js copies them to the
+  # app's data folder at each start, the manifests given the app's version.
+  - from: plugin
+    to: plugin
     filter: ['**/*']
 publish:
   provider: github

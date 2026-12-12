@@ -1,0 +1,11 @@
+{
+  "name": "luxprax",
+  "owner": { "name": "Luxprax" },
+  "plugins": [
+    {
+      "name": "luxprax",
+      "source": "./luxprax",
+      "description": "Luxprax for Claude Code: the registration of Luxprax's server for agents, which lists the owner's waiting matters and the Spotlighted list whilst the app runs"
+    }
+  ]
+}
