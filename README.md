@@ -18,11 +18,22 @@ The first release, 0.1.0 ("seeing"), reads the places where waiting matters live
 
 ## The server for agents
 
-Whilst Luxprax runs, it serves agents on this machine over MCP at `http://127.0.0.1:35870/mcp`, and nowhere else. An agent can read the nine rows, the matters of a category in the window's order (the in-flight ideas in one list, where the window groups them by repository), with where each lives and the link that names it, and the Spotlighted list; it can search the waiting matters for a string, as the window's search does, and have the matches grouped by category with the reason each matched; it can add an entry to the Spotlighted list, and can change nothing else: it cannot remove an entry, set a date, start the weekly check, or change a matter. Register it once on each workstation:
+Whilst Luxprax runs, it serves agents on this machine over MCP at `http://127.0.0.1:35870/mcp`, and nowhere else. An agent can read the nine rows, the matters of a category in the window's order (the in-flight ideas in one list, where the window groups them by repository), with where each lives and the link that names it, and the Spotlighted list; it can search the waiting matters for a string, as the window's search does, and have the matches grouped by category with the reason each matched; it can add an entry to the Spotlighted list, and can change nothing else: it cannot remove an entry, set a date, start the weekly check, or change a matter.
+
+Luxprax carries the server's registration as a Claude Code plugin, `luxprax@luxprax`, at the app's own version (requirement 23). Install it from Help, Agent Set-up…: the window shows whether Claude Code is found and whether the plugin is installed, turned off or at another version, and its Install or Update button runs Claude Code's own plugin commands; then restart Claude Code, or run `/reload-plugins` in a session. Luxprax copies the plugin at each start to `claude-plugin` in its own data folder, and changes nothing in Claude Code's configuration folder. The window also lists the commands, to run by hand where the button cannot be used; for a first install they are:
 
 ```bash
-claude mcp add --scope user --transport http luxprax http://127.0.0.1:35870/mcp
+claude plugin marketplace add '<Luxprax data folder>/claude-plugin'
+claude plugin install luxprax@luxprax
 ```
+
+The window gives the folder's exact path, which is in Electron's folder for the app's data, under `~/Library/Application Support` on macOS and `~/.config` on Ubuntu. A server registered by hand before the plugin, with `claude mcp add`, should be removed once the plugin is installed, so that the tools are not listed twice; Agent Set-up says when one is still present, and does not remove it:
+
+```bash
+claude mcp remove --scope user luxprax
+```
+
+Claude Code names a plugin's tools after the plugin, so the tools are now `mcp__plugin_luxprax_luxprax__counts` and so on, where a hand registration gave `mcp__luxprax__counts`.
 
 ## Running from source
 
@@ -36,6 +47,8 @@ npm test
 npm run build          # electron-vite build -> out/
 npm run build:dist     # installers -> dist/
 ```
+
+A run from source keeps its own data folder, `luxprax-dev` beside the installed app's, so that it has settings and a copy of the plugin of its own; it still cannot run at the same time as the installed app, both serving one port.
 
 ## Releasing
 
