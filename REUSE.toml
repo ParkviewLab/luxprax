@@ -11,6 +11,14 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# The Claude Code plugin and its local marketplace (requirement 23): JSON
+# manifests, which carry no comment for a header.
+[[annotations]]
+path = ["plugin/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Gary Frattarola <garyf@parkviewlab.ai>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
 [[annotations]]
 path = ["LICENSE"]
 precedence = "aggregate"

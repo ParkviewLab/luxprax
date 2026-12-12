@@ -332,7 +332,7 @@ Settled 28 November 2026 ("Yes, both systems").
 
 **What follows.**
 
-- It becomes a requirement of a workstation, to be added to the workstation runbook's applications when it exists, with its server registered in Claude Code like the others. (Recorded as the Discovered Tangent "Add Luxprax to the applications the workstation set-up installs", of 29 November 2026, which also carries the server's registration; design section 6; pointer added 5 December 2026.)
+- It becomes a requirement of a workstation, to be added to the workstation runbook's applications when it exists, with its server registered in Claude Code like the others. (Recorded as the Discovered Tangent "Add Luxprax to the applications the workstation set-up installs", of 29 November 2026, which also carries the server's registration; design section 6; pointer added 5 December 2026.) *Altered 12 December 2026: the server is registered by Luxprax's own Claude Code plugin (requirement 23).*
 - Reports of scheduled runs live in the Claude desktop app on the machine where the task was made. The tool on another workstation sees the tangents, proposals and plans through the Library and GitHub's three categories from anywhere, but sees only the reports of tasks made on that machine. Not to be solved now. *Altered 6 December 2026: this holds for the runs of other scheduled tasks; the weekly check's reports are notes in the Library (requirement 9, as altered 29 November 2026), and Luxprax runs the check itself.*
 
 **Left for design:** what it is built with, the size of its window, how it looks.
@@ -434,6 +434,26 @@ Settled 10 December 2026 by the owner, each point in turn, after the owner asked
 **Ground.** The owner's purpose: to search for a subject, such as a project, and see "all matter related to that search string", without opening each row in turn.
 
 **Set aside:** a search by meaning, which would need a paid run of Claude Code for each search; one list across kinds, in favour of groups by kind; ordering by where the match was found, in favour of the day raised; giving the undated kinds a day in this release; and the results in place of Everything, in favour of the column an opened row uses.
+
+## 23. Luxprax carries its agents' route as a Claude Code plugin
+
+Settled 12 December 2026, from the working principle "Apps for people and agents alike": an agent's route into an app ships with the app, at its version, and is installed at the person's word.
+
+- **The plugin carries only the server's registration.** It replaces the hand-run `claude mcp add` of requirement 16 and design section 6. It adds no hook, no skill and no rules text, so a session's prompt gains nothing it does not have today: the server's instructions, unchanged, and the names of its five tools. The owner: "leave it as it is".
+- **It is versioned with the app.** The repository's plugin files carry no version; the app's version is stamped in when they are copied.
+- **Where the copy lives.** At each start Luxprax copies the plugin to `claude-plugin` in its own folder on the machine (Electron's userData), so that its path stays the same across updates and on Ubuntu's AppImage. The marketplace and the plugin are both named `luxprax`.
+- **Help, Agent Set-up…** shows the same things, in the same place and to the same behaviour, as in the owner's other apps that carry a plugin:
+  - whether Claude Code is found, and where;
+  - whether the plugin is installed, turned off, or at a version other than the app's, read from Claude Code's own files without changing them;
+  - a button, shown only when it applies, that runs Claude Code's own commands to install or update the plugin, and shows what they print;
+  - the same commands as text, for running by hand.
+- **Luxprax never writes, moves or deletes anything in Claude Code's configuration folder.** Only Claude Code's own commands do, and only on the person's click.
+- **The tools' names change.** Claude Code names a plugin's tools after the plugin, so `mcp__luxprax__counts` becomes `mcp__plugin_luxprax_luxprax__counts`, and likewise for the other four.
+- **One registration at a time.** Once the plugin is installed, the hand registration is removed (`claude mcp remove --scope user luxprax`), so that the tools are not listed twice. Agent Set-up says when a hand registration is still present and lists that command, but does not run it. On the owner's workstations their set-up does this; elsewhere the person does.
+
+**Ground.** The registration lived only as a command in the README, run by hand on each machine. Shipped with the app, it arrives at the right version and is installed from the app.
+
+**Set aside:** a session-start hook that showed the Spotlighted list. The owner rejected it, because every session's context would carry it.
 
 ## Noted in discussion, not settled
 

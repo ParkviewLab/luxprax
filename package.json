@@ -1,6 +1,6 @@
 {
   "name": "luxprax",
-  "version": "0.8.0",
+  "version": "0.8.1-dev0",
   "description": "See what's due and what matters now.",
   "desktopName": "luxprax.desktop",
   "author": "Gary Frattarola <garyf@parkviewlab.ai>",
@@ -29,6 +29,7 @@
     "eslint": "^10.5.0",
     "generate-license-file": "^4.2.1",
     "globals": "^17.6.0",
+    "jsdom": "^30.1.3",
     "license-checker-rseidelsohn": "^5.0.1",
     "vite": "^7.0.0",
     "vitest": "^4.1.12"

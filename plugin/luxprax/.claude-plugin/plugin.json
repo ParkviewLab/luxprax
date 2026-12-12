@@ -1,0 +1,7 @@
+{
+  "name": "luxprax",
+  "description": "Luxprax for Claude Code: the registration of Luxprax's server for agents, which lists the owner's waiting matters and the Spotlighted list whilst the app runs",
+  "author": { "name": "Gary Frattarola" },
+  "homepage": "https://github.com/ParkviewLab/luxprax",
+  "license": "AGPL-3.0-or-later"
+}
