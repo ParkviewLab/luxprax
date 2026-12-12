@@ -244,15 +244,16 @@ export function commandPlan(action, folder, marketplace, disabled = false) {
  * The commands as text for a terminal, the folder quoted where it needs it:
  * the first install, the update after an app update, the move of a
  * marketplace that Claude Code has from another folder (remove, add and a
- * fresh install, since the remove uninstalls the plugin), and the removal of
- * a hand registration of the server.
+ * fresh install, since the remove uninstalls the plugin, and the plugin
+ * turned off again where it was off), and the removal of a hand registration
+ * of the server.
  */
-export function commandTexts(folder) {
+export function commandTexts(folder, disabled = false) {
   const text = (list) => list.map((args) => ['claude', ...args.map(quote)].join(' ')).join('\n')
   return {
     install: text(commandPlan('install', folder, 'absent')),
     update: text(commandPlan('update', folder, 'same')),
-    move: text([ARGS.remove, ARGS.add(folder), ARGS.install]),
+    move: text(commandPlan('install', folder, 'elsewhere', disabled)),
     hand: HAND_REMOVE,
   }
 }

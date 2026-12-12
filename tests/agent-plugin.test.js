@@ -303,6 +303,11 @@ describe('the commands', () => {
     })
     expect(HAND_REMOVE).toBe('claude mcp remove --scope user luxprax')
   })
+  it('turn a plugin that was off off again at the end of the move', () => {
+    expect(commandTexts('/data/claude-plugin', true).move).toBe(
+      'claude plugin marketplace remove luxprax\nclaude plugin marketplace add /data/claude-plugin\nclaude plugin install luxprax@luxprax\nclaude plugin disable luxprax@luxprax',
+    )
+  })
   it("quote a folder whose name has a space, as macOS's Application Support does", () => {
     expect(commandTexts('/Users/a/Library/Application Support/Luxprax/claude-plugin').install.split('\n')[0]).toBe("claude plugin marketplace add '/Users/a/Library/Application Support/Luxprax/claude-plugin'")
   })

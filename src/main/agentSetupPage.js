@@ -136,7 +136,7 @@ export function agentSetupPage({ themeCss, fontBase64 }) {
 <div class="block"><pre id="install"></pre><button data-copy="install">Copy</button></div>
 <p>After an update of Luxprax, update it:</p>
 <div class="block"><pre id="update"></pre><button data-copy="update">Copy</button></div>
-<p>If Claude Code already has a marketplace named <code>luxprax</code> from another folder, remove it, add this one and install the plugin afresh, in place of either of the above, since removing the marketplace uninstalls the plugin (the button does this itself):</p>
+<p>If Claude Code already has a marketplace named <code>luxprax</code> from another folder, remove it, add this one and install the plugin afresh, in place of either of the above, since removing the marketplace uninstalls the plugin; where the plugin was turned off, the last command turns it off again (the button does this itself):</p>
 <div class="block"><pre id="move"></pre><button data-copy="move">Copy</button></div>
 </main>
 <script>${SCRIPT}</script>`

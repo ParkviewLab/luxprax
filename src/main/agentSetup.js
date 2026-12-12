@@ -57,7 +57,7 @@ export async function currentState() {
   return {
     folder,
     configDir,
-    texts: commandTexts(folder),
+    texts: commandTexts(folder, plugin.disabled),
     plugin,
     marketplace,
     hand: await handRegistration(claudeUserFile(process.env, home)),
