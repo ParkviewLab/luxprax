@@ -4,6 +4,21 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.9.0] - 2026-12-12
+
+### Highlights
+
+Luxprax now ships its MCP server's registration as a Claude Code plugin, `luxprax@luxprax`, which carries only the `.mcp.json` pointing at the local server — no hooks, skills or rules text — and is copied into the app's user data folder at each start, stamped with the app's version. A new Help, Agent Set-up… window reports whether Claude Code was found and where, the plugin's state against the current version and whether it is disabled, which configuration folder was read, and whether an old hand registration of the server is still present, offering the removal command to copy rather than running it; an Install or Update button appears when it applies and drives Claude Code's own commands. Runs from source now use a separate `luxprax-dev` user data folder, so a source build and the installed app keep their own plugin copies while still excluding each other through the single-instance lock. Note that tool names become `mcp__plugin_luxprax_luxprax__…` once the plugin is in use.
+
+### Features
+
+- Help, Agent Set-up… installs Luxprax's Claude Code plugin (#75)
+
+### Docs
+
+- Luxprax carries its agents' route as a Claude Code plugin (#74)
+- Describe the agents' plugin as released in 0.9.0 (#76)
+
 ## [v0.8.0] - 2026-12-10
 
 ### Highlights
