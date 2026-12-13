@@ -320,9 +320,9 @@ function showWindow(category = null) {
 }
 
 // Run with --agent-setup, Luxprax installs or updates its Claude Code plugin
-// as Agent Set-up's button does, prints one line of JSON and exits, 0 where
-// the plugin is now at the app's version or newer and 1 where it is not
-// (requirement 23). It opens no window, and neither takes nor waits for the
+// as Agent Set-up's button does, prints one line of JSON and exits, 0 only
+// where every step succeeded and the plugin is now at the app's version or
+// newer, and 1 otherwise (requirement 23). It opens no window, and neither takes nor waits for the
 // lock below, so that it runs beside an open Luxprax and leaves it alone.
 const agentSetupRun = process.argv.includes('--agent-setup')
 // Luxprax runs as one copy: a second launch brings the running copy's window
