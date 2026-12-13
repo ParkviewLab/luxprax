@@ -447,11 +447,22 @@ Settled 12 December 2026, from the working principle "Apps for people and agents
   - whether the plugin is installed, turned off, or at a version other than the app's, read from Claude Code's own files without changing them;
   - a button, shown only when it applies, that runs Claude Code's own commands to install or update the plugin, and shows what they print;
   - the same commands as text, for running by hand.
-- **Luxprax never writes, moves or deletes anything in Claude Code's configuration folder.** Only Claude Code's own commands do, and only on the person's click.
+- **The same action from the command line (added 12 December 2026).** Run as `luxprax --agent-setup` (on macOS, `/Applications/Luxprax.app/Contents/MacOS/Luxprax --agent-setup`), Luxprax does what the Install or Update button does, by the same code, and opens no window: it copies the plugin to `claude-plugin` in its folder, reads Claude Code's files, and runs the commands the button would run, or none when the plugin is at the app's version or newer. It shows nothing in the menu bar, keeps out of the Dock where the system allows, and quits when done. It works whether or not Luxprax is open: it neither takes nor waits for the lock by which Luxprax runs as one copy, and leaves the open copy alone. It uses the same folder as the app it is run from (a run from source keeps its own). It prints one line of JSON and exits with 0 when the plugin is now at the app's version or newer, and with 1 when it is not, as when Claude Code is not found and there is something to run, or a command fails. The line gives:
+  - `app`, the plugin's name, `luxprax`, and `appVersion`, the version of the Luxprax that ran;
+  - `pluginBefore` and `pluginAfter`, the plugin's version installed for the user before and after, or null where there is none;
+  - `state`, as read before acting (missing, version, ok or newer), `disabled`, whether the person has turned the plugin off, and `marketplace`, where Claude Code has the marketplace from (absent, same or elsewhere);
+  - `action`, install, update or null;
+  - `commands`, each command run, its arguments as one string and whether it succeeded, with a short `error` where it failed;
+  - `ok`, and, where `ok` is false, `error`.
+
+  Example: `{"app":"luxprax","appVersion":"0.10.0","pluginBefore":"0.9.0","pluginAfter":"0.10.0","state":"version","disabled":false,"marketplace":"same","action":"update","commands":[{"args":"plugin marketplace update luxprax","ok":true},{"args":"plugin update luxprax@luxprax","ok":true}],"ok":true}`
+
+  It removes no hand registration, as the button does not. The owner: "for all 4 of these app, the setup and update programs need to also install their plugins, not make the user do it, do it automatically"; and, of this design, "yes, go ahead with the switch and JSON".
+- **Luxprax never writes, moves or deletes anything in Claude Code's configuration folder.** Only Claude Code's own commands do, and only on the person's click or when the switch is run, by the person or by a program run at the person's word, such as a workstation's set-up.
 - **The tools' names change.** Claude Code names a plugin's tools after the plugin, so `mcp__luxprax__counts` becomes `mcp__plugin_luxprax_luxprax__counts`, and likewise for the other four.
 - **One registration at a time.** Once the plugin is installed, the hand registration is removed (`claude mcp remove --scope user luxprax`), so that the tools are not listed twice. Agent Set-up says when a hand registration is still present and lists that command, but does not run it. On the owner's workstations their set-up does this; elsewhere the person does.
 
-**Ground.** The registration lived only as a command in the README, run by hand on each machine. Shipped with the app, it arrives at the right version and is installed from the app.
+**Ground.** The registration lived only as a command in the README, run by hand on each machine. Shipped with the app, it arrives at the right version and is installed from the app. The switch lets a workstation's set-up and update install or update the plugin without a click and without knowing how, so that the plugin's logic stays in Luxprax alone.
 
 **Set aside:** a session-start hook that showed the Spotlighted list. The owner rejected it, because every session's context would carry it.
 

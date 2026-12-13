@@ -276,11 +276,53 @@ export const actionFor = (state, marketplace) =>
  */
 export async function runCommands(claude, lists, { runCommand = run, env = process.env } = {}) {
   let output = ''
+  const commands = []
   for (const args of lists) {
     const { err, stdout, stderr } = await runCommand(claude, args, { env, timeout: 120000, maxBuffer: 4 * 1024 * 1024 })
     output += `$ claude ${args.join(' ')}\n${stdout}${stderr}`
     if (output && !output.endsWith('\n')) output += '\n'
-    if (err) return { ok: false, output: output + `Failed: ${err.message.split('\n')[0]}\n` }
+    if (err) {
+      commands.push({ args: args.join(' '), ok: false, error: shortError(err, stderr) })
+      return { ok: false, output: output + `Failed: ${err.message.split('\n')[0]}\n`, commands }
+    }
+    commands.push({ args: args.join(' '), ok: true })
   }
-  return { ok: true, output }
+  return { ok: true, output, commands }
+}
+
+// A failed command's reason in one short line: the first line it printed on
+// its error output, else the first line of the error.
+const shortError = (err, stderr) =>
+  (String(stderr ?? '').split('\n').map((l) => l.trim()).find(Boolean) ?? err.message.split('\n')[0]).slice(0, 300)
+
+const current = (state) => state === 'ok' || state === 'newer'
+
+/**
+ * The one line of JSON that `--agent-setup` prints (requirement 23), as an
+ * object: the state read before acting (`before`, currentState's), the state
+ * read after (`after`; the same where nothing was run), what the commands did
+ * (`result`, performInstall's, or null where none were run) and an `error`
+ * that stopped the run before any command. `ok` is whether the plugin is now
+ * at the app's version or newer, every command run having succeeded.
+ */
+export function setupReport({ appVersion, before, after, result = null, error = null }) {
+  const commands = result?.commands ?? []
+  const ok = !error && (!result || result.ok) && current(after.plugin.state)
+  const report = {
+    app: PLUGIN,
+    appVersion,
+    pluginBefore: before.plugin.installedVersion,
+    pluginAfter: after.plugin.installedVersion,
+    state: before.plugin.state,
+    disabled: after.plugin.disabled,
+    marketplace: before.marketplace.state,
+    action: before.action,
+    commands,
+    ok,
+  }
+  if (!ok) {
+    const failed = commands.find((c) => !c.ok)
+    report.error = error ?? (failed ? `claude ${failed.args} failed: ${failed.error}` : `the plugin is at ${after.plugin.installedVersion ?? 'no version'}, not ${appVersion}`)
+  }
+  return report
 }

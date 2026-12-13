@@ -18,6 +18,7 @@ import {
   commandTexts,
   actionFor,
   runCommands,
+  setupReport,
   claudeConfigDir,
   claudeUserFile,
   compareVersions,
@@ -357,6 +358,15 @@ describe('runCommands', () => {
     expect(calls).toHaveLength(1)
     expect(r.output).toContain('no such marketplace')
     expect(r.output).toContain('Failed: exit 1')
+    expect(r.commands).toEqual([{ args: 'plugin marketplace update luxprax', ok: false, error: 'no such marketplace' }])
+  })
+  it('lists each command run, as one string, and whether it succeeded', async () => {
+    const runCommand = async (file, args) => (args[1] === 'install' ? { err: new Error('Command failed: claude plugin install\nmore'), stdout: '', stderr: '' } : { err: null, stdout: '', stderr: '' })
+    const r = await runCommands('/x/claude', commandPlan('install', '/f', 'absent'), { runCommand })
+    expect(r.commands).toEqual([
+      { args: 'plugin marketplace add /f', ok: true },
+      { args: 'plugin install luxprax@luxprax', ok: false, error: 'Command failed: claude plugin install' },
+    ])
   })
   it("closes the command's standard input, so that a prompt reads end-of-file and cannot hang it", async () => {
     const dir = await tmp()
@@ -365,6 +375,40 @@ describe('runCommands', () => {
     await writeFile(claude, '#!/bin/sh\ncat >/dev/null\necho "read to the end"\n')
     await chmod(claude, 0o755)
     const r = await runCommands(claude, [['plugin', 'update', 'x']])
-    expect(r).toEqual({ ok: true, output: '$ claude plugin update x\nread to the end\n' })
+    expect(r).toEqual({ ok: true, output: '$ claude plugin update x\nread to the end\n', commands: [{ args: 'plugin update x', ok: true }] })
+  })
+})
+
+describe('setupReport', () => {
+  const state = (s, installedVersion, { disabled = false, marketplace = 'same', action = null } = {}) => ({ plugin: { state: s, installedVersion, disabled }, marketplace: { state: marketplace }, action })
+  it('gives the fields of the line, with ok where the plugin is now at the version', () => {
+    const before = state('version', '0.9.0', { action: 'update' })
+    const result = { ok: true, commands: [{ args: 'plugin marketplace update luxprax', ok: true }, { args: 'plugin update luxprax@luxprax', ok: true }] }
+    expect(setupReport({ appVersion: '0.10.0', before, after: state('ok', '0.10.0'), result })).toEqual({
+      app: 'luxprax',
+      appVersion: '0.10.0',
+      pluginBefore: '0.9.0',
+      pluginAfter: '0.10.0',
+      state: 'version',
+      disabled: false,
+      marketplace: 'same',
+      action: 'update',
+      commands: result.commands,
+      ok: true,
+    })
+  })
+  it('is ok with nothing run where the plugin is at the version or newer, turned off or not', () => {
+    const ok = state('ok', '0.10.0', { disabled: true })
+    expect(setupReport({ appVersion: '0.10.0', before: ok, after: ok })).toMatchObject({ ok: true, action: null, commands: [], disabled: true, pluginBefore: '0.10.0', pluginAfter: '0.10.0' })
+    const newer = state('newer', '0.11.0')
+    expect(setupReport({ appVersion: '0.10.0', before: newer, after: newer })).toMatchObject({ ok: true, state: 'newer' })
+    expect(setupReport({ appVersion: '0.10.0', before: ok, after: ok }).error).toBeUndefined()
+  })
+  it('is not ok, with an error, where a command failed, a run was stopped, or the plugin is still not at the version', () => {
+    const before = state('missing', null, { marketplace: 'absent', action: 'install' })
+    const result = { ok: false, commands: [{ args: 'plugin marketplace add /f', ok: false, error: 'boom' }] }
+    expect(setupReport({ appVersion: '0.10.0', before, after: before, result })).toMatchObject({ ok: false, pluginAfter: null, error: 'claude plugin marketplace add /f failed: boom' })
+    expect(setupReport({ appVersion: '0.10.0', before, after: before, error: 'Claude Code was not found' })).toMatchObject({ ok: false, commands: [], error: 'Claude Code was not found' })
+    expect(setupReport({ appVersion: '0.10.0', before, after: before, result: { ok: true, commands: [] } })).toMatchObject({ ok: false, error: 'the plugin is at no version, not 0.10.0' })
   })
 })
