@@ -5,7 +5,8 @@
 // at each start, and the Help window that shows whether Claude Code and the
 // plugin are there, whether a hand registration of the server is still
 // present, and runs Claude Code's own commands to install or update the
-// plugin, only on the person's click. The logic is in agentPlugin.js and the
+// plugin, only on the person's click or when Luxprax is run with
+// --agent-setup (runAgentSetup). The logic is in agentPlugin.js and the
 // page in agentSetupPage.js; this file joins them to Electron.
 
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
@@ -29,6 +30,7 @@ import {
   runCommands,
   claudeConfigDir,
   claudeUserFile,
+  setupReport,
 } from './agentPlugin.js'
 
 // The plugin's folder of its own, in the app's data folder.
@@ -72,9 +74,10 @@ let running = false
 /** Whether a window is Agent Set-up's, not the main one. */
 export const isAgentSetupWindow = (w) => w != null && w === win
 
-// Runs the commands for the button; the state is re-read afterwards.
-export async function performInstall() {
-  const before = await currentState()
+// Runs the commands for the button, and for --agent-setup with the state it
+// has read; the state is re-read afterwards.
+export async function performInstall(read = null) {
+  const before = read ?? (await currentState())
   if (!before.action || !before.claude) return { ok: false, output: 'Nothing to run.\n', state: before }
   try {
     await copied
@@ -88,6 +91,29 @@ export async function performInstall() {
   const env = runEnvironment({ env: process.env, home: homedir(), claude: before.claude.path })
   const result = await runCommands(before.claude.path, commandPlan(before.action, before.folder, before.marketplace.state, before.plugin.disabled), { env })
   return { ...result, state: await currentState() }
+}
+
+/**
+ * --agent-setup (requirement 23): the button's action without a window. Copies
+ * the plugin, reads the state, and runs the button's commands where there is
+ * something to run; returns setupReport's object for the line printed.
+ */
+export async function runAgentSetup() {
+  const appVersion = app.getVersion()
+  let error = null
+  try {
+    await installAgentPlugin()
+  } catch (err) {
+    error = `the plugin could not be copied to ${marketFolder()}: ${err.message}`
+  }
+  const before = await currentState()
+  // A failed copy matters only where there is something to run: a plugin
+  // already at the app's version is current whatever the copy did.
+  if (!before.action) return setupReport({ appVersion, before, after: before })
+  if (error) return setupReport({ appVersion, before, after: before, error })
+  if (!before.claude) return setupReport({ appVersion, before, after: before, error: 'Claude Code was not found' })
+  const result = await performInstall(before)
+  return setupReport({ appVersion, before, after: result.state, result })
 }
 
 async function install(e) {
