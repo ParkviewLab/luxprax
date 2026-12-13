@@ -4,6 +4,16 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.10.2] - 2026-12-13
+
+### Highlights
+
+`--agent-setup` now works on Linux machines with no display, such as over SSH: previously it aborted with "Missing X server or $DISPLAY" and printed no JSON line. On Linux the command now restarts itself with `--ozone-platform=headless` unless an `--ozone-platform` argument is already given, and exits with that run's status; macOS and Windows behaviour is unchanged. Clean-up during the copy step also no longer deletes temporary files belonging to another running process, while those left behind by ended processes are still removed.
+
+### Bug fixes
+
+- --agent-setup runs on Linux with no display (#82)
+
 ## [v0.10.1] - 2026-12-13
 
 ### Highlights
