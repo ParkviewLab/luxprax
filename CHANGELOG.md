@@ -4,6 +4,16 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.10.0] - 2026-12-12
+
+### Highlights
+
+Luxprax can now be run with `--agent-setup`, which performs the same install-or-update of the Claude Code plugin as the Install or Update button in Help, Agent Set-up…, but without opening a window. It takes no single-instance lock, so it runs alongside an already-open copy and leaves it untouched, and it prints a single line of JSON describing the plugin version before and after, the commands run and whether each succeeded. It exits 0 when the plugin ends up at the app's version or newer and 1 otherwise, with an `error` field carrying the first line of stderr from any failed command. Hand registration of the plugin remains available.
+
+### Features
+
+- --agent-setup installs or updates the plugin without a window (#78)
+
 ## [v0.9.0] - 2026-12-12
 
 ### Highlights
