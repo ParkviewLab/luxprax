@@ -20,6 +20,7 @@ import {
   runCommands,
   setupReport,
   headlessRerun,
+  rerunOutcome,
   claudeConfigDir,
   claudeUserFile,
   compareVersions,
@@ -436,8 +437,27 @@ describe('headlessRerun', () => {
     expect(headlessRerun(['/x/luxprax', '--agent-setup', '--ozone-platform=headless'], 'linux')).toBeNull()
     expect(headlessRerun(['/x/luxprax', '--ozone-platform', 'x11', '--agent-setup'], 'linux')).toBeNull()
   })
+  it('runs again where only a platform hint is given, which chooses no platform', () => {
+    expect(headlessRerun(['/x/luxprax', '--ozone-platform-hint=auto', '--agent-setup'], 'linux')).toEqual(['--ozone-platform-hint=auto', '--agent-setup', '--ozone-platform=headless'])
+  })
   it('does nothing on macOS or Windows', () => {
     expect(headlessRerun(['/x/Luxprax', '--agent-setup'], 'darwin')).toBeNull()
     expect(headlessRerun(['/x/Luxprax', '--agent-setup'], 'win32')).toBeNull()
+  })
+})
+
+describe('rerunOutcome', () => {
+  it("passes on the run's line and its exit code, 0 or 1", () => {
+    expect(rerunOutcome({ status: 0, stdout: '{"ok":true}\n' }, '1.0.0')).toEqual({ line: '{"ok":true}\n', code: 0 })
+    expect(rerunOutcome({ status: 1, stdout: '{"ok":false}\n' }, '1.0.0')).toEqual({ line: '{"ok":false}\n', code: 1 })
+    expect(rerunOutcome({ status: 133, stdout: '{"ok":false}' }, '1.0.0')).toEqual({ line: '{"ok":false}\n', code: 1 })
+  })
+  it('reports a failure where the run printed nothing: not started, or ended by a signal', () => {
+    const notStarted = rerunOutcome({ status: null, stdout: null, error: new Error('spawn EAGAIN') }, '1.0.0')
+    expect(notStarted.code).toBe(1)
+    expect(JSON.parse(notStarted.line)).toMatchObject({ app: 'luxprax', appVersion: '1.0.0', ok: false, commands: [], error: 'the headless run could not be started: spawn EAGAIN' })
+    const killed = rerunOutcome({ status: null, signal: 'SIGKILL', stdout: '' }, '1.0.0')
+    expect(JSON.parse(killed.line).error).toBe('the headless run ended without a line (signal SIGKILL)')
+    expect(killed.line.endsWith('\n')).toBe(true)
   })
 })

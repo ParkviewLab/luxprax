@@ -51,7 +51,7 @@ import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
 import { installAgentPlugin, isAgentSetupWindow, registerAgentIpc, runAgentSetup } from './agentSetup.js'
-import { headlessRerun, isExecutable } from './agentPlugin.js'
+import { headlessRerun, isExecutable, rerunOutcome } from './agentPlugin.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings } from './settings.js'
 import { createSettingsStore, readKey } from './settings-store.js'
@@ -327,10 +327,13 @@ function showWindow(category = null) {
 const agentSetupRun = process.argv.includes('--agent-setup')
 // On Linux the switch needs no display. Chromium chooses its platform before
 // app.commandLine can change it (tried 13 December 2026), so the run starts
-// itself again on the headless platform and waits for that run, whose line
-// and exit code are its own; the waiting process prints nothing.
+// itself again on the headless platform and waits for that run, passing on
+// its line, or one saying it failed where it printed none, and exiting 0 or 1.
 const headless = agentSetupRun ? headlessRerun(process.argv, process.platform) : null
-if (headless) process.exit(spawnSync(process.execPath, headless, { stdio: 'inherit' }).status ?? 1)
+if (headless) {
+  const { line, code } = rerunOutcome(spawnSync(process.execPath, headless, { stdio: ['inherit', 'pipe', 'inherit'], maxBuffer: 1024 * 1024 }), app.getVersion())
+  process.stdout.write(line, () => process.exit(code))
+}
 // Luxprax runs as one copy: a second launch brings the running copy's window
 // forward and quits.
 const gotLock = !agentSetupRun && app.requestSingleInstanceLock()

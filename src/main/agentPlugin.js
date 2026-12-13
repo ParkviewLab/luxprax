@@ -315,7 +315,22 @@ const shortError = (err, stderr) =>
  * names no platform yet; otherwise null.
  */
 export const headlessRerun = (argv, platform) =>
-  platform === 'linux' && !argv.some((a) => a.startsWith('--ozone-platform')) ? [...argv.slice(1), '--ozone-platform=headless'] : null
+  platform === 'linux' && !argv.some((a) => a === '--ozone-platform' || a.startsWith('--ozone-platform=')) ? [...argv.slice(1), '--ozone-platform=headless'] : null
+
+/**
+ * The waiting process's line and exit code from the run on the headless
+ * platform (spawnSync's result, its stdout piped): the run's own line where
+ * it printed one, else a report that it failed, from the spawn's error or the
+ * signal that ended it; the exit code is 0 or 1.
+ */
+export function rerunOutcome(r, appVersion) {
+  const out = String(r.stdout ?? '')
+  const code = r.status === 0 ? 0 : 1
+  if (out.trim()) return { line: out.endsWith('\n') ? out : out + '\n', code }
+  const error = r.error ? `the headless run could not be started: ${r.error.message}` : `the headless run ended without a line (${r.signal ? `signal ${r.signal}` : `exit ${r.status}`})`
+  const report = { app: PLUGIN, appVersion, pluginBefore: null, pluginAfter: null, state: null, disabled: null, marketplace: null, action: null, commands: [], ok: false, error }
+  return { line: JSON.stringify(report) + '\n', code: 1 }
+}
 
 const current = (state) => state === 'ok' || state === 'newer'
 
