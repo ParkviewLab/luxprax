@@ -345,8 +345,10 @@ if (agentSetupRun) {
     try {
       report = await runAgentSetup()
     } catch (err) {
-      report = { app: 'luxprax', appVersion: app.getVersion(), ok: false, error: err.message }
+      report = { app: 'luxprax', appVersion: app.getVersion(), pluginBefore: null, pluginAfter: null, state: null, disabled: null, marketplace: null, action: null, commands: [], ok: false, error: err.message }
     }
+    // A closed or broken stdout ends the run, rather than raising an error dialog.
+    process.stdout.on('error', () => app.exit(1))
     process.stdout.write(JSON.stringify(report) + '\n', () => app.exit(report.ok ? 0 : 1))
   })
 }

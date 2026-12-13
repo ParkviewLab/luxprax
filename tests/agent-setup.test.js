@@ -227,6 +227,15 @@ describe('Agent Set-up', () => {
     expect(await ran()).toEqual([])
   })
 
+  it('--agent-setup: ok where the copy failed but the plugin is already at the version', async () => {
+    fake.userData = '/dev/null/data'
+    await settle({ installed: version, marketplace: '/dev/null/data/claude-plugin' })
+    const report = await runAgentSetup()
+    expect(report).toMatchObject({ ok: true, state: 'ok', action: null, commands: [] })
+    expect(report.error).toBeUndefined()
+    expect(await ran()).toEqual([])
+  })
+
   it('runs nothing where there is nothing to do', async () => {
     await installAgentPlugin()
     await settle({ installed: version })
