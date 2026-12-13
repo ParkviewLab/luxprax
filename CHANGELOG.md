@@ -4,6 +4,16 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.10.1] - 2026-12-13
+
+### Highlights
+
+`--agent-setup` now exits 0 only when every step succeeded and the plugin ends up at the app's version or newer; otherwise it exits 1 and reports which step failed. The practical change from the previous release is that a failed copy of the plugin to `<userData>/claude-plugin` now exits 1 even when the installed plugin was already current. Plugins that are turned off continue to be updated and remain off.
+
+### Bug fixes
+
+- --agent-setup exits 1 when any step fails, a failed copy included (#79)
+
 ## [v0.10.0] - 2026-12-12
 
 ### Highlights
