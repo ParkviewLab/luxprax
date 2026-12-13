@@ -73,13 +73,27 @@ function stamp(rel, data, version) {
 /**
  * Copies the shipped marketplace folder `from` to `to` at the app's `version`.
  * Each file keeps the shipped file's mode. Files no longer shipped are
- * removed from `to`, which is the app's own.
+ * removed from `to`, which is the app's own, save another running process's
+ * temporary file (the app and --agent-setup may copy at once); one left by a
+ * process that has ended is removed.
  */
 export async function writeMarketplace(from, version, to) {
   const shipped = await filesUnder(from)
   for (const rel of shipped) await put(join(to, rel), stamp(rel, await readFile(join(from, rel)), version), (await stat(join(from, rel))).mode & 0o777)
-  for (const rel of await filesUnder(to).catch(() => [])) if (!shipped.includes(rel)) await rm(join(to, rel), { force: true })
+  for (const rel of await filesUnder(to).catch(() => [])) if (!shipped.includes(rel) && !othersTemporary(rel)) await rm(join(to, rel), { force: true })
   await pruneEmpty(to)
+}
+
+// Whether `rel` is put's temporary file of another process that is running.
+function othersTemporary(rel) {
+  const pid = Number(/\.tmp-(\d+)$/.exec(rel)?.[1])
+  if (!pid || pid === process.pid) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    return err.code === 'EPERM'
+  }
 }
 
 // Removes the folders under `dir` that hold nothing, deepest first; `dir` itself stays.
@@ -294,6 +308,14 @@ export async function runCommands(claude, lists, { runCommand = run, env = proce
 // its error output, else the first line of the error.
 const shortError = (err, stderr) =>
   (String(stderr ?? '').split('\n').map((l) => l.trim()).find(Boolean) ?? err.message.split('\n')[0]).slice(0, 300)
+
+/**
+ * The arguments for running --agent-setup again on Chromium's headless
+ * platform, which needs no display: on Linux, where `argv` (process.argv)
+ * names no platform yet; otherwise null.
+ */
+export const headlessRerun = (argv, platform) =>
+  platform === 'linux' && !argv.some((a) => a.startsWith('--ozone-platform')) ? [...argv.slice(1), '--ozone-platform=headless'] : null
 
 const current = (state) => state === 'ok' || state === 'newer'
 

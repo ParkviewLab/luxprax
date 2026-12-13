@@ -19,6 +19,7 @@ import {
   actionFor,
   runCommands,
   setupReport,
+  headlessRerun,
   claudeConfigDir,
   claudeUserFile,
   compareVersions,
@@ -109,11 +110,21 @@ describe('writeMarketplace', () => {
     const to = await tmp()
     await mkdir(join(to, 'luxprax', 'skills', 'old'), { recursive: true })
     await writeFile(join(to, 'luxprax', 'skills', 'old', 'SKILL.md'), 'x')
-    await writeFile(join(to, 'luxprax', 'stale.tmp-1'), 'x')
+    // Left by a process that has ended (no process has this id).
+    await writeFile(join(to, 'luxprax', 'stale.tmp-2147483646'), 'x')
     await writeMarketplace(shipped, '1.0.0', to)
     const left = Object.keys(await snapshot(to)).map((f) => f.slice(to.length + 1))
     expect(left.some((f) => f.includes('old'))).toBe(false)
     expect(left.some((f) => f.includes('.tmp-'))).toBe(false)
+  })
+
+  it("leaves another running process's temporary file, so that two copies at once do not break each other", async () => {
+    const to = await tmp()
+    await mkdir(join(to, 'luxprax'), { recursive: true })
+    const theirs = join('luxprax', `.mcp.json.tmp-${process.ppid}`)
+    await writeFile(join(to, theirs), 'x')
+    await writeMarketplace(shipped, '1.0.0', to)
+    expect(Object.keys(await snapshot(to)).map((f) => f.slice(to.length + 1))).toContain(theirs)
   })
 
   it('is atomic: every file is written under a temporary name and moved into place', async () => {
@@ -414,5 +425,19 @@ describe('setupReport', () => {
     const moved = state('ok', '0.10.0', { disabled: false })
     const disableFailed = { ok: false, commands: [{ args: 'plugin marketplace remove luxprax', ok: true }, { args: 'plugin disable luxprax@luxprax', ok: false, error: 'no' }] }
     expect(setupReport({ appVersion: '0.10.0', before: state('ok', '0.10.0', { marketplace: 'elsewhere', action: 'update', disabled: true }), after: moved, result: disableFailed })).toMatchObject({ ok: false, error: 'claude plugin disable luxprax@luxprax failed: no' })
+  })
+})
+
+describe('headlessRerun', () => {
+  it('on Linux, runs again with the headless platform added, keeping every argument', () => {
+    expect(headlessRerun(['/opt/Luxprax/luxprax', '--no-sandbox', '--agent-setup'], 'linux')).toEqual(['--no-sandbox', '--agent-setup', '--ozone-platform=headless'])
+  })
+  it('does not run again where a platform is already named, so the run made by it does not repeat', () => {
+    expect(headlessRerun(['/x/luxprax', '--agent-setup', '--ozone-platform=headless'], 'linux')).toBeNull()
+    expect(headlessRerun(['/x/luxprax', '--ozone-platform', 'x11', '--agent-setup'], 'linux')).toBeNull()
+  })
+  it('does nothing on macOS or Windows', () => {
+    expect(headlessRerun(['/x/Luxprax', '--agent-setup'], 'darwin')).toBeNull()
+    expect(headlessRerun(['/x/Luxprax', '--agent-setup'], 'win32')).toBeNull()
   })
 })

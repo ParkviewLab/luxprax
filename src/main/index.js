@@ -42,7 +42,7 @@
 import { app, BrowserWindow, ipcMain, nativeTheme, powerMonitor, shell } from 'electron'
 import { existsSync, readFileSync } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
-import { execFile, spawn } from 'node:child_process'
+import { execFile, spawn, spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir, hostname } from 'node:os'
 import appIcon from '../../build/icon.png?asset'
@@ -51,7 +51,7 @@ import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
 import { installAgentPlugin, isAgentSetupWindow, registerAgentIpc, runAgentSetup } from './agentSetup.js'
-import { isExecutable } from './agentPlugin.js'
+import { headlessRerun, isExecutable } from './agentPlugin.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings } from './settings.js'
 import { createSettingsStore, readKey } from './settings-store.js'
@@ -325,6 +325,12 @@ function showWindow(category = null) {
 // newer, and 1 otherwise (requirement 23). It opens no window, and neither takes nor waits for the
 // lock below, so that it runs beside an open Luxprax and leaves it alone.
 const agentSetupRun = process.argv.includes('--agent-setup')
+// On Linux the switch needs no display. Chromium chooses its platform before
+// app.commandLine can change it (tried 13 December 2026), so the run starts
+// itself again on the headless platform and waits for that run, whose line
+// and exit code are its own; the waiting process prints nothing.
+const headless = agentSetupRun ? headlessRerun(process.argv, process.platform) : null
+if (headless) process.exit(spawnSync(process.execPath, headless, { stdio: 'inherit' }).status ?? 1)
 // Luxprax runs as one copy: a second launch brings the running copy's window
 // forward and quits.
 const gotLock = !agentSetupRun && app.requestSingleInstanceLock()
