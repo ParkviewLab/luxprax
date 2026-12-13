@@ -73,13 +73,27 @@ function stamp(rel, data, version) {
 /**
  * Copies the shipped marketplace folder `from` to `to` at the app's `version`.
  * Each file keeps the shipped file's mode. Files no longer shipped are
- * removed from `to`, which is the app's own.
+ * removed from `to`, which is the app's own, save another running process's
+ * temporary file (the app and --agent-setup may copy at once); one left by a
+ * process that has ended is removed.
  */
 export async function writeMarketplace(from, version, to) {
   const shipped = await filesUnder(from)
   for (const rel of shipped) await put(join(to, rel), stamp(rel, await readFile(join(from, rel)), version), (await stat(join(from, rel))).mode & 0o777)
-  for (const rel of await filesUnder(to).catch(() => [])) if (!shipped.includes(rel)) await rm(join(to, rel), { force: true })
+  for (const rel of await filesUnder(to).catch(() => [])) if (!shipped.includes(rel) && !othersTemporary(rel)) await rm(join(to, rel), { force: true })
   await pruneEmpty(to)
+}
+
+// Whether `rel` is put's temporary file of another process that is running.
+function othersTemporary(rel) {
+  const pid = Number(/\.tmp-(\d+)$/.exec(rel)?.[1])
+  if (!pid || pid === process.pid) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    return err.code === 'EPERM'
+  }
 }
 
 // Removes the folders under `dir` that hold nothing, deepest first; `dir` itself stays.
@@ -294,6 +308,29 @@ export async function runCommands(claude, lists, { runCommand = run, env = proce
 // its error output, else the first line of the error.
 const shortError = (err, stderr) =>
   (String(stderr ?? '').split('\n').map((l) => l.trim()).find(Boolean) ?? err.message.split('\n')[0]).slice(0, 300)
+
+/**
+ * The arguments for running --agent-setup again on Chromium's headless
+ * platform, which needs no display: on Linux, where `argv` (process.argv)
+ * names no platform yet; otherwise null.
+ */
+export const headlessRerun = (argv, platform) =>
+  platform === 'linux' && !argv.some((a) => a === '--ozone-platform' || a.startsWith('--ozone-platform=')) ? [...argv.slice(1), '--ozone-platform=headless'] : null
+
+/**
+ * The waiting process's line and exit code from the run on the headless
+ * platform (spawnSync's result, its stdout piped): the run's own line where
+ * it printed one, else a report that it failed, from the spawn's error or the
+ * signal that ended it; the exit code is 0 or 1.
+ */
+export function rerunOutcome(r, appVersion) {
+  const out = String(r.stdout ?? '')
+  const code = r.status === 0 ? 0 : 1
+  if (out.trim()) return { line: out.endsWith('\n') ? out : out + '\n', code }
+  const error = r.error ? `the headless run could not be started: ${r.error.message}` : `the headless run ended without a line (${r.signal ? `signal ${r.signal}` : `exit ${r.status}`})`
+  const report = { app: PLUGIN, appVersion, pluginBefore: null, pluginAfter: null, state: null, disabled: null, marketplace: null, action: null, commands: [], ok: false, error }
+  return { line: JSON.stringify(report) + '\n', code: 1 }
+}
 
 const current = (state) => state === 'ok' || state === 'newer'
 
