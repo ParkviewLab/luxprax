@@ -33,6 +33,12 @@ The window gives the folder's exact path, which is in Electron's folder for the 
 claude mcp remove --scope user luxprax
 ```
 
+The same install or update can be run without the window, by a person or a set-up program, whether or not Luxprax is open; it prints one line of JSON and exits with 0 where the plugin is now at the app's version, and 1 otherwise (requirement 23):
+
+```bash
+/Applications/Luxprax.app/Contents/MacOS/Luxprax --agent-setup
+```
+
 Claude Code names a plugin's tools after the plugin, so the tools are now `mcp__plugin_luxprax_luxprax__counts` and so on, where a hand registration gave `mcp__luxprax__counts`.
 
 ## Running from source
