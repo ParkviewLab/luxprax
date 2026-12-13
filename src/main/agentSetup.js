@@ -107,10 +107,9 @@ export async function runAgentSetup() {
     error = `the plugin could not be copied to ${marketFolder()}: ${err.message}`
   }
   const before = await currentState()
-  // A failed copy matters only where there is something to run: a plugin
-  // already at the app's version is current whatever the copy did.
-  if (!before.action) return setupReport({ appVersion, before, after: before })
-  if (error) return setupReport({ appVersion, before, after: before, error })
+  // Every step must succeed: a failed copy fails the run even where the
+  // installed plugin is already current.
+  if (error || !before.action) return setupReport({ appVersion, before, after: before, error })
   if (!before.claude) return setupReport({ appVersion, before, after: before, error: 'Claude Code was not found' })
   const result = await performInstall(before)
   return setupReport({ appVersion, before, after: result.state, result })

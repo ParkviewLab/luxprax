@@ -302,8 +302,9 @@ const current = (state) => state === 'ok' || state === 'newer'
  * object: the state read before acting (`before`, currentState's), the state
  * read after (`after`; the same where nothing was run), what the commands did
  * (`result`, performInstall's, or null where none were run) and an `error`
- * that stopped the run before any command. `ok` is whether the plugin is now
- * at the app's version or newer, every command run having succeeded.
+ * that stopped the run before any command. `ok` is true only where no `error`
+ * was given, every command run succeeded, and the plugin is now at the app's
+ * version or newer.
  */
 export function setupReport({ appVersion, before, after, result = null, error = null }) {
   const commands = result?.commands ?? []
