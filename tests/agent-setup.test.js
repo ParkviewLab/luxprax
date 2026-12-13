@@ -21,7 +21,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const repo = join(__dirname, '..')
-const fake = vi.hoisted(() => ({ appPath: '', userData: '' }))
+const fake = vi.hoisted(() => ({ appPath: '', userData: '', noClaude: false }))
 vi.mock('electron', () => ({
   // Electron's getVersion reads the application's package.json; so does this.
   app: {
@@ -35,10 +35,16 @@ vi.mock('electron', () => ({
   nativeTheme: { shouldUseDarkColors: false },
   shell: {},
 }))
+// Claude Code as not found, for the tests that need it, whatever is installed
+// in the system's own folders.
+vi.mock('../src/main/weeklyCheck.js', async (importOriginal) => {
+  const real = await importOriginal()
+  return { ...real, findClaude: (o) => (fake.noClaude ? Promise.resolve(null) : real.findClaude(o)) }
+})
 // electron-vite's ?asset import, which only its build resolves.
 vi.mock('../src/renderer/src/fonts/michroma-latin.woff2?asset', () => ({ default: '' }))
 
-const { installAgentPlugin, currentState, performInstall } = await import('../src/main/agentSetup.js')
+const { installAgentPlugin, currentState, performInstall, runAgentSetup } = await import('../src/main/agentSetup.js')
 const { PLUGIN_ID } = await import('../src/main/agentPlugin.js')
 const version = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).version
 
@@ -71,6 +77,7 @@ describe('Agent Set-up', () => {
     log = join(home, 'claude.log')
     fake.appPath = repo
     fake.userData = join(home, 'data')
+    fake.noClaude = false
     await mkdir(config, { recursive: true })
     await mkdir(join(home, '.local', 'bin'), { recursive: true })
     stub = join(home, '.local', 'bin', 'claude')
@@ -169,6 +176,64 @@ describe('Agent Set-up', () => {
     await writeFile(join(config, 'settings.json'), JSON.stringify({ enabledPlugins: { [PLUGIN_ID]: false } }))
     await install()
     expect(await ran()).toEqual(['plugin marketplace remove luxprax', `plugin marketplace add ${folder}`, 'plugin install luxprax@luxprax', 'plugin disable luxprax@luxprax'])
+  })
+
+  it('--agent-setup: copies the plugin, installs it, and reports the line', async () => {
+    await settle()
+    expect((await currentState()).claude).toEqual({ path: stub })
+    const folder = join(fake.userData, 'claude-plugin')
+    const report = await runAgentSetup()
+    expect(await ran()).toEqual([`plugin marketplace add ${folder}`, 'plugin install luxprax@luxprax'])
+    expect((await stat(join(folder, '.claude-plugin', 'marketplace.json'))).isFile()).toBe(true)
+    // The stand-in installs nothing, so the plugin is still missing afterwards.
+    expect(report).toEqual({
+      app: 'luxprax',
+      appVersion: version,
+      pluginBefore: null,
+      pluginAfter: null,
+      state: 'missing',
+      disabled: false,
+      marketplace: 'absent',
+      action: 'install',
+      commands: [{ args: `plugin marketplace add ${folder}`, ok: true }, { args: 'plugin install luxprax@luxprax', ok: true }],
+      ok: false,
+      error: `the plugin is at no version, not ${version}`,
+    })
+  })
+
+  it('--agent-setup: ok, with nothing run, where the plugin is at the version, even without claude', async () => {
+    await installAgentPlugin()
+    await settle({ installed: version, marketplace: join(fake.userData, 'claude-plugin') })
+    fake.noClaude = true
+    const report = await runAgentSetup()
+    expect(report).toMatchObject({ ok: true, state: 'ok', action: null, commands: [], pluginBefore: version, pluginAfter: version })
+    expect(await ran()).toEqual([])
+  })
+
+  it('--agent-setup: not ok where there is something to run and claude is not found', async () => {
+    await settle({ installed: '0.0.1' })
+    fake.noClaude = true
+    const report = await runAgentSetup()
+    expect(report).toMatchObject({ ok: false, state: 'version', action: 'update', commands: [], error: 'Claude Code was not found', pluginBefore: '0.0.1' })
+    expect(await ran()).toEqual([])
+  })
+
+  it('--agent-setup: not ok where the plugin could not be copied', async () => {
+    fake.userData = '/dev/null/data'
+    await settle()
+    const report = await runAgentSetup()
+    expect(report.ok).toBe(false)
+    expect(report.error).toMatch(/^the plugin could not be copied to \/dev\/null\/data\/claude-plugin: /)
+    expect(await ran()).toEqual([])
+  })
+
+  it('--agent-setup: ok where the copy failed but the plugin is already at the version', async () => {
+    fake.userData = '/dev/null/data'
+    await settle({ installed: version, marketplace: '/dev/null/data/claude-plugin' })
+    const report = await runAgentSetup()
+    expect(report).toMatchObject({ ok: true, state: 'ok', action: null, commands: [] })
+    expect(report.error).toBeUndefined()
+    expect(await ran()).toEqual([])
   })
 
   it('runs nothing where there is nothing to do', async () => {

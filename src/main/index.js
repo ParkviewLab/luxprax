@@ -50,7 +50,7 @@ import themeCss from '../renderer/src/theme.css?raw'
 import { readAll, realDeps } from './readers/index.js'
 import { buildMenu } from './menu.js'
 import { isAuxiliaryWindow } from './licences.js'
-import { installAgentPlugin, isAgentSetupWindow, registerAgentIpc } from './agentSetup.js'
+import { installAgentPlugin, isAgentSetupWindow, registerAgentIpc, runAgentSetup } from './agentSetup.js'
 import { isExecutable } from './agentPlugin.js'
 import { CATEGORIES, localDate } from './readers/matter.js'
 import { defaultSettings } from './settings.js'
@@ -319,10 +319,16 @@ function showWindow(category = null) {
   else send()
 }
 
+// Run with --agent-setup, Luxprax installs or updates its Claude Code plugin
+// as Agent Set-up's button does, prints one line of JSON and exits, 0 where
+// the plugin is now at the app's version or newer and 1 where it is not
+// (requirement 23). It opens no window, and neither takes nor waits for the
+// lock below, so that it runs beside an open Luxprax and leaves it alone.
+const agentSetupRun = process.argv.includes('--agent-setup')
 // Luxprax runs as one copy: a second launch brings the running copy's window
 // forward and quits.
-const gotLock = app.requestSingleInstanceLock()
-if (!gotLock) app.quit()
+const gotLock = !agentSetupRun && app.requestSingleInstanceLock()
+if (!gotLock && !agentSetupRun) app.quit()
 // A run from source keeps its own folder for its data, apart from the
 // installed app's, so that the two never share the settings or the plugin's
 // copy (`<userData>/claude-plugin`). It is set after the lock, which stays the
@@ -330,6 +336,22 @@ if (!gotLock) app.quit()
 // port). Nothing reads userData before this line.
 if (!app.isPackaged) app.setPath('userData', join(app.getPath('appData'), `${app.getName()}-dev`))
 let windowsReady = false
+
+if (agentSetupRun) {
+  app.disableHardwareAcceleration()
+  app.dock?.hide()
+  app.whenReady().then(async () => {
+    let report
+    try {
+      report = await runAgentSetup()
+    } catch (err) {
+      report = { app: 'luxprax', appVersion: app.getVersion(), pluginBefore: null, pluginAfter: null, state: null, disabled: null, marketplace: null, action: null, commands: [], ok: false, error: err.message }
+    }
+    // A closed or broken stdout ends the run, rather than raising an error dialog.
+    process.stdout.on('error', () => app.exit(1))
+    process.stdout.write(JSON.stringify(report) + '\n', () => app.exit(report.ok ? 0 : 1))
+  })
+}
 
 app.on('second-instance', () => {
   if (!windowsReady) return
