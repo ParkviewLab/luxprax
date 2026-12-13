@@ -410,5 +410,9 @@ describe('setupReport', () => {
     expect(setupReport({ appVersion: '0.10.0', before, after: before, result })).toMatchObject({ ok: false, pluginAfter: null, error: 'claude plugin marketplace add /f failed: boom' })
     expect(setupReport({ appVersion: '0.10.0', before, after: before, error: 'Claude Code was not found' })).toMatchObject({ ok: false, commands: [], error: 'Claude Code was not found' })
     expect(setupReport({ appVersion: '0.10.0', before, after: before, result: { ok: true, commands: [] } })).toMatchObject({ ok: false, error: 'the plugin is at no version, not 0.10.0' })
+    // A move whose closing disable failed: the plugin is at the version, but a step failed.
+    const moved = state('ok', '0.10.0', { disabled: false })
+    const disableFailed = { ok: false, commands: [{ args: 'plugin marketplace remove luxprax', ok: true }, { args: 'plugin disable luxprax@luxprax', ok: false, error: 'no' }] }
+    expect(setupReport({ appVersion: '0.10.0', before: state('ok', '0.10.0', { marketplace: 'elsewhere', action: 'update', disabled: true }), after: moved, result: disableFailed })).toMatchObject({ ok: false, error: 'claude plugin disable luxprax@luxprax failed: no' })
   })
 })

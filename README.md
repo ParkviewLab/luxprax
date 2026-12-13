@@ -33,7 +33,7 @@ The window gives the folder's exact path, which is in Electron's folder for the 
 claude mcp remove --scope user luxprax
 ```
 
-The same install or update can be run without the window, by a person or a set-up program, whether or not Luxprax is open; it prints one line of JSON and exits with 0 where the plugin is now at the app's version or newer, and 1 otherwise. Run the binary itself, as below: `open -a Luxprax --args --agent-setup` would only bring an open Luxprax forward (requirement 23):
+The same install or update can be run without the window, by a person or a set-up program, whether or not Luxprax is open; it prints one line of JSON and exits with 0 only where every step succeeded and the plugin is now at the app's version or newer, and 1 otherwise. Run the binary itself, as below: `open -a Luxprax --args --agent-setup` would only bring an open Luxprax forward (requirement 23):
 
 ```bash
 /Applications/Luxprax.app/Contents/MacOS/Luxprax --agent-setup
