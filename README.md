@@ -2,7 +2,7 @@
 
 <img src="build/icon.png" alt="The Luxprax icon" width="128" align="right">
 
-See what's due and what matters now. Luxprax is a small desktop application for macOS and Ubuntu, made for ParkviewLab developers. It knows how ParkviewLab development records information in known places: Discovered Tangents, in-flight ideas, near-term plans, proposals and ideas, runbooks' open items, pull requests, reports of scheduled runs, issues, and merges not yet released. Luxprax reads those places and shows, for each kind, how many matters are due and how many are outstanding, and opens each matter where it lives.
+See what's due and what matters now. Luxprax is a small desktop application for macOS and Ubuntu, made for ParkviewLab developers. It reads the places where ParkviewLab development keeps matters waiting on a decision (Discovered Tangents, in-flight ideas, near-term plans, proposals and ideas, runbooks' open items, GitHub pull requests and issues, reports of scheduled runs, and merges not yet released), shows how many of each are due and how many outstanding, and opens each one where it lives. It also keeps Spotlighted, a shared list of the matters that bear on the work in hand, and gives Claude Code agents the same lists.
 
 Documentation: https://parkviewlab.github.io/luxprax/
 
