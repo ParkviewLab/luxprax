@@ -41,12 +41,17 @@ export function scrinotiaCan(version) {
   return { open: versionAtLeast(version, SCRINOTIA_LEAST), find: versionAtLeast(version, SCRINOTIA_FIND) }
 }
 
-/** The link that asks Scrinotia to open a file, at a heading or a line, and with a text to find, where given. */
+/**
+ * The link that asks Scrinotia to open a file, at a heading or a line, and with
+ * a text to find, where given; always with reveal=1, so that the file is also
+ * shown in Scrinotia's file tree (an older Scrinotia ignores it).
+ */
 export function scrinotiaLink(path, { heading = null, line = null, find = null } = {}) {
   const q = new URLSearchParams({ path })
   if (heading) q.set('heading', heading)
   if (line) q.set('line', String(line))
   if (find) q.set('find', find)
+  q.set('reveal', '1')
   return `scrinotia://open?${q.toString()}`
 }
 
