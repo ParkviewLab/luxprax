@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Luxprax: requirements
 
-The requirements of the attention tool, taken one at a time with the owner, each put with a recommendation and its reasons. Each is recorded with the date it was settled and the ground it rests on, so that it can be looked at again when more is learned. They follow from the approved "Purposes" and from "What the record shows", both in the Library's `Ideas/Luxprax/`. Nothing here is a design.
+The requirements of the attention tool, taken one at a time with the owner, each put with a recommendation and its reasons. Each is recorded with the date it was settled and the ground it rests on, so that it can be looked at again when more is learned. They follow from the approved purposes, now the [northstar](northstar.md), and from a look at how set-aside matters had in fact fared. Nothing here is a design.
 
 ## 1. The tool deals in one unit, a matter
 
@@ -61,8 +61,6 @@ Settled 28 November 2026 ("All nine"), after each had been put to the owner with
 7. Reports of scheduled runs: the weekly check's reports, in the Library, and the runs of other scheduled tasks, in the desktop app's list of sessions (as altered on 29 November 2026; see requirement 9). *Altered 7 December 2026, by the owner's ruling: the weekly check's reports are no longer listed as matters; the row keeps the runs of other scheduled tasks (design section 2).*
 8. Issues on the owner's repositories, on GitHub.
 9. Merges not yet released, where a repository's `develop` is ahead of its `main`.
-
-The figures, the dates each kind carries, and how each was counted are in "Categories of waiting matter" (in the Library's `Ideas/Luxprax/`).
 
 **Ground.** Each is a place where something waits on the owner and nothing at present brings it back. The first six were counted when the idea arose; the last three were found on looking again.
 
@@ -125,7 +123,7 @@ The tool keeps no file of dates of its own.
 
 **Altered 5 December 2026.** The tool reads a `due` date but no longer sets one; requirement 5's "through the tool" no longer holds. The date is set in the matter's home, by that kind's own rules. The owner: "let's limit luxprax to being a tool to find and goto matters, not to change them. each matter should already have its own way to change its status. Luxprax is a new tool so lets limit it in this way for now. after i've used it for a while then I'll be better able to judge if it should be allowed to participate in changing the states of some types of matters or not." Ground: the same as the alteration under requirement 2; and, Luxprax being new, the owner will judge from use whether it should change any kind's state. The limit is to be looked at again once the owner has used Luxprax for a while.
 
-**Altered again 5 December 2026.** The tool does set and move a `due` date after all; the paragraph above holds for everything else. The owner, asked whether the date counts as changing a matter: "yes, keep due dates". Ground: the `due` property exists only for the tool, and no kind of matter has its own rule for it ("A rule for dated deferrals" is a draft), so setting it goes round no kind's rules. It is the one thing the tool writes into a matter.
+**Altered again 5 December 2026.** The tool does set and move a `due` date after all; the paragraph above holds for everything else. The owner, asked whether the date counts as changing a matter: "yes, keep due dates". Ground: the `due` property exists only for the tool, and no kind of matter has its own rule for it (the rule for dated deferrals was then a draft), so setting it goes round no kind's rules. It is the one thing the tool writes into a matter.
 
 ## 7. For the six kinds without due dates, the tool shows and opens
 
@@ -177,7 +175,7 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 - **A run reads the last report first,** and examines what is new or changed since it, what it could not settle, and what has gone longest unexamined.
 - **The report lists only what is not as recorded** (already done, overtaken, cannot tell), each with its evidence, and gives a bare count of what is still as recorded.
 
-**Altered 29 November 2026.** As first settled, the report appeared among the desktop app's reports of scheduled runs. The owner ruled ("Yes, in the Library") that it is written as a dated note in the Library instead. The new ground, from "Found out before design" (in the Library's `Ideas/Luxprax/`): a run started by the button of requirement 11 does not appear among the app's scheduled runs at all, so the two ways of starting a check would have left their reports in different places, and one of them nowhere. A note in the Library also gives the check a memory without the tool keeping a store, bounds each run's work, reaches every machine through Syncthing, and opens in Scrinotia like any other Markdown matter. The rule that the check changes nothing now has this one exception: it writes its own report and nothing else.
+**Altered 29 November 2026.** As first settled, the report appeared among the desktop app's reports of scheduled runs. The owner ruled ("Yes, in the Library") that it is written as a dated note in the Library instead. The new ground, established before design: a run started by the button of requirement 11 does not appear among the app's scheduled runs at all, so the two ways of starting a check would have left their reports in different places, and one of them nowhere. A note in the Library also gives the check a memory without the tool keeping a store, bounds each run's work, reaches every machine through Syncthing, and opens in Scrinotia like any other Markdown matter. The rule that the check changes nothing now has this one exception: it writes its own report and nothing else.
 
 **Ground.** A program can count what a note says; it cannot tell that a plan's step was quietly done, that a tangent was overtaken, or that a service slated for retirement still runs. Weekly is the rhythm of the one such task the owner already keeps, which has run seven times. Read-only keeps to the purpose that the tool does not act.
 
@@ -185,8 +183,8 @@ Settled 28 November 2026, in the owner's words: "A weekly scheduled session, rea
 
 **What it leaves to be worked out.**
 
-- Whether an unattended run can write there was tried on 29 November 2026 and it can (see "Found out before design").
-- Where the reports are kept was settled on 29 November 2026 ("Yes, as proposed"): in a book of their own, `Luxprax/Weekly checks`, one note for each run named by its date, all of them kept (*altered 7 December 2026: the newest eight are kept*). Ground: a report is short and a year of them is 52 small notes; the run of them is the record of how the backlog moved; and they are kept apart from `Ideas/Luxprax` because that book is the proposal, which will one day be closed, whereas the reports go on.
+- Whether an unattended run can write there was tried on 29 November 2026 and it can.
+- Where the reports are kept was settled on 29 November 2026 ("Yes, as proposed"): in a book of their own, `Luxprax/Weekly checks`, one note for each run named by its date, all of them kept (*altered 7 December 2026: the newest eight are kept*). Ground: a report is short and a year of them is 52 small notes; the run of them is the record of how the backlog moved; and they are kept in a book of their own because they go on after the work of building the tool is finished.
 - Whether the runs of other scheduled tasks still count under category 7 of requirement 3 was settled on 29 November 2026 ("Yes, keep both"): the row counts the weekly check's reports, which are notes in the Library, and the runs of every other scheduled task, which are sessions in the desktop app. Ground: the draft rule for dated deferrals brings a deferred step back by a one-time scheduled task, so a run of such a task left unread is a matter of exactly the kind the tool exists to catch. Not yet known: whether the tool can read from outside the app that a run's session has been opened; if it cannot, such runs are shown for a fixed period after they finish. (Settled in section 2 of [the design](design.md), 29 November 2026: it can, from the app's own record of the session.)
 - Whether its findings are good enough to act on. An agent judging "already done" from the state of a repository will sometimes be wrong; that is why it reports and the owner decides, and it is to be measured in the first weeks.
 
@@ -212,7 +210,7 @@ The tool has a control that starts the check of requirement 9 at once, without w
 
 **Ground.** After a stretch of work that closed many matters, or before a sitting, the owner will want the record checked now and not next Monday. *(Altered 6 December 2026: the timetable's day is Friday since 29 November 2026, and since 6 December the timetable is Luxprax's own; see design section 7.)* *(Altered 7 December 2026, by the owner's ruling: there is no timetable; the button is the only way a run is started, and the control glows where the last check is more than seven days old or there is none; see design section 4.)*
 
-**Established since** (see "Found out before design"; the paragraph after this one is kept as first written). No way was found for a separate program to ask the app to run a scheduled task, so the tool starts Claude Code itself for one run with the task's own prompt, under a limit of time. The report goes to the Library as requirement 9 now says, so nothing is lost by the run's absence from the app's list.
+**Established since** (the paragraph after this one is kept as first written). No way was found for a separate program to ask the app to run a scheduled task, so the tool starts Claude Code itself for one run with the task's own prompt, under a limit of time. The report goes to the Library as requirement 9 now says, so nothing is lost by the run's absence from the app's list.
 
 **To be established before design.** How the tool starts it. The desktop app can run a scheduled task at once ("Run now", and the same from a session); whether a separate program can ask the app to do so is not known. Failing that, the tool can start Claude Code itself for one run with the task's own prompt, in which case the report would not appear among the app's scheduled runs and would need to be shown by the tool in some other way, which touches requirement 9's arrangement for reports. (Settled in section 7 of [the design](design.md); pointer added 4 December 2026.)
 
@@ -372,7 +370,7 @@ Settled 29 November 2026 ("Yes, each heading").
 
 In a repository's `docs/in-flight_ideas.md` and its topic files, each heading at the level the file uses for its ideas is one matter. That level is usually the second.
 
-**Ground.** It is the only rule a program can apply without judgement, and it is how the figure of 91 in "Categories of waiting matter" was reached.
+**Ground.** It is the only rule a program can apply without judgement, and it is how the first count of in-flight ideas was made.
 
 **Limit.** The files are not uniform. A file that groups its ideas under section headings is miscounted until it is tidied, and how the entry level of a given file is found is for design to state.
 
@@ -384,7 +382,7 @@ Settled 29 November 2026, in the owner's words: "An agent alone. And be ready fo
 
 **Altered 5 December 2026: set aside with the row,** on the owner's word, "ok, let's drop ~/dev/plans from Luxprax for now". The one-time pass over `~/dev/plans`, the figure for files with no head, and the status `unknown` of a file there are not needed whilst the folder is not read, and the pass is not to be begun. It is to be taken up again, in whatever form is then settled, when the folder returns (requirement 21).
 
-- **A one-time pass over the documents in `~/dev/plans`.** An agent reads each and writes its kind and status into the head of the file, as "A rule for a plan's status (draft)" (in the Library's `Ideas/Luxprax/`) describes. The files are edited in place and none is moved.
+- **A one-time pass over the documents in `~/dev/plans`.** An agent reads each and writes its kind and status into the head of the file, as the rule for a plan's status describes. The files are edited in place and none is moved.
 - **The owner is asked only about those the agent cannot settle.** No list of the whole is put to the owner for confirmation.
 - **Where the owner does not know either,** the plan takes the status `unknown`. A plan so marked stays outstanding and is shown as such, so that it is not hidden, and it is the weekly check's to look into.
 - **Until the pass is made,** a file with no head is counted under a figure of its own, unclassified.
