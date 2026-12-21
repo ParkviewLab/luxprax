@@ -170,6 +170,11 @@ describe('finding Claude Code', () => {
     expect(runEnvironment({ env: {}, home, claude: '/x/claude' }).GIT_OPTIONAL_LOCKS).toBe('0')
     expect(env.PATH.split(':')).toEqual(['/x/bin', '/usr/bin', '/bin', '/opt/homebrew/bin', '/usr/local/bin', join(home, '.local/bin')])
   })
+
+  it('gives the readers the same PATH where no claude is given, so that a Luxprax started at login finds Homebrew\'s gh', () => {
+    const env = runEnvironment({ env: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin' }, home })
+    expect(env.PATH.split(':')).toEqual(['/usr/bin', '/bin', '/usr/sbin', '/sbin', '/opt/homebrew/bin', '/usr/local/bin', join(home, '.local/bin')])
+  })
 })
 
 describe('whether Claude Code is signed in', () => {
