@@ -11,9 +11,9 @@ export const CATEGORIES = [
   { id: 'nearTermPlans', label: 'Near-term Plans', canBeDue: true },
   { id: 'proposals', label: 'Proposals and ideas', canBeDue: true },
   { id: 'runbooks', label: "Runbooks' open items", canBeDue: false },
-  { id: 'pullRequests', label: 'Pull requests', canBeDue: false },
+  { id: 'pullRequests', label: 'GitHub pull requests', canBeDue: false },
   { id: 'scheduledRuns', label: 'Reports of scheduled runs', canBeDue: false },
-  { id: 'issues', label: 'Issues', canBeDue: false },
+  { id: 'issues', label: 'GitHub issues', canBeDue: false },
   { id: 'unreleased', label: 'Merges not yet released', canBeDue: false },
 ]
 

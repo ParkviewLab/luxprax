@@ -358,7 +358,7 @@ describe('list_spotlighted', () => {
     expect(body.exists).toBe(true)
     expect(body.entries.map((e) => e.project)).toEqual(['Development-Lab', 'example-app', 'example-app', 'example-tool', 'example-tool', 'handbook', null])
     const issue14 = body.entries.find((e) => e.link?.includes('/issues/14'))
-    expect(issue14).toMatchObject({ project: 'example-app', why: 'blocks the importer', added: '2026-11-30', by: 'an agent (session "Importer")', gone: false, state: 'outstanding', category: 'Issues' })
+    expect(issue14).toMatchObject({ project: 'example-app', why: 'blocks the importer', added: '2026-11-30', by: 'an agent (session "Importer")', gone: false, state: 'outstanding', category: 'GitHub issues' })
     const issue15 = body.entries.find((e) => e.link?.includes('/issues/15'))
     expect(issue15).toMatchObject({ gone: true, state: 'no longer outstanding' })
   })

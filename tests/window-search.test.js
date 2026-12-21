@@ -104,7 +104,7 @@ describe('the answer in the right column', () => {
     expect(s.shown().total).toBe(3)
     expect(searchFolders(s.shown(), s.isOpen).map(({ id, label, count, open }) => ({ id, label, count, open }))).toEqual([
       { id: 'tangents', label: 'Tangents', count: 2, open: false },
-      { id: 'issues', label: 'Issues', count: 1, open: false },
+      { id: 'issues', label: 'GitHub issues', count: 1, open: false },
     ])
   })
 

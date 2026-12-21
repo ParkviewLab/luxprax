@@ -40,7 +40,7 @@ describe('the search', () => {
 
   it('groups by kind in the order of the rows, leaving out kinds with no match and rows never read', () => {
     const r = search(rows({ issues: [m('lux one', null)], tangents: [m('lux two', null)], inflight: [m('none', null)], runbooks: null }), 'lux')
-    expect(r.groups.map((x) => [x.id, x.label])).toEqual([['tangents', 'Tangents'], ['issues', 'Issues']])
+    expect(r.groups.map((x) => [x.id, x.label])).toEqual([['tangents', 'Tangents'], ['issues', 'GitHub issues']])
   })
 
   it('orders newest first by the day raised, the undated after them in home order', () => {
