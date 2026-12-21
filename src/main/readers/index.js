@@ -7,6 +7,7 @@
 
 import { execFile } from 'node:child_process'
 import { homedir } from 'node:os'
+import { runEnvironment } from '../weeklyCheck.js'
 import { CATEGORIES, isDue, localDate } from './matter.js'
 import * as tangents from './tangents.js'
 import * as inflight from './inflight.js'
@@ -37,7 +38,7 @@ export function realDeps() {
     home: homedir(),
     env: process.env,
     gh: (args) => new Promise((resolve, reject) =>
-      execFile('gh', args, { timeout: 30000, maxBuffer: 32 * 1024 * 1024 }, (err, out) => (err ? reject(err) : resolve(out)))),
+      execFile('gh', args, { env: runEnvironment({ env: process.env, home: homedir() }), timeout: 30000, maxBuffer: 32 * 1024 * 1024 }, (err, out) => (err ? reject(err) : resolve(out)))),
     fetch: globalThis.fetch,
   }
 }

@@ -141,11 +141,12 @@ export function notFoundReason({ home }) {
 /**
  * The environment of the run: Luxprax's own, with the folders where claude,
  * gh and git are commonly installed added to PATH, so that the run's shell
- * commands find them though Luxprax was started from the Finder.
+ * commands find them though Luxprax was started from the Finder. The readers
+ * start gh with it too, for the same reason; they pass no `claude`.
  */
 export function runEnvironment({ env, home, claude }) {
   const dirs = [
-    dirname(claude),
+    ...(claude ? [dirname(claude)] : []),
     ...String(env?.PATH ?? '').split(delimiter).filter(Boolean),
     '/opt/homebrew/bin',
     '/usr/local/bin',
