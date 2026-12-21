@@ -37,8 +37,9 @@ describe('the program and the place for each kind', () => {
   })
   it('opens an in-flight idea at its heading', () => {
     const plan = howToOpen(M.idea, withScrinotia)
-    expect(plan.target).toBe('scrinotia://open?path=%2Fr%2Fx-main%2Fdocs%2Fin-flight_ideas.md&heading=An+idea&line=12')
+    expect(plan.target).toBe('scrinotia://open?path=%2Fr%2Fx-main%2Fdocs%2Fin-flight_ideas.md&heading=An+idea&line=12&reveal=1')
     expect(new URL(plan.target).searchParams.get('heading')).toBe('An idea')
+    expect(new URL(plan.target).searchParams.get('reveal')).toBe('1')
   })
   it('opens a runbook’s open item at its heading and line', () => {
     const q = new URL(howToOpen(M.runbookItem, withScrinotia).target).searchParams
@@ -64,10 +65,10 @@ describe('the program and the place for each kind', () => {
   })
   it('finds an in-flight idea’s heading, as it reads on the page, beside its heading and line', () => {
     const idea = { ...M.idea, where: { ...M.idea.where, heading: 'Open matters with `find` in **Scrinotia**' } }
-    expect(params(howToOpen(idea, withFind))).toEqual({ path: M.idea.where.path, heading: idea.where.heading, line: '12', find: 'Open matters with find in Scrinotia' })
+    expect(params(howToOpen(idea, withFind))).toEqual({ path: M.idea.where.path, heading: idea.where.heading, line: '12', find: 'Open matters with find in Scrinotia', reveal: '1' })
   })
   it('finds a runbook item’s first sentence beside its line', () => {
-    expect(params(howToOpen(M.runbookItem, withFind))).toEqual({ path: M.runbookItem.where.path, line: '40', find: M.runbookItem.where.find })
+    expect(params(howToOpen(M.runbookItem, withFind))).toEqual({ path: M.runbookItem.where.path, line: '40', find: M.runbookItem.where.find, reveal: '1' })
   })
   it('sends nothing to find for a kind that opens a whole note', () => {
     for (const m of [M.tangent, M.proposal, M.planBook, M.report]) {
@@ -76,7 +77,7 @@ describe('the program and the place for each kind', () => {
   })
   it('sends nothing to find to a Scrinotia that does not take it, the place being as before', () => {
     expect(howToOpen(M.idea, withScrinotia).target).toBe(howToOpen(M.idea, { scrinotia: true, find: false }).target)
-    expect(params(howToOpen(M.runbookItem, withScrinotia))).toEqual({ path: M.runbookItem.where.path, line: '40' })
+    expect(params(howToOpen(M.runbookItem, withScrinotia))).toEqual({ path: M.runbookItem.where.path, line: '40', reveal: '1' })
   })
   it('hands the file to the system where no Scrinotia is installed', () => {
     expect(howToOpen(M.idea, { scrinotia: false })).toMatchObject({ how: 'file', target: M.idea.where.path })
