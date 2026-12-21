@@ -26,7 +26,7 @@ import {
 } from '../src/main/spotlight.js'
 import { spotlightState, addEntry, removeEntry, entryAt, CHANGED_NOT_OPENED } from '../src/main/spotlightNote.js'
 import { NOT_UTF8 } from '../src/main/writers/guarded.js'
-import { personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
+import { githubPageOf, personName, placeOfLink, registerSpotlight } from '../src/main/spotlightIpc.js'
 
 const fixture = fileURLToPath(new URL('./fixtures/spotlight/Spotlighted.md', import.meta.url))
 const home = '/home/someone'
@@ -443,6 +443,26 @@ describe('opening an entry and naming the person', () => {
     expect(placeOfLink(headLink('[Check it.](<~/r/runbook.md#Open items>)').link, ctx).matter).toEqual({
       category: 'runbooks', where: { kind: 'file', path: `${home}/r/runbook.md`, heading: 'Open items', find: 'Check it.' },
     })
+  })
+
+  it('opens a file link on GitHub where its clone is not on this computer', () => {
+    const none = { ...ctx, exists: () => false }
+    const some = { ...ctx, exists: () => true }
+    const idea = '[An idea, (draft) 2](<~/dev/github/ParkviewLab/handbook/handbook-main/docs/in-flight_ideas.md#An idea, (draft) 2>)'
+    expect(placeOfLink(headLink(idea).link, none)).toEqual({ address: 'https://github.com/ParkviewLab/handbook/blob/main/docs/in-flight_ideas.md#an-idea-draft-2' })
+    expect(placeOfLink(headLink(idea).link, some).matter).toMatchObject({ category: 'inflight', where: { path: `${home}/dev/github/ParkviewLab/handbook/handbook-main/docs/in-flight_ideas.md` } })
+    const item = '[Check it.](<~/dev/github/garycoding/Development-Lab/Development-Lab-main/docs/workstations.md#Open items>)'
+    expect(placeOfLink(headLink(item).link, none)).toEqual({ address: 'https://github.com/garycoding/Development-Lab/blob/main/docs/workstations.md#open-items' })
+    // A path outside the lab's layout keeps the old way: the folder opened and the file named as missing.
+    expect(placeOfLink(headLink('[Check it.](<~/r/runbook.md#Open items>)').link, none).matter).toMatchObject({ category: 'runbooks' })
+  })
+
+  it('finds GitHub\'s page only for a clone in the lab\'s layout', () => {
+    expect(githubPageOf(`${home}/dev/github/acct/repo/repo-develop/docs/a b.md`, home)).toBe('https://github.com/acct/repo/blob/develop/docs/a%20b.md')
+    expect(githubPageOf(`${home}/dev/github/acct/repo/other-main/docs/a.md`, home)).toBeNull()
+    expect(githubPageOf(`${home}/dev/github/acct/repo/repo-main`, home)).toBeNull()
+    expect(githubPageOf(`${home}/notes/a.md`, home)).toBeNull()
+    expect(githubPageOf('/elsewhere/github/acct/repo/repo-main/a.md', home)).toBeNull()
   })
 
   it('takes the first word of the full name, or the account name, with a capital', () => {
