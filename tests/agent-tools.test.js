@@ -220,6 +220,6 @@ describe('searchOf', () => {
   it('gives a named category with no match as a group with a count of 0', () => {
     const answer = searchOf(searchable(), { query: 'quixotic', category: 'issues' }, { today, ctx })
     expect(answer.total).toBe(41)
-    expect(answer.groups).toEqual([{ id: 'issues', label: 'Issues', not_current: false, problems: [], count: 0, offset: 0, next_offset: null, matches: [] }])
+    expect(answer.groups).toEqual([{ id: 'issues', label: 'GitHub issues', not_current: false, problems: [], count: 0, offset: 0, next_offset: null, matches: [] }])
   })
 })
