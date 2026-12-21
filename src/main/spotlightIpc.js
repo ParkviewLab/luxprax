@@ -9,7 +9,7 @@
 // for agents adds and never removes.
 
 import { execFileSync } from 'node:child_process'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, isAbsolute, sep } from 'node:path'
 import { userInfo } from 'node:os'
 import { notePath, expandPath } from './spotlight.js'
@@ -55,13 +55,41 @@ function findInLibrary(folder, file, depth = 0) {
 }
 
 /**
+ * GitHub's page for a file of a clone in the lab's layout,
+ * <anything>/github/<account>/<repo>/<repo>-<branch>/<path>, at a heading's
+ * anchor where one is given; null for a path not in that layout. A Spotlighted
+ * entry travels between computers through the Library, and the clone its file
+ * link names may exist on only some of them (design section 5, altered
+ * 20 December 2026).
+ * @param {string} path      the file's absolute path
+ * @param {string} home
+ * @param {string|null} [heading]
+ * @returns {string|null}
+ */
+export function githubPageOf(path, home, heading = null) {
+  const parts = relative(home, path).split(sep)
+  if (parts.includes('..')) return null
+  const at = parts.lastIndexOf('github', parts.length - 5)
+  if (at < 0) return null
+  const [account, repo, worktree, ...rest] = parts.slice(at + 1)
+  const name = /^[A-Za-z0-9._-]+$/
+  if (!name.test(account) || !name.test(repo) || !worktree.startsWith(`${repo}-`)) return null
+  const branch = worktree.slice(repo.length + 1)
+  if (!branch || rest.length === 0) return null
+  const file = rest.map(encodeURIComponent).join('/')
+  const anchor = heading ? `#${encodeURIComponent(heading.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-'))}` : ''
+  return `https://github.com/${account}/${repo}/blob/${encodeURIComponent(branch)}/${file}${anchor}`
+}
+
+/**
  * How an entry that names no matter of the reading is opened, by its link:
  * a note in Scrinotia (at its heading, and with a runbook item's words to
  * find), an address in the browser or the Claude app. Returned as a matter
- * of the kind that opens so, for opening.js.
+ * of the kind that opens so, for opening.js. A file link whose file is not on
+ * this computer, in a clone of the lab's layout, opens on GitHub instead.
  * @returns {{matter: Object}|{address: string}|{message: string}}
  */
-export function placeOfLink(link, { library, home }) {
+export function placeOfLink(link, { library, home, exists = existsSync }) {
   if (!link) return { message: 'This entry has no link to open.' }
   if (link.type === 'url') {
     if (/^(https?|claude):\/\//i.test(link.target)) return { address: link.target }
@@ -81,6 +109,10 @@ export function placeOfLink(link, { library, home }) {
     // would otherwise be started by the system.
     if (!/\.md$/i.test(link.target)) return { message: `Luxprax opens only Markdown notes: ${link.target}` }
     path = expandPath(link.target, home)
+    if (!exists(path)) {
+      const page = githubPageOf(path, home, link.heading)
+      if (page) return { address: page }
+    }
   }
   const where = { kind: 'file', path }
   if (!link.heading) return { matter: { category: 'tangents', where } }
