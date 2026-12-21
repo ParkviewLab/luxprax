@@ -4,6 +4,24 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.11.0] - 2026-12-20
+
+### Highlights
+
+Opening a matter in Scrinotia now also reveals it in Scrinotia's file tree, since every `scrinotia://open` link carries `reveal=1`; older Scrinotia versions ignore the parameter. On macOS, the readers now locate `gh` when Luxprax is started at login or from the Finder, which previously failed with `spawn gh ENOENT` and left issues unread and pull request and unreleased-merge data incomplete. The repository's requirements, design and decisions documents have also been reworded to drop pointers to a private notes vault that readers cannot open.
+
+### Features
+
+- Ask Scrinotia to reveal an opened matter in its file tree (#86)
+
+### Bug fixes
+
+- Find gh when Luxprax is started at login on macOS (#85)
+
+### Docs
+
+- Refer to no file outside the repository's readers' reach (#84)
+
 ## [v0.10.2] - 2026-12-13
 
 ### Highlights
