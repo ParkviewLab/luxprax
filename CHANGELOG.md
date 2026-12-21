@@ -4,6 +4,17 @@ All notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [v0.12.0] - 2026-12-20
+
+### Highlights
+
+The "Pull requests" and "Issues" rows are now labelled "GitHub pull requests" and "GitHub issues", a change that carries through the window, the server's counts, search and spotlighted listings, and the search column. Spotlighted entries whose file link points at a clone that is not present on this computer now open the file's page on GitHub for the relevant branch, jumping to the heading anchor when the link names one; any other missing file still opens its folder with a message naming the file.
+
+### Features
+
+- Label the GitHub rows "GitHub pull requests" and "GitHub issues" (#88)
+- Open a Spotlighted file on GitHub where its clone is absent (#89)
+
 ## [v0.11.0] - 2026-12-20
 
 ### Highlights
